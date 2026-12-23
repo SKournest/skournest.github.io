@@ -485,7 +485,7 @@ form { margin: 0; }
       c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
   }
   /* Where each tile sits on the Today screen, as [left, top, width, height] in percent. */
-  var LAND = { kid0: [0, 18, 34, 41], kid1: [0, 59, 34, 41], menu: [34, 18, 33, 36], classes: [34, 54, 33, 22], buy: [34, 76, 33, 24], stars: [67, 18, 33, 31], coming: [67, 49, 33, 23], word: [67, 72, 33, 28] };
+  var LAND = { kid0: [0, 18, 34, 41], kid1: [0, 59, 34, 41], menu: [34, 18, 33, 36], classes: [34, 54, 33, 22], buy: [34, 76, 33, 24], stars: [67, 18, 33, 36], coming: [67, 54, 33, 19], word: [67, 73, 33, 27] };
   var PORT = { kid0: [0, 14, 50, 30], kid1: [50, 14, 50, 30], menu: [0, 44, 50, 23], stars: [50, 44, 50, 23], classes: [0, 67, 50, 16], coming: [50, 67, 50, 16], buy: [0, 83, 50, 17], word: [50, 83, 50, 17] };
   function oneScreen() { return window.innerWidth >= 700 && window.innerHeight >= 560; }
   function place(e, p) { e.style.left = p[0] + '%'; e.style.top = p[1] + '%'; e.style.width = p[2] + '%'; e.style.height = p[3] + '%'; return e; }
@@ -496,7 +496,7 @@ form { margin: 0; }
   function fit() {
     var T = document.querySelectorAll('.dash .tile'), i, rows, n, m;
     for (i = 0; i < T.length; i++) {
-      m = T[i].querySelector('.chart svg'); if (m) { m.setAttribute('height', Math.max(70, T[i].clientHeight - 82)); }
+      m = T[i].querySelector('.chart svg'); if (m) { m.setAttribute('height', Math.max(70, T[i].clientHeight - 54)); }
       if (/word/.test(T[i].className)) { for (n = 17; n > 10 && T[i].scrollHeight > T[i].clientHeight + 1; n--) { T[i].className = 'tile word tight'; T[i].style.fontSize = n + 'px'; } }
       n = 0; rows = T[i].querySelectorAll('.row');
       while (T[i].scrollHeight > T[i].clientHeight + 1 && n < rows.length) { n++; rows[rows.length - n].style.display = 'none'; }
@@ -533,22 +533,24 @@ form { margin: 0; }
   }
   function earned(c, day) { return S.Stars.reduce(function (a, s) { return a + (s.Child === c && s.Date === day ? s.Points : 0); }, 0); }
   function starChart() {
-    var W = 300, base = 112, top = 1, i, d, parts = [], step = W / 7, days = [];
+    var W = 300, base = 112, top = 1, all = 0, i, days = [], parts = [];
     for (i = 6; i >= 0; i--) { days.push(addDays(now(), -i)); }
     days.forEach(function (x) { S.kids.forEach(function (c) { top = Math.max(top, earned(c, x)); }); });
-    parts.push(svg('path', { d: 'M0 ' + (base + 0.5) + 'H' + W, stroke: '#cfcbd9', 'stroke-width': 1 }));
-    days.forEach(function (x, n) {
-      S.kids.slice(0, 2).forEach(function (c, k) {
-        var v = earned(c, x), h = v / top * 92, left = n * step + step / 2 - 15 + k * 16;
-        if (v) {
-          parts.push(column(left, base, 14, Math.max(4, h), COLORS[k], c + ', ' + dayName(x) + ': ' + v + ' ' + STAR));
-          if (n === 6) { parts.push(svgText(v, left + 7, base - Math.max(4, h) - 4, 12, '#1c2b2a', 'middle', 'bold')); }
-        }
+    S.kids.slice(0, 2).forEach(function (c, k) {
+      var x0 = k * 156, sum = 0;
+      days.forEach(function (x, n) {
+        var v = earned(c, x), h = v ? Math.max(5, v / top * 76) : 3, cx = x0 + n * 20.5 + 10;
+        sum += v;
+        parts.push(column(cx - 7, base, 14, h, v ? COLORS[k] : '#d8d3e4', c + ', ' + dayName(x) + ': ' + v + ' ' + STAR));
+        if (v) { parts.push(svgText(v, cx, base - h - 3, 12, '#1c2b2a', 'middle', 'bold')); }
+        parts.push(svgText(dayName(x).substr(0, 2), cx, 127, 12, '#52655f', 'middle', n === 6 ? 'bold' : 'normal'));
       });
-      parts.push(svgText(dayName(x).substr(0, 3), n * step + step / 2, 128, 12, '#52655f', 'middle', n === 6 ? 'bold' : 'normal'));
+      parts.push(svgText(c, x0 + 3, 14, 16, COLORS[k], 'start', 'bold'));
+      parts.push(svgText(sum + ' ' + STAR, x0 + 140, 14, 14, '#1c2b2a', 'end', 'bold'));
+      all += sum;
     });
-    d = el('div', 'legend', S.kids.slice(0, 2).map(function (c, k) { var dot = el('i'); dot.style.background = COLORS[k]; return el('span', '', [dot, document.createTextNode(c)]); }));
-    return el('div', 'chart', [d, svg('svg', { viewBox: '0 0 ' + W + ' 132', width: '100%', height: '132', role: 'img', 'aria-label': 'Stars earned each day this week' }, parts)]);
+    if (!all) { parts.push(svgText('Tick a task and the graph will grow!', W / 2, 70, 14, '#52655f')); }
+    return el('div', 'chart', [svg('svg', { viewBox: '0 0 ' + W + ' 132', width: '100%', height: '150', role: 'img', 'aria-label': 'Stars each girl earned on each of the last 7 days' }, parts)]);
   }
   /* Spending in the last six months. */
   function monthChart(sel) {
@@ -616,7 +618,7 @@ form { margin: 0; }
         menu: tile('menu', "Today's menu", m.length ? m : none('Not planned yet.'), 'Plan'),
         classes: tile('classes', 'Classes today', some(cl.map(function (x) { return item(x.Child + ': ' + x.What, '', clock12(x.Start)); }), 'No classes today.'), 'Plan'),
         buy: tile('buy', 'To buy', some(buy.map(function (g) { return check(g.Item, false, function () { set('Groceries', { ID: g.ID, Bought: 'Yes' }); }); }), 'The list is empty.'), 'Shopping'),
-        stars: tile('stars', 'Stars this week', [starChart()], 'Kids'),
+        stars: tile('stars', 'Stars graph', [starChart()], 'Kids'),
         coming: tile('coming', 'Coming up', some(ev, 'Nothing soon.'), 'Plan'),
         word: el('div', 'tile word', [S.word ? el('div', '', [el('div', 'soft', 'Word of the day'), el('div', 'w', S.word.Word), el('div', '', S.word.Meaning)]) : null,
           S.thought ? el('div', 'th', [el('div', 'soft', 'Thought of the day'), el('div', '', S.thought)]) : null])
