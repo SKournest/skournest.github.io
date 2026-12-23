@@ -66,6 +66,7 @@ form { margin: 0; }
 .dev { float: left; width: 33.33%; padding: 0 8px 16px; }
 .dev button { width: 100%; height: 100px; background: #143c3a; color: #fff; font-size: 22px; font-weight: bold; border-radius: 10px; }
 /* Family pages */
+.views2 { margin-bottom: 14px; } .views2 button { margin: 0 8px 0 0; min-width: 120px; } .two { white-space: nowrap; } .two button { margin: 4px 0 4px 6px; padding: 8px 12px; }
 .fam { background: #fff3dc; }
 .fam #tabs { background: #3b2a7a; } .fam #tabs button { border-bottom-color: #3b2a7a; color: #d9d0f5; } .fam #tabs button.on { color: #fff; border-bottom-color: #ff8a3d; }
 .fam .go { background: #5b3cc4; } .fam h2 { color: #3b2a7a; }
@@ -176,7 +177,8 @@ form { margin: 0; }
 <script>
 (function () {
   var CFG = window.NEST || {}, GAS = CFG.mode === 'gas', DEMO = CFG.demo, ROLE = DEMO && /kids/.test(location.search) ? 'kids' : CFG.role || 'family', KIDS = ROLE === 'kids';
-  var STORE = 'nest1_' + ROLE;
+  var STORE = 'nest1_' + ROLE + (CFG.child || '');
+  var HOSTED = !GAS && !DEMO;
   var TABS = ['Today', 'Kids', 'Shopping', 'Plan', 'Money', 'More'];
   var CATS = ['Groceries', 'Kids and school', 'Tuition', 'Bills', 'Rent', 'Car and fuel', 'Eating out', 'Health', 'Fun', 'Other'];
   var QUICK = ['Milk', 'Bread', 'Eggs', 'Rice', 'Chicken', 'Fruit', 'Vegetables', 'Water', 'Yogurt'];
@@ -202,7 +204,7 @@ form { margin: 0; }
     /* Also in the address, so a Home Screen icon made now carries it. */
     location.replace('#' + (k ? 'k=' + k : ''));
   }
-  CFG.key = findKey();
+  if (HOSTED) { CFG.key = findKey(); }
   function pairPage() {
     var c = input('tel', '8-digit code'), bad = el('p', '', keyWas);
     return box('Our Nest', [el('p', '', 'Pair this iPad with your family. In the Google Sheet choose Our Nest > Pair the family iPad, then type the code here.'),
@@ -263,7 +265,7 @@ form { margin: 0; }
       return;
     }
     if (!CFG.url) { cb('setup'); return; }
-    if (CFG.key) { jsonp(CFG.url + '?k=' + CFG.key + '&', q, cb); return; }
+    if (HOSTED && CFG.key) { jsonp(CFG.url + '?k=' + CFG.key + '&', q, cb); return; }
     var direct = CFG.url + '?k=' + CFG.key + '&', first = via === 'relay' ? 'api?' : direct;
     jsonp(first, q, function (err, r) {
       if (!err) { via = first === direct ? 'direct' : 'relay'; cb(null, r); return; }
@@ -275,7 +277,7 @@ form { margin: 0; }
     });
   }
   function sync(pin, after) {
-    if (!CFG.key) { return; }
+    if (HOSTED && !CFG.key) { return; }
     if (busy) { if (pin) { setTimeout(function () { sync(pin, after); }, 500); } return; }
     busy = true;
     var batch = queue.filter(function (o) { return !o.held; }).slice(0, 5), q = { ops: batch };
@@ -283,7 +285,7 @@ form { margin: 0; }
     if (pin) { q.pin = pin; }
     call(q, function (err, r) {
       busy = false;
-      if (r && r.error === 'link') { S = null; queue = []; store(); keyWas = 'The links were changed, so this iPad needs pairing again.'; keepKey(''); online = true; problem = ''; showNet(); draw(); return; }
+      if (HOSTED && r && r.error === 'link') { S = null; queue = []; store(); keyWas = 'The links were changed, so this iPad needs pairing again.'; keepKey(''); online = true; problem = ''; showNet(); draw(); return; }
       if (err || !r || r.error) {
         online = false;
         problem = err === 'setup' ? 'Not connected yet. Start start_server.py on the computer and paste the family iPad link.'
@@ -459,7 +461,7 @@ form { margin: 0; }
     var d = new Date(), id = date + '~' + t.ID;
     if (done) { del('Stars', id); return; }
     set('Stars', { ID: id, Date: date, Child: t.Child, Task: t.Task, Points: t.Points, Time: two(d.getHours()) + ':' + two(d.getMinutes()) });
-    say((S.kids.indexOf(t.Child) % 2 ? 'Hooray, ' : 'Encore, ') + t.Child + '! ' + t.Points + ' ' + STAR);
+    say((((S.first || 0) + S.kids.indexOf(t.Child)) % 2 ? 'Hooray, ' : 'Encore, ') + t.Child + '! ' + t.Points + ' ' + STAR);
   }
   function taskRow(t) {
     var s = starOf(t, now());
@@ -581,6 +583,8 @@ form { margin: 0; }
     var out = S.Asked.filter(function (a) { return a.Status === 'Asked'; }).map(function (a) { return a.Child + ' is asking for: ' + a.Reward + ' (' + a.Cost + ' ' + STAR + '). Answer in Kids.'; });
     S.Notices.forEach(function (x) { out.push((x.For === 'Everyone' ? '' : x.For + ': ') + x.Message); });
     S.Todos.forEach(function (t) { if (!t.Done) { out.push('To do: ' + t.Task + (t.Who && t.Who !== 'Anyone' ? ' (' + t.Who + ')' : '')); } });
+    var lowNow = (S.Baking || []).filter(isLow).map(function (b) { return b.Item; });
+    if (lowNow.length) { out.push('Buy for baking: ' + lowNow.join(', ')); }
     return out;
   }
   function newsNow() { var L = news(); return L.length ? L[Math.floor(new Date().getTime() / 10000) % L.length] : ''; }
@@ -666,13 +670,15 @@ form { margin: 0; }
     },
 
     Shopping: function () {
+      var pickList = el('div', 'views2', ['House', 'Baking'].map(function (v) { return el('button', v === shopView ? 'go' : 'alt', v, function () { shopView = v; bakeDo = null; draw(); }); }));
+      if (shopView === 'Baking') { return [pickList].concat(bakingPage()); }
       function add(v) {
         var hit = S.Groceries.filter(function (g) { return g.Item.toLowerCase() === v.toLowerCase(); })[0];
         set('Groceries', hit ? { ID: hit.ID, Bought: '' } : { ID: uid(), Item: v, Bought: '' });
       }
       function row(g) { return check(g.Item, !!g.Bought, function () { set('Groceries', { ID: g.ID, Bought: g.Bought ? '' : 'Yes' }); }, xBtn(g.Item, function () { del('Groceries', g.ID); })); }
       var left = S.Groceries.filter(function (g) { return !g.Bought; }), got = S.Groceries.filter(function (g) { return g.Bought; });
-      return [box('Things to buy', [addLine('Add an item', add)].concat(QUICK.map(function (q) { return el('button', 'alt', q, function () { add(q); }); }))),
+      return [pickList, box('Things to buy', [addLine('Add an item', add)].concat(QUICK.map(function (q) { return el('button', 'alt', q, function () { add(q); }); }))),
         box('', some(left.map(row), 'Nothing to buy.')),
         got.length ? box('Bought', got.map(row).concat([el('p', ''), el('button', 'alt', 'Clear these', function () {
           got.forEach(function (g) { var op = { n: uid(), o: 'del', t: 'Groceries', r: { ID: g.ID } }; queue.push(op); apply(op); });
@@ -744,6 +750,43 @@ form { margin: 0; }
     return check(t.Task + (t.Who && t.Who !== 'Anyone' ? ' (' + t.Who + ')' : ''), !!t.Done, function () { set('Todos', { ID: t.ID, Done: t.Done ? '' : 'Yes' }); },
       t.Done ? xBtn(t.Task, function () { del('Todos', t.ID); }) : null);
   }
+  /* Baking: what to buy, what is in stock. Bought adds to the stock, Used takes away. */
+  var shopView = 'House', bakeDo = null;
+  var UNITS = ['g', 'kg', 'ml', 'litre', 'pieces', 'packs', 'bottles', 'spoons'];
+  var BAKE = [['Plain flour', 'g'], ['Sugar', 'g'], ['Icing sugar', 'g'], ['Butter', 'g'], ['Eggs', 'pieces'], ['Milk', 'ml'], ['Baking powder', 'g'], ['Baking soda', 'g'], ['Cocoa powder', 'g'], ['Vanilla', 'ml'], ['Whipping cream', 'ml'], ['Cake boxes', 'pieces']];
+  function tidy(n) { return Math.round(n * 100) / 100; }
+  function amount(i) { var v = parseFloat(String(i.value).replace(',', '.')); return v >= 0 && v <= 1e6 ? tidy(v) : -1; }
+  function isLow(b) { return b.Stock <= b.Low; }
+  function bakeRow(b) {
+    function start(way) { return function () { bakeDo = bakeDo && bakeDo.id === b.ID && bakeDo.way === way ? null : { id: b.ID, way: way }; draw(); }; }
+    var on = bakeDo && bakeDo.id === b.ID ? bakeDo.way : '', f = null, i;
+    var row = item(b.Item, (b.Stock ? tidy(b.Stock) + ' ' + b.Unit + ' left' : 'None left') + ', buy at ' + tidy(b.Low) + ' ' + b.Unit, '', el('div', 'two', [
+      el('button', on === 'Used' ? 'go' : 'alt', 'Used', start('Used')), el('button', on === 'Bought' ? 'go' : 'alt', 'Bought', start('Bought'))]));
+    if (on) {
+      i = input('number', 'How much, in ' + b.Unit);
+      f = form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn(on === 'Used' ? 'Take off' : 'Add')]), el('div', 'fit', [xBtn(b.Item, function () { bakeDo = null; del('Baking', b.ID); })])])], function () {
+        var v = amount(i), left;
+        if (v <= 0) { say('Enter how much'); return; }
+        left = on === 'Used' ? Math.max(0, tidy(b.Stock - v)) : tidy(b.Stock + v);
+        bakeDo = null; set('Baking', { ID: b.ID, Stock: left }); say(b.Item + ': ' + left + ' ' + b.Unit + ' left');
+      });
+    }
+    return el('div', '', [row, f]);
+  }
+  function bakingPage() {
+    var L = (S.Baking || []).slice().sort(by('Item')), buy = L.filter(isLow), have = L.filter(function (b) { return !isLow(b); });
+    var name = input('text', 'Item'), stock = input('number', '0'), unit = pick(UNITS, 'Unit'), low = input('number', '0');
+    return [el('div', 'cols', [
+      el('div', 'col', [box('To buy for baking', some(buy.map(bakeRow), L.length ? 'Nothing to buy. Everything is in stock.' : 'Add your first baking item.')),
+        box('In stock', some(have.map(bakeRow), 'Nothing in stock yet.'))]),
+      el('div', 'col', [box('Add or change an item', BAKE.filter(function (q) { return !L.some(function (b) { return b.Item.toLowerCase() === q[0].toLowerCase(); }); }).map(function (q) {
+        return el('button', 'alt', q[0], function () { name.value = q[0]; unit.value = q[1]; dirty = true; });
+      }).concat([form([labelled('Item', name), labelled('In stock now', stock, 1), labelled('Unit', unit, 1), labelled('Email me when it drops to', low), goBtn('Save item')], function () {
+        var n = trim(name.value), hit = L.filter(function (b) { return b.Item.toLowerCase() === n.toLowerCase(); })[0], a = stock.value ? amount(stock) : 0, z = low.value ? amount(low) : 0;
+        if (!n || a < 0 || z < 0) { say('Enter the item and the amounts'); return; }
+        set('Baking', { ID: hit ? hit.ID : uid(), Item: n, Stock: a, Unit: unit.value, Low: z }); say(n + ' saved');
+      }), el('p', 'soft', 'To change an item, save it again with the same name. An email goes out when something runs low.')]))])])];
+  }
   /* The kids' iPad: tasks, stars and rewards, and nothing else. */
   var kidView = 'Today', goals = saved.goals || {};
   /* Original artwork: a neon concert stage, and a sunny day in the garden. */
@@ -793,7 +836,7 @@ form { margin: 0; }
     if (S.kids.indexOf(child) < 0) { child = S.kids[0]; }
     var mine = S.Asked.filter(function (a) { return a.Child === child; }), waiting = mine.filter(function (a) { return a.Status === 'Asked'; });
     var spare = (S.balance[child] || 0) - waiting.reduce(function (n, a) { return n + a.Cost; }, 0);
-    var list = S.Rewards.slice().sort(by('Cost')), today = tasksFor(child), n = S.kids.indexOf(child);
+    var list = S.Rewards.slice().sort(by('Cost')), today = tasksFor(child), n = (S.first || 0) + S.kids.indexOf(child);
     var goal = list.filter(function (r) { return r.ID === goals[child]; })[0] || list.filter(function (r) { return r.Cost > spare; })[0] || list[list.length - 1];
     var left = goal ? goal.Cost - spare : 0;
     document.body.className = 'kid kid' + (n % 2);
@@ -850,7 +893,7 @@ form { margin: 0; }
   }
   function draw() {
     dirty = false; shownDay = now();
-    if (!CFG.key) { fill('tabs', []); document.body.className = 'fam'; fill('page', [pairPage()]); return; }
+    if (HOSTED && !CFG.key) { fill('tabs', []); document.body.className = 'fam'; fill('page', [pairPage()]); return; }
     if (!S) { fill('tabs', []); fill('page', [box('Our Nest', [el('p', '', problem || (online ? 'Loading...' : 'No connection. Trying again shortly.'))])]); return; }
     document.title = S.name || 'Our Nest';
     byId('tabs').className = KIDS ? 'kids' : '';
