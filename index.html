@@ -310,7 +310,7 @@ form { margin: 0; }
     if (HOSTED && !CFG.key) { return; }
     if (busy) { if (pin) { setTimeout(function () { sync(pin, after); }, 500); } return; }
     busy = true;
-    var batch = queue.filter(function (o) { return !o.held; }).slice(0, 5), q = { ops: batch };
+    var batch = queue.filter(function (o) { return !o.held; }).slice(0, 8), q = { ops: batch };
     if (open()) { q.token = token; }
     if (pin) { q.pin = pin; }
     call(q, function (err, r) {
@@ -541,9 +541,18 @@ form { margin: 0; }
   function classes(c, day) {
     return S.Timetable.filter(function (x) { return x.Day === day && (!c || x.Child === c); }).sort(by('Start'));
   }
-  var WHEN = { 'Every day': [0, 1, 2, 3, 4, 5, 6], 'School days': [1, 2, 3, 4, 5], 'School nights': [0, 1, 2, 3, 4], 'Weekend': [0, 6], 'Mon Wed Fri': [1, 3, 5], 'Tue Thu': [2, 4] };
-  function isDue(t, date) { return (WHEN[t.Days] || WHEN['Every day']).indexOf(new Date(utc(date)).getUTCDay()) >= 0; }
-  function tasksFor(c) { return S.Tasks.filter(function (t) { return t.Child === c && isDue(t, now()); }); }
+  var WHEN = { 'Every day': [0, 1, 2, 3, 4, 5, 6], 'School days': [1, 2, 3, 4, 5], 'School nights': [0, 1, 2, 3, 4], 'Weekend': [0, 6], 'Holidays': [0, 6], 'Mon Wed Fri': [1, 3, 5], 'Tue Thu': [2, 4] };
+  /* School tasks follow the real school calendar, so they rest at weekends, in school breaks and on public holidays. */
+  function isDue(t, date) {
+    if (t.Days === 'School days') { return !dayOff(date); }
+    if (t.Days === 'School nights') { return !dayOff(addDays(date, 1)); }
+    if (t.Days === 'Holidays') { return dayOff(date); }
+    return (WHEN[t.Days] || WHEN['Every day']).indexOf(new Date(utc(date)).getUTCDay()) >= 0;
+  }
+  function tasksFor(c) {
+    var plan = {}; SIMPLE.forEach(function (x, i) { plan[x[1]] = i; });
+    return S.Tasks.map(function (t, i) { return { t: t, at: plan[t.Task] === undefined ? 100 + i : plan[t.Task] }; }).filter(function (x) { return x.t.Child === c && isDue(x.t, now()); }).sort(by('at')).map(function (x) { return x.t; });
+  }
   function starOf(t, date) { var id = date + '~' + t.ID; return S.Stars.filter(function (s) { return s.ID === id; })[0]; }
   /* Tick or untick a task. The time of the tap is saved with it. */
   var partyTimer;
@@ -586,7 +595,7 @@ form { margin: 0; }
     if (done) { del('Stars', id); return; }
     var before = S.balance[t.Child] || 0;
     set('Stars', { ID: id, Date: date, Child: t.Child, Task: t.Task, Points: t.Points, Time: two(d.getHours()) + ':' + two(d.getMinutes()) });
-    say((((S.first || 0) + S.kids.indexOf(t.Child)) % 2 ? 'Hooray, ' : 'Encore, ') + t.Child + '! ' + t.Points + ' ' + STAR);
+    say('Well done, ' + t.Child + '! ' + t.Points + ' ' + STAR);
     if (ROLE !== 'parent') { cheer(t.Child, before); }
   }
   function taskRow(t) {
@@ -802,7 +811,7 @@ form { margin: 0; }
               if (trim(rw.value)) { set('Rewards', { ID: uid(), Reward: trim(rw.value), Cost: Math.round(+cost.value) || 0 }); }
             })])),
           lockBtn()])]));
-      out.splice(asks.length ? 1 : 0, 0, box('Give a shout-out', [el('p', 'soft', 'For something extra. It fills the screen on the iPads and adds the stars.')].concat(PRAISE.map(function (q) {
+      out.splice(asks.length ? 1 : 0, 0, simpleBox(), box('Give a shout-out', [el('p', 'soft', 'For something extra. It fills the screen on the iPads and adds the stars.')].concat(PRAISE.map(function (q) {
         return el('button', 'alt', q, function () { bt.value = q; dirty = true; });
       }), [form([labelled('Child', bw, 1), labelled('Extra stars', bp, 1), labelled('What did she do?', bt), goBtn('Send shout-out')], function () {
         var n = Math.round(+bp.value);
@@ -1114,6 +1123,52 @@ form { margin: 0; }
       document.body.appendChild(f); f.submit(); document.body.removeChild(f);
     } else { new Image().src = b.u + (b.u.indexOf('?') < 0 ? '?' : '&') + '_=' + new Date().getTime(); }
     say('Sent: ' + b.n);
+  }
+
+  /* The short, plain task list. n: number of the older task it replaces, so today's ticks are kept. */
+  var SIMPLE = [
+    ['up', 'Wake up at 5:30', 2, 'School days', 'Morning', '\u23f0'], [0, 'Wake up by 7:00', 2, 'Holidays', 'Morning', '\u23f0'],
+    [1, 'Make my bed', 1, 'Every day', 'Morning', '\ud83c\udfe0'], [3, 'Brush my teeth and have a bath', 2, 'Every day', 'Morning', '\ud83d\udec0'],
+    [7, 'Water the plants', 1, 'Every day', 'Morning', '\ud83c\udf31', 0], [6, 'Feed the fish', 1, 'Every day', 'Morning', '\ud83d\udc1f', 1],
+    ['tiffin', 'Put my water bottle and tiffin box in the kitchen', 2, 'School days', 'Daytime', '\ud83c\udf71'],
+    ['dress', 'Put my school dress near the washing machine', 2, 'School days', 'Daytime', '\ud83d\udc57'],
+    ['bag', 'Keep my school bag in its place', 2, 'School days', 'Daytime', '\ud83c\udf92'],
+    [8, 'Finish my homework', 3, 'Every day', 'Daytime', '\ud83d\udcda'], ['tuition', 'Finish my tuition work', 2, 'School days', 'Daytime', '\ud83d\udcdd'],
+    [9, 'Read a book', 2, 'Holidays', 'Daytime', '\ud83d\udcd6'], [10, 'Read Hindi aloud', 2, 'Holidays', 'Daytime', '\ud83d\udcd9'],
+    ['arabic', 'Read Arabic aloud', 2, 'Holidays', 'Daytime', '\ud83d\udcd7'], ['spell', 'Play the spelling game', 1, 'Holidays', 'Daytime', '\u270f'],
+    [11, 'Play or exercise', 2, 'Holidays', 'Daytime', '\ud83c\udfc3'], [22, 'Help clear the table', 1, 'Holidays', 'Evening', '\ud83c\udf74', 0], [21, 'Help set the table', 1, 'Holidays', 'Evening', '\ud83c\udf74', 1],
+    [19, 'Put my things and toys back', 1, 'Holidays', 'Evening', '\ud83d\udce6'],
+    ['pray', 'Light the lamp with a grown-up and pray', 2, 'Every day', 'Evening', '\ud83d\ude4f'], [26, 'Go to bed at 7:30, sleep by 8:00', 3, 'School nights', 'Evening', '\ud83d\ude34']];
+  function simpleList() {
+    var out = [];
+    S.kids.slice(0, 2).forEach(function (c, k) {
+      SIMPLE.forEach(function (x) {
+        if (x[6] !== undefined && x[6] !== k) { return; }
+        out.push({ ID: typeof x[0] === 'number' ? 'k' + c.substr(-3) + x[0] : 'plain' + k + x[0], Child: c, Task: x[1], Points: x[2], Days: x[3], When: x[4], Icon: x[5] });
+      });
+    });
+    return out;
+  }
+  function useSimple() {
+    var L = simpleList(), keep = {}, ops = [];
+    L.forEach(function (t) { keep[t.ID] = 1; ops.push(['set', t]); });
+    /* Tasks that a parent added stay. Only the first long list goes. */
+    S.Tasks.forEach(function (t) {
+      if (!keep[t.ID] && (new RegExp('^k' + t.Child.substr(-3) + '\\d+$').test(t.ID) || /^(Light the lamp with a grown-up|My prayer time|Say my little prayer)$/.test(t.Task))) { ops.push(['del', { ID: t.ID }]); }
+    });
+    ops.forEach(function (o) { var op = { n: uid(), o: o[0], t: 'Tasks', r: o[1] }; queue.push(op); apply(op); });
+    store(); draw(); sync(); say('New task list is being saved. Keep this page open for a minute.');
+  }
+  function simpleBox() {
+    if (S.Tasks.some(function (t) { return t.ID === 'plain0bag'; })) { return null; }
+    function list(name, days) {
+      return el('p', '', [el('b', '', name + ': '), document.createTextNode(SIMPLE.filter(function (x) { return days.indexOf(x[3]) >= 0; }).map(function (x) { return x[1]; }).join('; ') + '.')]);
+    }
+    var b = el('button', 'go', 'Use this list', function () {
+      if (b.firstChild.nodeValue === 'Use this list') { b.firstChild.nodeValue = 'Sure? Tap again'; } else { useSimple(); }
+    });
+    return box('New short task list', [el('p', 'soft', 'Shorter, in plain words, and it follows the school calendar. It replaces the first long list. Stars already earned stay.'),
+      list('School days', ['School days', 'Every day', 'School nights']), list('Weekends and holidays', ['Holidays', 'Every day']), b]);
   }
 
   /* ---------- Drawing ---------- */
