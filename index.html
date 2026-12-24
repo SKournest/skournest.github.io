@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" manifest="nest.appcache">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Our Nest</title>
@@ -1307,18 +1307,22 @@ form { margin: 0; }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
-  var newVersion = false;
+  var BUILD = '9bf954620129', latest = '';
+  window.nestLatest = function (v) { latest = v; takeUpdate(); };
   function takeUpdate() {
-    if (newVersion && !dirty && !queue.length && byId('pop').style.display !== 'block') { newVersion = false; location.reload(); }
+    if (!latest || latest === BUILD || location.search.indexOf(latest) > 0 || dirty || queue.length || byId('pop').style.display === 'block') { return; }
+    location.replace(location.pathname + '?v=' + latest + location.hash);
   }
-  if (window.applicationCache) {
-    window.applicationCache.addEventListener('updateready', function () {
-      try { window.applicationCache.swapCache(); } catch (e) { newVersion = true; }
-      newVersion = true; takeUpdate();
-    }, false);
-    if (window.applicationCache.status === 4) { newVersion = true; }
-    setInterval(function () { takeUpdate(); try { window.applicationCache.update(); } catch (e) { return; } }, 18e5);
-    setInterval(takeUpdate, 6e4);
+  function lookForUpdate() {
+    var s1 = document.createElement('script');
+    s1.src = 'version.js?t=' + new Date().getTime();
+    s1.onload = s1.onerror = function () { if (s1.parentNode) { s1.parentNode.removeChild(s1); } };
+    document.body.appendChild(s1);
+  }
+  if (HOSTED) {
+    /* The Home Screen icon must carry the key, because it may not share Safari's memory. */
+    if (CFG.key && !/k=[0-9a-f]{64}/.test(location.hash)) { location.replace('#k=' + CFG.key); }
+    setTimeout(lookForUpdate, 2e4); setInterval(lookForUpdate, 18e5); setInterval(takeUpdate, 6e4);
   }
   draw(); showNet(); sync(); night();
 }());

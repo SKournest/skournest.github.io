@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Our Nest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+/* Written for Safari on iOS 5.1.1: no flex, grid, calc or CSS variables. */
+* { -webkit-box-sizing: border-box; box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: #e9eee9; color: #1c2b2a; font: 19px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+button, input, select { font: inherit; color: inherit; margin: 0; }
+button { cursor: pointer; border: 0; background: none; -webkit-appearance: none; }
+h2 { font-size: 24px; margin: 0 0 10px; }
+h3 { font-size: 19px; margin: 20px 0 8px; }
+p { margin: 0 0 10px; }
+#tabs { background: #143c3a; overflow: hidden; }
+#tabs button { float: left; width: 16.66%; height: 64px; color: #c5d8d4; font-weight: bold; border-bottom: 6px solid #143c3a; padding: 6px 0 0; }
+#tabs.kids button { width: 50%; font-size: 24px; }
+#tabs button.on { color: #fff; border-bottom-color: #f2b02e; }
+#page { padding: 20px; max-width: 1024px; margin: 0 auto; }
+.head { overflow: hidden; margin-bottom: 16px; }
+.head .l { float: left; }
+.head .r { float: right; text-align: right; padding-top: 6px; }
+.clock { font-family: Futura, "Trebuchet MS", sans-serif; font-size: 96px; line-height: 1; }
+.date { font-size: 24px; }
+.temp { font-size: 48px; line-height: 1.1; font-weight: bold; }
+.cols { overflow: hidden; margin: 0 -10px; }
+.col { float: left; width: 50%; padding: 0 10px; }
+.box { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 20px; }
+.big { font-size: 36px; font-weight: bold; line-height: 1.2; }
+.soft { color: #52655f; }
+.note { background: #fdf0cc; border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; word-wrap: break-word; }
+.row { display: table; width: 100%; border-bottom: 1px solid #dbe3dd; }
+.row > * { display: table-cell; vertical-align: middle; }
+.row .main { text-align: left; padding: 6px 0; width: 100%; word-break: break-word; }
+.row button.main { display: block; min-height: 48px; }
+.row .amt { white-space: nowrap; padding: 0 10px; font-weight: bold; text-align: right; }
+.row .x { min-width: 48px; height: 48px; font-size: 24px; color: #9a3b26; padding: 0 4px; }
+.row .x.sure { font-size: 16px; font-weight: bold; color: #fff; background: #9a3b26; border-radius: 6px; padding: 0 12px; }
+.tick { display: inline-block; width: 28px; height: 28px; line-height: 24px; border: 2px solid #17706a; border-radius: 6px; text-align: center; margin-right: 12px; color: #fff; font-weight: bold; vertical-align: middle; }
+.done .tick { background: #17706a; }
+.done .txt { text-decoration: line-through; color: #64766f; }
+.star { color: #8a5a00; font-weight: bold; white-space: nowrap; }
+input, select { height: 48px; width: 100%; padding: 8px 12px; border: 1px solid #92a59e; border-radius: 6px; background: #fff; -webkit-appearance: none; }
+select { background: #f4f7f4; -webkit-appearance: menulist; }
+label { display: block; font-size: 16px; margin-bottom: 12px; }
+form { margin: 0; }
+.half { float: left; width: 50%; padding-right: 10px; }
+.go { background: #17706a; color: #fff; font-weight: bold; min-height: 48px; padding: 8px 20px; border-radius: 6px; }
+.alt { background: #dbe7e2; color: #143c3a; min-height: 48px; padding: 8px 16px; border-radius: 6px; margin: 0 8px 8px 0; }
+.line { display: table; width: 100%; margin-bottom: 12px; }
+.line > * { display: table-cell; vertical-align: middle; }
+.line .fit { width: 1%; white-space: nowrap; padding-left: 10px; }
+.bar { height: 12px; background: #dbe3dd; border-radius: 6px; overflow: hidden; margin: 6px 0 12px; }
+.bar div { height: 12px; background: #17706a; }
+.bar .over { background: #b8452b; }
+.split { overflow: hidden; }
+.split .r { float: right; font-weight: bold; }
+.week { display: table; width: 100%; table-layout: fixed; margin: 8px 0; }
+.week > div { display: table-cell; vertical-align: bottom; text-align: center; font-size: 14px; padding: 0 3px; }
+.week .b { background: #f2b02e; border-radius: 4px 4px 0 0; min-height: 3px; }
+.dev { float: left; width: 33.33%; padding: 0 8px 16px; }
+.dev button { width: 100%; height: 100px; background: #143c3a; color: #fff; font-size: 22px; font-weight: bold; border-radius: 10px; }
+/* Family pages */
+.views2 { margin-bottom: 14px; } .views2 button { margin: 0 6px 6px 0; min-width: 88px; } .two { white-space: nowrap; } .two button { margin: 4px 0 4px 6px; padding: 8px 12px; }
+.fam { background: #fff3dc; }
+.fam #tabs { background: #3b2a7a; } .fam #tabs button { border-bottom-color: #3b2a7a; color: #d9d0f5; } .fam #tabs button.on { color: #fff; border-bottom-color: #ff8a3d; }
+.fam .go { background: #5b3cc4; } .fam h2 { color: #3b2a7a; }
+.tabKids { background: #ffe9f5; } .tabShopping { background: #e3f7e6; } .tabPlan { background: #e2f1ff; } .tabMoney { background: #e0f6f0; } .tabMore { background: #fff0e2; }
+.one #page { padding: 0; max-width: none; } .one { overflow: hidden; }
+.dash { position: relative; margin: 0 5px; }
+.t { position: absolute; padding: 5px; }
+.tile { background: #fff; border-radius: 16px; padding: 8px 14px; overflow: hidden; margin-bottom: 14px; font-size: 17px; line-height: 1.3; }
+.t .tile { height: 100%; margin: 0; }
+.tile .top { display: block; width: 100%; text-align: left; font-size: 19px; padding: 4px 0; min-height: 34px; color: #1c2b2a; }
+.more { float: right; font-size: 15px; font-weight: bold; }
+.tile .row { border-bottom-color: rgba(0,0,0,.09); } .tile .row .main { padding: 3px 0; } .tile .row button.main { min-height: 40px; padding: 2px 0; } .tile .soft { font-size: 15px; color: #45534f; }
+.tile .amt { padding: 0 0 0 10px; }
+.menu { background: #ffe2a3; } .classes { background: #cdeafe; } .buy { background: #c9f0cf; } .coming { background: #ffd3e6; } .word { background: #dfd3ff; }
+.word .w { font-size: 25px; font-weight: bold; color: #3b2a7a; line-height: 1.15; } .word .th { margin-top: 7px; }
+.k0 { background: #ffe6f6; } .k1 { background: #dcefff; }
+.khead { display: block; width: 100%; text-align: left; padding: 0; min-height: 88px; position: relative; }
+.khead svg { position: absolute; left: 0; top: 2px; } .khead .who { display: block; padding: 6px 0 0 98px; } .khead .who > * { display: block; }
+.khead b { font-size: 23px; line-height: 1.15; } .khead .star { font-size: 22px; line-height: 1.2; }
+.legend { font-size: 14px; } .legend span { margin-right: 14px; } .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; }
+.head { background: #ff8a3d; background: -webkit-linear-gradient(left, #ffb03a, #ff7f6b 55%, #e55fa8); background: linear-gradient(to right, #ffb03a, #ff7f6b 55%, #e55fa8); border-radius: 16px; padding: 6px 16px; color: #2a1238; }
+.t .head { height: 100%; margin: 0; }
+.cells { display: table; width: 100%; table-layout: fixed; } .cells > div { display: table-cell; vertical-align: middle; font-size: 15px; line-height: 1.25; }
+.cells .mid { text-align: center; } .cells .sky { text-align: right; }
+.brand svg { vertical-align: middle; } .brand .nm { display: inline-block; vertical-align: middle; font: bold 31px/1.05 "Arial Rounded MT Bold", "ArialRoundedMTBold", Futura, "Trebuchet MS", sans-serif; margin-left: 8px; }
+.head .clock { font-size: 54px; } .head .date { font-size: 17px; font-weight: bold; } .head .temp { font-size: 32px; }
+.head .date { line-height: 1.2; }
+.meal { width: 86px; min-width: 86px; } .menu .row .main { padding: 7px 0; }
+.t .head { padding: 5px 14px; } .t .head .clock { font-size: 40px; } .t .head .temp { font-size: 25px; line-height: 1; } .t .cells > div { font-size: 14px; line-height: 1.2; }
+.short .t .head { padding: 3px 14px; } .short .brand svg { width: 42px; height: 42px; } .short .t .head .clock { font-size: 30px; } .short .t .head .temp { font-size: 24px; line-height: 1; } .short .t .head .date { font-size: 15px; } .short .t .cells > div { font-size: 13px; line-height: 1.15; }
+.short .t .news { line-height: 22px; height: 24px; font-size: 15px; } .short .word { font-size: 15px; line-height: 1.2; } .short .word .soft { font-size: 13px; } .short .word .w { font-size: 21px; } .short .word .th { margin-top: 3px; }
+.short .t .menu .row .main { padding: 3px 0; }
+.tight .soft { font-size: 12px; line-height: 1.1; } .tight .w { font-size: 20px; } .tight .th { margin-top: 2px; }
+.news { background: #fff; border-radius: 9px; padding: 2px 12px; font-size: 16px; line-height: 26px; height: 30px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-top: 2px; }
+
+/* Kids' iPad. kid0 is a neon concert, kid1 a sunny garden. */
+.kid h2, .kid .name, .kid .num, .kid #tabs button, .kid .views button { font-family: "Arial Rounded MT Bold", "ArialRoundedMTBold", "Nunito", "Helvetica Neue", Arial, sans-serif; }
+.kid0 { background: #170b33 -webkit-linear-gradient(top, #4a1590, #170b33) no-repeat; background: #170b33 linear-gradient(#4a1590, #170b33) no-repeat; background-size: 100% 600px; color: #fbf4ff; } .kid1 { background: #dff3c8 -webkit-linear-gradient(top, #a9dbfa, #dff3c8) no-repeat; background: #dff3c8 linear-gradient(#a9dbfa, #dff3c8) no-repeat; background-size: 100% 600px; color: #14304a; }
+.kid0 #tabs { background: #0e0622; } .kid0 #tabs button { border-bottom-color: #0e0622; } .kid0 #tabs button.on { border-bottom-color: #ff4fc3; color: #ff9ade; }
+.kid1 #tabs { background: #14538f; } .kid1 #tabs button { border-bottom-color: #14538f; color: #cfe6fb; } .kid1 #tabs button.on { border-bottom-color: #ffd54a; color: #fff; }
+.kid #tabs button { height: 54px; } .kid #page { padding: 12px 16px; }
+.stage { position: relative; border-radius: 18px; overflow: hidden; margin-bottom: 10px; background: #5a1fb0; color: #fff; } .kid1 .stage { background: #1c6fc0; }
+.scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.hero { position: relative; padding: 12px 18px; display: table; width: 100%; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.kid0 .box { background: #2a1858; border: 2px solid #b03cc9; -webkit-box-shadow: 0 0 14px rgba(255,79,195,.35); box-shadow: 0 0 14px rgba(255,79,195,.35); } .kid1 .box { border: 2px solid #ffd54a; } .kid0 .soft, .kid0 .kt.got .sub { color: #cdbdf0; } .kid0 .star, .kid0 .kt .sub { color: #ffd45c; }
+.kid0 h2 { color: #ff9ade; } .kid1 h2 { color: #14538f; }
+.kid0 .bar { background: #47307f; } .kid0 .bar div { background: #ff4fc3; } .kid1 .bar { background: #d5e4f0; } .kid1 .bar div { background: #1c74c9; }
+.kid0 .go { background: #ff4fc3; color: #21083d; } .kid1 .go { background: #1c74c9; } .kid0 .alt { background: #47307f; color: #fbf4ff; } .kid1 .alt { background: #fff0b8; color: #14304a; }
+.kid0 .note { color: #2a1238; } .kid0 .row { border-bottom-color: #47307f; } .kid0 .week .b { background: #ff4fc3; } .kid1 .week .b { background: #1c74c9; }
+.hero > div { display: table-cell; vertical-align: middle; }
+.face { width: 84px; font-size: 54px; line-height: 1; }
+.count { width: 230px; } .num { font-size: 46px; line-height: 1.1; color: #ffd45c; }
+.hero .bar { background: #ffffff; } .hero .bar div { background: #ffc83d; }
+.views { margin-bottom: 10px; overflow: hidden; }
+.views button { float: left; width: 25%; min-height: 46px; font-size: 19px; border-radius: 24px; color: inherit; }
+.kid0 .views button.on { background: #ff4fc3; color: #21083d; } .kid1 .views button.on { background: #ffd54a; }
+.kid .box { border-radius: 18px; padding: 12px 14px; margin-bottom: 12px; } .kid .cols { margin: 0 -6px; } .kid .col { padding: 0 6px; } .kid .three .col { width: 33.33%; }
+.kid h2 { margin-bottom: 4px; }
+.pic { display: inline-block; width: 44px; font-size: 30px; line-height: 44px; text-align: center; vertical-align: middle; margin-right: 10px; }
+.kt { display: block; position: relative; width: 100%; text-align: left; padding: 2px 52px 2px 50px; min-height: 47px; }
+.kt .pic { position: absolute; left: 0; top: 50%; margin: -22px 0 0; width: 44px; }
+.kt .name { display: block; font-size: 18px; line-height: 1.2; }
+.kt .sub { display: block; font-size: 15px; color: #8a5a00; }
+.kt .ring { position: absolute; right: 0; top: 50%; margin-top: -21px; line-height: 36px; width: 42px; height: 42px; border: 3px dashed #a78be0; border-radius: 24px; text-align: center; color: #fff; font-size: 26px; font-weight: bold; }
+.kid1 .kt .ring { border-color: #7fb3dd; }
+.kt.got .ring { background: #ff4fc3; border: 3px solid #ff4fc3; color: #21083d; }
+.kid1 .kt.got .ring { background: #1c74c9; border-color: #1c74c9; color: #fff; }
+.kt.got .sub { color: #52655f; }
+.wide { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.grid { width: 100%; border-collapse: collapse; }
+.grid th { font-size: 16px; padding: 4px; } .grid th.now { color: #8a5a00; }
+.grid td { padding: 4px; text-align: center; border-top: 1px solid #dbe7f1; }
+.grid td.job { text-align: left; font-size: 17px; line-height: 1.25; min-width: 190px; }
+.grid .job .pic { font-size: 24px; width: 32px; line-height: 32px; }
+.kid0 .grid td { border-top-color: #47307f; } .kid0 .grid th.now { color: #ffd45c; }
+.cell { display: block; width: 58px; height: 50px; margin: 0 auto; border: 2px dashed #7a5fc0; border-radius: 14px; }
+.kid1 .cell { border-color: #9cc4e4; }
+.kid .cell.off { border-color: transparent; }
+.kid .cell.tap { background: #fff6da; border: 2px solid #d99a00; }
+.kid .cell.won { background: #ffd45c; border: 2px solid #ff4fc3; color: #3a1500; } .kid1 .cell.won { border-color: #1c74c9; }
+.cell b { display: block; font-size: 22px; line-height: 26px; } .cell small { display: block; font-size: 13px; line-height: 16px; }
+#net { background: #fdf0cc; color: #1c2b2a; text-align: center; font-size: 16px; padding: 6px; display: none; }
+/* Colours of the day: dawn, day, dusk, night */
+.head { position: relative; } .cells, .news { position: relative; } .news { color: #2a1238; }
+.art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.fam.tabToday.p-dawn { background: #ffe9d6; } .fam.tabToday.p-day { background: #e4f4ff; } .fam.tabToday.p-dusk { background: #fbdcd0; } .fam.tabToday.p-night { background: #1b1642; }
+.p-day .head { background: #5ab8f5; background: -webkit-linear-gradient(left, #8fd3ff, #ffd98a); background: linear-gradient(to right, #8fd3ff, #ffd98a); color: #14304a; }
+.p-dusk .head { background: #ff8a5c; background: -webkit-linear-gradient(left, #ffb36b, #ff8f86 55%, #d58ae0); background: linear-gradient(to right, #ffb36b, #ff8f86 55%, #d58ae0); }
+.p-night .head { background: #2b2266; background: -webkit-linear-gradient(left, #2b2266, #17123c); background: linear-gradient(to right, #2b2266, #17123c); color: #fff; }
+/* Confetti */
+#party { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 45; overflow: hidden; pointer-events: none; }
+#party i { position: absolute; top: -30px; display: block; -webkit-animation: drop 3s linear both; animation: drop 3s linear both; }
+@-webkit-keyframes drop { from { -webkit-transform: translate3d(0,0,0) rotate(0deg); } to { -webkit-transform: translate3d(40px,1300px,0) rotate(900deg); } }
+@keyframes drop { from { transform: translate3d(0,0,0) rotate(0deg); } to { transform: translate3d(40px,1300px,0) rotate(900deg); } }
+.tune { background: #fff0b8; } .tune .go { margin: 4px 8px 4px 0; }
+#toast { display: none; position: fixed; left: 50%; top: 10px; width: 480px; max-width: 94%; margin-left: -240px; z-index: 30; background: #3b2a7a; color: #fff; border: 3px solid #ffd45c; border-radius: 16px; padding: 12px 18px; text-align: center; font-size: 20px; }
+#pop { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 40; background: #5a1fb0; background: rgba(40,14,90,.97); color: #fff; text-align: center; overflow: auto; }
+#pop .in { padding: 9% 6% 0; } #pop .big1 { font-size: 90px; line-height: 1.1; color: #ffd45c; } #pop .big2 { font-size: 46px; line-height: 1.2; font-weight: bold; margin: 10px 0; word-wrap: break-word; } #pop .big3 { font-size: 34px; color: #ffd45c; font-weight: bold; } #pop .big4 { margin-top: 26px; font-size: 18px; color: #d9d0f5; }
+.say { font-size: 34px; line-height: 1.5; font-weight: bold; } .say2 { font-size: 24px; line-height: 1.6; } .rtl { direction: rtl; text-align: right; }
+.let { display: inline-block; min-width: 46px; height: 54px; margin: 4px; padding: 0 8px; border-radius: 12px; font-size: 28px; font-weight: bold; background: #ffd45c; color: #3a1500; vertical-align: top; } .let.gone { visibility: hidden; } .slot { background: none; border: 3px dashed #a78be0; color: inherit; } .kid1 .slot { border-color: #7fb3dd; }
+#night { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 50; background: #000; }
+#nclock { position: absolute; left: 0; right: 0; top: 40%; text-align: center; color: #3a3350; font-size: 96px; line-height: 1; }
+#msg { position: fixed; left: 0; right: 0; bottom: 0; background: #1c2b2a; color: #fff; padding: 16px; text-align: center; display: none; }
+#sink { position: absolute; left: -9999px; width: 1px; height: 1px; }
+@media (max-width: 700px) {
+  body { font-size: 17px; }
+  .col { float: none; width: 100%; }
+  .dev { width: 50%; }
+  .head .clock { font-size: 30px; } .head .temp { font-size: 24px; } .brand .nm { font-size: 20px; margin: 0; } .head .date { font-size: 13px; } .cells > div { font-size: 12px; }
+  .kid .three .col { width: 100%; } #toast { left: 3%; width: 94%; margin-left: 0; } .art { display: none; } #pop .big1 { font-size: 64px; } #pop .big2 { font-size: 30px; } #pop .big3 { font-size: 26px; } .views button { font-size: 16px; }
+  .date { font-size: 17px; }
+  .temp { font-size: 34px; }
+  #page { padding: 12px; }
+  .box { padding: 14px; }
+  #tabs button { font-size: 13px; height: 56px; }
+  .half { width: 100%; padding-right: 0; }
+  .face { width: 52px; font-size: 40px; } .count { width: 110px; } .num { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+<div id="tabs"></div>
+<div id="net"></div>
+<div id="page"></div>
+<div id="msg"></div>
+<div id="party"></div>
+<div id="toast"></div>
+<div id="pop"></div>
+<div id="night"><div id="nclock"></div></div>
+<iframe id="sink" name="sink" title="Device command target"></iframe>
+<script src="config.js"></script>
+<script>
+(function () {
+  /* Phones and the girls' iPad open this page with #r=parent or #r=kids and k=their key. The part after # is never sent to the web host. */
+  if (window.NEST && !window.NEST.mode && !window.NEST.demo && /[#&]r=(parent|kids)(&|$)/.test(location.hash)) {
+    window.NEST.role = /r=kids/.test(location.hash) ? 'kids' : 'parent';
+    if (window.NEST.role === 'kids') { window.NEST.child = (/k=([0-9a-f]{8})/.exec(location.hash) || ['', ''])[1]; }
+  }
+  var CFG = window.NEST || {}, GAS = CFG.mode === 'gas', DEMO = CFG.demo, ROLE = DEMO && /kids/.test(location.search) ? 'kids' : CFG.role || 'family', KIDS = ROLE === 'kids';
+  var STORE = 'nest1_' + ROLE + (CFG.child || '');
+  var HOSTED = !GAS && !DEMO;
+  var TABS = ['Today', 'Kids', 'Shopping', 'Plan', 'Money', 'More'];
+  var CATS = ['Groceries', 'Kids and school', 'Tuition', 'Bills', 'Rent', 'Car and fuel', 'Eating out', 'Health', 'Fun', 'Other'];
+  var QUICK = ['Milk', 'Bread', 'Eggs', 'Rice', 'Chicken', 'Fruit', 'Vegetables', 'Water', 'Yogurt'];
+  var PRAISE = ['Helped without being asked', 'So kind to your sister', 'Great effort', 'Very brave', 'Super tidy'];
+  var MEALS = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var STAR = '\u2605';
+  var saved = DEMO ? {} : load(), S = saved.state || null, queue = saved.queue || [], token = saved.token || '', until = saved.until || 0;
+  var tab = 'Today', child = saved.child || '', month = '', dirty = false, busy = false, seq = 0, via = '', online = true;
+  var shownDay = '', drawn = '', problem = '', msgTimer;
+
+  /* Hosted copy: this file holds no private key. The iPad gets its key once, with a pairing code. */
+  var keyWas = '';
+  function findKey() {
+    var k = '', m;
+    try { k = localStorage.getItem('nest_key') || ''; } catch (e) { k = ''; }
+    m = /k=([0-9a-f]{64})/.exec(location.hash);
+    return ROLE !== 'family' && m ? m[1] : k || (m ? m[1] : '');
+  }
+  function keepKey(k) {
+    CFG.key = k;
+    try { if (k) { localStorage.setItem('nest_key', k); } else { localStorage.removeItem('nest_key'); } } catch (e) { say('Turn off Private Browsing in Safari settings'); }
+    /* Also in the address, so a Home Screen icon made now carries it. */
+    location.replace('#' + (k ? 'k=' + k : ''));
+  }
+  if (HOSTED) { CFG.key = findKey(); }
+  function pairPage() {
+    var c = input('tel', '8-digit code'), bad = el('p', '', keyWas);
+    return box('Our Nest', [el('p', '', 'Pair this iPad with your family. In the Google Sheet choose Our Nest > Pair the family iPad, then type the code here.'),
+      form([el('div', 'line', [el('div', '', [c]), el('div', 'fit', [goBtn('Pair')])])], function () {
+        var v = c.value.replace(/\D/g, '');
+        if (v.length !== 8) { bad.textContent = 'The code has 8 numbers.'; return; }
+        bad.textContent = 'Pairing...';
+        jsonp(CFG.url + '?pair=' + v + '&', {}, function (err, r) {
+          if (err) { bad.textContent = 'This iPad could not reach Google. Check the Wi-Fi and try again.'; return; }
+          if (!r.key) { bad.textContent = 'That code is wrong or too old. Get a new one from the sheet.'; return; }
+          keepKey(r.key); keyWas = ''; dirty = false; draw(); sync();
+        });
+      }), bad]);
+  }
+
+  /* ---------- Saving on this device ---------- */
+  function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
+  function store() {
+    var copy = {}, k;
+    for (k in S) { if (S.hasOwnProperty(k) && k !== 'Expenses' && k !== 'budget') { copy[k] = S[k]; } }
+    if (DEMO) { return; }
+    /* The PIN pass is remembered only on a parent's own phone. */
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ state: S ? copy : null, queue: queue, child: child, goals: goals,
+        token: ROLE === 'parent' ? token : '', until: ROLE === 'parent' ? until : 0 }));
+    } catch (e) { return; }
+  }
+  function open() { return !!token && new Date().getTime() < until; }
+
+  /* ---------- Talking to the Google Sheet ---------- */
+  function jsonp(base, q, cb) {
+    var n = 'nest' + (++seq), s = document.createElement('script'), over = false, t;
+    function fin(err, r) {
+      if (over) { return; }
+      over = true; clearTimeout(t); window[n] = function () {}; if (s.parentNode) { s.parentNode.removeChild(s); } cb(err, r);
+    }
+    window[n] = function (r) { fin(null, r); };
+    s.onerror = function () { fin('net'); };
+    t = setTimeout(function () { fin('net'); }, 30000);
+    s.src = base + 'cb=' + n + '&q=' + encodeURIComponent(JSON.stringify(q)) + '&_=' + new Date().getTime();
+    document.body.appendChild(s);
+  }
+  /* Sample mode: made-up information, nothing is sent or saved. The PIN is 1234. */
+  function demoCall(q, cb) {
+    var D = DEMO, first = !S, r = { acks: (q.ops || []).map(function (o) { return o.n; }), rejected: [], held: [] };
+    if (first) { D.Stars.concat(D.Asked, D.Events, D.Expenses).forEach(function (x) { x.Date = addDays(now(), x.Date); if (x.ID.charAt(0) === '~') { x.ID = x.Date + x.ID; } }); }
+    r.state = first ? D : S;
+    if (q.pin === '1234') { r.token = 'sample'; r.until = new Date().getTime() + 6e5; } else if (q.pin) { r.pinError = 'In sample mode the PIN is 1234.'; }
+    if (first) { DEMO.kept = D.Expenses; DEMO.limit = D.budget; }
+    if (r.token || q.token) { r.state.Expenses = DEMO.kept; r.state.budget = r.state.budget || DEMO.limit; } else { delete r.state.Expenses; delete r.state.budget; }
+    setTimeout(function () { cb(null, r); }, 50);
+  }
+  function call(q, cb) {
+    if (DEMO) { demoCall(q, cb); return; }
+    if (GAS) {
+      window.google.script.run.withSuccessHandler(function (r) { cb(null, JSON.parse(r)); })
+        .withFailureHandler(function () { cb('net'); }).call(CFG.key, JSON.stringify(q));
+      return;
+    }
+    if (!CFG.url) { cb('setup'); return; }
+    if (HOSTED && CFG.key) { jsonp(CFG.url + '?k=' + CFG.key + '&', q, cb); return; }
+    var direct = CFG.url + '?k=' + CFG.key + '&', first = via === 'relay' ? 'api?' : direct;
+    jsonp(first, q, function (err, r) {
+      if (!err) { via = first === direct ? 'direct' : 'relay'; cb(null, r); return; }
+      /* This iPad may be too old to reach Google by itself, so try through the computer. */
+      jsonp(first === direct ? 'api?' : direct, q, function (e2, r2) {
+        if (!e2) { via = first === direct ? 'relay' : 'direct'; }
+        cb(e2, r2);
+      });
+    });
+  }
+  function sync(pin, after) {
+    if (HOSTED && !CFG.key) { return; }
+    if (busy) { if (pin) { setTimeout(function () { sync(pin, after); }, 500); } return; }
+    busy = true;
+    var batch = queue.filter(function (o) { return !o.held; }).slice(0, 8), q = { ops: batch };
+    if (open()) { q.token = token; }
+    if (pin) { q.pin = pin; }
+    call(q, function (err, r) {
+      busy = false;
+      if (HOSTED && r && r.error === 'link') { S = null; queue = []; store(); keyWas = 'The links were changed, so this iPad needs pairing again.'; keepKey(''); online = true; problem = ''; showNet(); draw(); return; }
+      if (err || !r || r.error) {
+        online = false;
+        problem = err === 'setup' ? 'Not connected yet. Start start_server.py on the computer and paste the family iPad link.'
+          : r && r.error === 'link' ? 'This link has been replaced. Ask for a new one.' : '';
+        if (after) { after('No connection. Try again in a minute.'); }
+        showNet(); if (!S) { draw(); } return;
+      }
+      online = true; problem = '';
+      if (r.token) { token = r.token; until = r.until; queue.forEach(function (o) { delete o.held; }); }
+      var gone = r.acks.concat(r.rejected.map(function (x) { return x.n; }));
+      queue = queue.filter(function (o) { return gone.indexOf(o.n) < 0; });
+      queue.forEach(function (o) { if (r.held.indexOf(o.n) >= 0) { o.held = 1; } });
+      var was = S;
+      S = r.state;
+      queue.forEach(apply);
+      if (was) { arrivals(was); }
+      store();
+      if (r.rejected.length) { say(r.rejected[0].why); }
+      if (r.held.length) { token = ''; say('Enter the parent PIN to finish saving'); }
+      if (after) { after(r.pinError || ''); }
+      showNet(); refresh();
+      if (queue.some(function (o) { return !o.held; })) { setTimeout(sync, 50); }
+    });
+  }
+  /* What is new since last time: shout-outs and messages fill the screen, everything else is a short note at the top. */
+  var pops = [], notes = [], popTimer, noteTimer;
+  function arrivals(was) {
+    function fresh(t) {
+      if (!was[t] || !S[t]) { return []; }
+      var old = {}; was[t].forEach(function (x) { old[x.ID] = 1; });
+      return S[t].filter(function (x) { return !old[x.ID]; });
+    }
+    function tell(t, one, many) {
+      var L = fresh(t);
+      if (L.length > 3) { notes.push(L.length + ' ' + many); } else { L.forEach(function (x) { notes.push(one(x)); }); }
+    }
+    var parent = ROLE === 'parent', old = {}, joy = false;
+    fresh('Stars').forEach(function (x) {
+      if (/^bonus/.test(x.ID)) {
+        if (parent) { notes.push('Shout-out for ' + x.Child + ': ' + x.Task + ', +' + x.Points + ' ' + STAR); } else { pops.push([STAR + ' ' + STAR + ' ' + STAR, 'Well done, ' + x.Child + '!', x.Task === 'Bonus' ? '' : x.Task, '+' + x.Points + ' ' + STAR]); }
+      } else if (!KIDS) { if (!parent) { joy = true; } notes.push(x.Child + ' did it: ' + x.Task + ', +' + x.Points + ' ' + STAR); }
+    });
+    if (KIDS) {
+      (was.Asked || []).forEach(function (a) { old[a.ID] = a.Status; });
+      S.Asked.forEach(function (a) { if (a.Status === 'Approved' && old[a.ID] === 'Asked') { pops.push([STAR, 'Yes! You won it!', a.Reward, '']); } });
+      tell('Tasks', function (x) { return 'New task: ' + x.Task; }, 'new tasks');
+      tell('Rewards', function (x) { return 'New reward: ' + x.Reward; }, 'new rewards');
+    } else {
+      fresh('Notices').forEach(function (x) { if (parent) { notes.push('Message: ' + x.Message); } else { pops.push(['', x.For === 'Everyone' ? 'Message for everyone' : 'Message for ' + x.For, x.Message, '']); } });
+      tell('Asked', function (x) { return x.Child + ' is asking for: ' + x.Reward; }, 'reward requests');
+      tell('Groceries', function (x) { return 'To buy: ' + x.Item; }, 'things added to the shopping list');
+      tell('Orders', function (x) { return 'New baking order: ' + x.What; }, 'new baking orders');
+      tell('Events', function (x) { return 'New date: ' + x.Title + ', ' + nice(nextDate(x)); }, 'new dates');
+      tell('Todos', function (x) { return 'New job: ' + x.Task; }, 'new jobs');
+      tell('Timetable', function (x) { return 'New class: ' + x.Child + ', ' + x.What; }, 'new classes');
+      tell('Tasks', function (x) { return 'New task for ' + x.Child + ': ' + x.Task; }, 'new tasks');
+      tell('Rewards', function (x) { return 'New reward: ' + x.Reward; }, 'new rewards');
+      (was.Baking || []).forEach(function (b) { if (!isLow(b)) { old[b.ID] = 1; } });
+      (S.Baking || []).forEach(function (b) { if (isLow(b) && old[b.ID]) { notes.push('Baking: ' + b.Item + ' is running low'); } });
+    }
+    if (notes.length > 6) { notes = notes.slice(0, 5).concat((notes.length - 5) + ' more new things'); }
+    if (joy && !(HOSTED && nightNow())) { party(); }
+    nextPop(); nextNote();
+  }
+  function nextPop() {
+    var box1 = byId('pop'), p = pops[0];
+    clearTimeout(popTimer); while (box1.firstChild) { box1.removeChild(box1.firstChild); }
+    box1.style.display = p ? 'block' : 'none';
+    if (!p) { return; }
+    if (p[0] && !(HOSTED && ROLE === 'family' && nightNow())) { party(); }
+    box1.appendChild(el('div', 'in', [p[0] ? el('div', 'big1', p[0]) : null, el('div', 'big2', p[1]), p[2] ? el('div', 'big2', p[2]) : null, p[3] ? el('div', 'big3', p[3]) : null, el('div', 'big4', 'Tap to close')]));
+    popTimer = setTimeout(function () { pops.shift(); nextPop(); }, 18e5);
+  }
+  byId('pop').onclick = function () { pops.shift(); nextPop(); };
+  function nextNote() {
+    var t = byId('toast');
+    if (t.style.display === 'block' || !notes.length) { return; }
+    t.textContent = notes.shift(); t.style.display = 'block';
+    noteTimer = setTimeout(hideNote, 7000);
+  }
+  function hideNote() { clearTimeout(noteTimer); byId('toast').style.display = 'none'; setTimeout(nextNote, 300); }
+  byId('toast').onclick = hideNote;
+  function change(o, t, r) {
+    var op = { n: uid(), o: o, t: t, r: r };
+    queue.push(op); apply(op); store(); draw(); sync();
+  }
+  function set(t, r) { change('set', t, r); }
+  function del(t, id) { change('del', t, { ID: id }); }
+  /* Show a change at once, before the sheet confirms it. */
+  function apply(op) {
+    var L = S[op.t], i, k, at = -1, row;
+    if (op.t === 'Settings') { if (op.r.ID === 'Monthly budget') { S.budget = Number(op.r.Value); } return; }
+    if (!L) { return; }
+    for (i = 0; i < L.length; i++) { if (L[i].ID === op.r.ID) { at = i; } }
+    if (op.o === 'del') {
+      if (at >= 0) { if (op.t === 'Stars') { S.balance[L[at].Child] -= L[at].Points; } L.splice(at, 1); }
+      return;
+    }
+    row = at >= 0 ? L[at] : {};
+    if (op.t === 'Stars' && at < 0) { S.balance[op.r.Child] = (S.balance[op.r.Child] || 0) + op.r.Points; }
+    if (op.t === 'Asked' && op.r.Status === 'Approved' && row.Status === 'Asked') { S.balance[row.Child] -= row.Cost; }
+    for (k in op.r) { if (op.r.hasOwnProperty(k)) { row[k] = op.r[k]; } }
+    if (at < 0) { L.push(row); }
+  }
+
+  /* ---------- Small helpers ---------- */
+  function uid() { return new Date().getTime().toString(36) + Math.random().toString(36).substr(2, 8); }
+  function byId(i) { return document.getElementById(i); }
+  function say(t) {
+    var m = byId('msg'); m.textContent = t; m.style.display = 'block';
+    clearTimeout(msgTimer); msgTimer = setTimeout(function () { m.style.display = 'none'; }, 3500);
+  }
+  function showNet() {
+    var n = byId('net'), t = DEMO ? 'Sample information only. Nothing here is saved. PIN 1234' : problem || (!online ? 'No connection. Showing the last saved information' +
+      (queue.length ? '. ' + queue.length + ' waiting to be sent' : '') : '');
+    n.textContent = t; n.style.display = t ? 'block' : 'none';
+  }
+  function el(tag, cls, kids, click) {
+    var e = document.createElement(tag), i;
+    if (cls) { e.className = cls; }
+    if (tag === 'button') { e.type = 'button'; }
+    if (kids !== undefined && kids !== null) {
+      if (Array.isArray(kids)) { for (i = 0; i < kids.length; i++) { if (kids[i]) { e.appendChild(kids[i]); } } }
+      else { e.appendChild(document.createTextNode(String(kids))); }
+    }
+    if (click) { e.onclick = click; }
+    return e;
+  }
+  function box(title, kids) { return el('div', 'box', [title ? el('h2', '', title) : null].concat(kids)); }
+  function input(type, hint, val) {
+    var i = el('input'); i.type = type;
+    if (hint) { i.placeholder = hint; i.setAttribute('aria-label', hint); }
+    if (type === 'number') { i.step = 'any'; i.min = '0'; }
+    if (val !== undefined) { i.value = val; }
+    i.oninput = function () { dirty = true; };
+    return i;
+  }
+  function pick(opts, name, val) {
+    var s = el('select');
+    opts.forEach(function (x) { var o = el('option', '', x); o.value = x; s.appendChild(o); });
+    s.setAttribute('aria-label', name);
+    if (val) { s.value = val; }
+    s.onchange = function () { dirty = true; };
+    return s;
+  }
+  function form(parts, submit) { var f = el('form', '', parts); f.onsubmit = function () { submit(); return false; }; return f; }
+  function goBtn(t) { var b = el('button', 'go', t); b.type = 'submit'; return b; }
+  function trim(s) { return s.replace(/^\s+|\s+$/g, ''); }
+  function addLine(hint, add, extra) {
+    var i = input('text', hint);
+    return form([el('div', 'line', [el('div', '', [i]), extra ? el('div', 'fit', [extra]) : null, el('div', 'fit', [goBtn('Add')])])], function () {
+      if (trim(i.value)) { add(trim(i.value)); }
+    });
+  }
+  function labelled(t, f, half) { return el('label', half ? 'half' : '', [document.createTextNode(t), f]); }
+  /* Needs two taps, so nothing is removed by accident. */
+  function xBtn(what, fn) {
+    var b = el('button', 'x', '\u00d7', function () {
+      if (b.className === 'x') {
+        b.className = 'x sure'; b.firstChild.nodeValue = 'Remove?';
+        setTimeout(function () { b.className = 'x'; b.firstChild.nodeValue = '\u00d7'; }, 3000);
+      } else { fn(); }
+    });
+    b.setAttribute('aria-label', 'Remove ' + what);
+    return el('div', '', [b]);
+  }
+  function item(main, sub, amt, x) {
+    return el('div', 'row', [el('div', 'main', [el('div', '', main), sub ? el('div', 'soft', sub) : null]), amt ? el('div', 'amt', amt) : null, x]);
+  }
+  function check(text, done, flip, x, right) {
+    var b = el('button', 'main', [el('span', 'tick', done ? '\u2713' : '\u00a0'), el('span', 'txt', text)], flip);
+    b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', done ? 'true' : 'false');
+    return el('div', 'row' + (done ? ' done' : ''), [el('div', 'main', [b]), right ? el('div', 'amt star', right) : null, x]);
+  }
+  function none(t) { return [el('p', 'soft', t)]; }
+  function some(list, empty) { return list.length ? list : none(empty); }
+
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function now() { return iso(new Date()); }
+  function utc(s) { return Date.UTC(+s.substr(0, 4), +s.substr(5, 2) - 1, +s.substr(8, 2)); }
+  function fromUtc(n) { var d = new Date(n); return d.getUTCFullYear() + '-' + two(d.getUTCMonth() + 1) + '-' + two(d.getUTCDate()); }
+  function gap(a, b) { return Math.round((utc(b) - utc(a)) / 864e5); }
+  function addDays(s, n) { return fromUtc(utc(s) + n * 864e5); }
+  function dayName(s) { return DAYS[new Date(utc(s)).getUTCDay()]; }
+  function nice(s) { return +s.substr(8, 2) + ' ' + MONTHS[+s.substr(5, 2) - 1]; }
+  function goodDate(v) { return /^\d{4}-\d\d-\d\d$/.test(v); }
+  function clock12(t) {
+    var m = /^(\d\d?):(\d\d)/.exec(t || ''); if (!m) { return t || ''; }
+    return ((+m[1] % 12) || 12) + ':' + m[2] + (+m[1] < 12 ? ' am' : ' pm');
+  }
+  function money(n) {
+    var s = Math.abs(n).toFixed(2).split('.');
+    return S.cur + ' ' + (n < 0 ? '-' : '') + s[0].replace(/\B(?=(\d{3})+$)/g, ',') + '.' + s[1];
+  }
+  function bar(part, whole) {
+    var d = el('div', part > whole ? 'over' : ''); d.style.width = (whole ? Math.max(0, Math.min(100, part / whole * 100)) : 0) + '%';
+    return el('div', 'bar', [d]);
+  }
+  function by(k) { return function (a, b) { return a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0; }; }
+
+  /* ---------- Family information ---------- */
+  function nextDate(ev) {
+    var t = now(), day, y, m, step = 1, i, d;
+    if (ev.Date >= t || !ev.Repeats || ev.Repeats === 'Once') { return ev.Date; }
+    if (ev.Repeats === 'Weekly') { return addDays(t, (7 - gap(ev.Date, t) % 7) % 7); }
+    day = +ev.Date.substr(8, 2); y = +t.substr(0, 4); m = +t.substr(5, 2) - 1;
+    if (ev.Repeats === 'Yearly') { m = +ev.Date.substr(5, 2) - 1; step = 12; }
+    for (i = 0; i < 3; i++) {
+      d = fromUtc(Date.UTC(y, m, Math.min(day, new Date(Date.UTC(y, m + 1, 0)).getUTCDate())));
+      if (d >= t) { return d; }
+      m += step;
+    }
+    return ev.Date;
+  }
+  function coming(limit) {
+    return S.Events.filter(function (e) { return goodDate(e.Date); }).map(function (e) { return { e: e, d: nextDate(e), n: gap(now(), nextDate(e)) }; })
+      .filter(function (x) { return x.n >= 0 && x.n <= limit; }).sort(by('n'));
+  }
+  function when(n) { return n === 0 ? 'Today' : n === 1 ? 'Tomorrow!' : n + ' sleeps'; }
+  function comingRows(limit) {
+    var due = (S.Orders || []).filter(function (o) { return o.Status === 'Open' && gap(now(), o.Due) <= 7; }).sort(by('Due')).map(function (o) { return item('Bake: ' + o.What, dayName(o.Due) + ', ' + nice(o.Due), gap(now(), o.Due) < 0 ? 'Late' : when(gap(now(), o.Due))); });
+    return due.concat(coming(limit).map(function (x) { return item(x.e.Title, dayName(x.d) + ', ' + nice(x.d), when(x.n)); }));
+  }
+  function classes(c, day) {
+    return S.Timetable.filter(function (x) { return x.Day === day && (!c || x.Child === c); }).sort(by('Start'));
+  }
+  var WHEN = { 'Every day': [0, 1, 2, 3, 4, 5, 6], 'School days': [1, 2, 3, 4, 5], 'School nights': [0, 1, 2, 3, 4], 'Weekend': [0, 6], 'Holidays': [0, 6], 'Mon Wed Fri': [1, 3, 5], 'Tue Thu': [2, 4] };
+  /* School tasks follow the real school calendar, so they rest at weekends, in school breaks and on public holidays. */
+  function isDue(t, date) {
+    if (t.Days === 'School days') { return !dayOff(date); }
+    if (t.Days === 'School nights') { return !dayOff(addDays(date, 1)); }
+    if (t.Days === 'Holidays') { return dayOff(date); }
+    return (WHEN[t.Days] || WHEN['Every day']).indexOf(new Date(utc(date)).getUTCDay()) >= 0;
+  }
+  function tasksFor(c) {
+    var plan = {}; SIMPLE.forEach(function (x, i) { plan[x[1]] = i; });
+    return S.Tasks.map(function (t, i) { return { t: t, at: plan[t.Task] === undefined ? 100 + i : plan[t.Task] }; }).filter(function (x) { return x.t.Child === c && isDue(x.t, now()); }).sort(by('at')).map(function (x) { return x.t; });
+  }
+  function starOf(t, date) { var id = date + '~' + t.ID; return S.Stars.filter(function (s) { return s.ID === id; })[0]; }
+  /* Tick or untick a task. The time of the tap is saved with it. */
+  var partyTimer;
+  function party() {
+    var h = byId('party'), i, c, n = window.requestAnimationFrame ? 70 : 24;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    clearTimeout(partyTimer); while (h.firstChild) { h.removeChild(h.firstChild); }
+    for (i = 0; i < n; i++) {
+      c = el('i'); c.style.left = Math.random() * 100 + '%'; c.style.width = 8 + i % 3 * 4 + 'px'; c.style.height = 12 + i % 4 * 3 + 'px'; c.style.borderRadius = i % 3 ? '2px' : '10px';
+      c.style.background = ['#ff4fc3', '#37d6ff', '#ffd45c', '#7ee081', '#ff8a3d', '#a78be0'][i % 6];
+      c.style.webkitAnimationDelay = c.style.animationDelay = Math.random() * 0.9 + 's'; c.style.webkitAnimationDuration = c.style.animationDuration = 2.2 + Math.random() * 1.6 + 's';
+      h.appendChild(c);
+    }
+    h.style.display = 'block'; partyTimer = setTimeout(function () { h.style.display = 'none'; while (h.firstChild) { h.removeChild(h.firstChild); } }, 4800);
+  }
+  /* Three happy notes on the girls' iPad. */
+  var audio;
+  function chime() {
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!A || !KIDS) { return; }
+    try {
+      audio = audio || new A(); if (audio.resume) { audio.resume(); }
+      [523, 659, 784].forEach(function (f, i) {
+        var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.13;
+        o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.32);
+      });
+    } catch (e) { return; }
+  }
+  /* Extra cheer when every task is done, or when there are enough stars for a reward. */
+  function cheer(c, before) {
+    var all = tasksFor(c), after = S.balance[c] || 0;
+    party(); chime();
+    if (all.length && all.every(function (t) { return starOf(t, now()); })) { pops.push([STAR + ' ' + STAR + ' ' + STAR, 'Everything done!', 'You are a superstar, ' + c + '!', '']); }
+    S.Rewards.forEach(function (r) { if (before < r.Cost && after >= r.Cost) { pops.push(['', c + ', you have enough stars for', r.Reward, r.Cost + ' ' + STAR]); } });
+    if (pops.length) { nextPop(); }
+  }
+  function flip(t, done, date) {
+    var d = new Date(), id = date + '~' + t.ID;
+    if (done) { del('Stars', id); return; }
+    var before = S.balance[t.Child] || 0;
+    set('Stars', { ID: id, Date: date, Child: t.Child, Task: t.Task, Points: t.Points, Time: two(d.getHours()) + ':' + two(d.getMinutes()) });
+    say('Well done, ' + t.Child + '! ' + t.Points + ' ' + STAR);
+    if (ROLE !== 'parent') { cheer(t.Child, before); }
+  }
+  function taskRow(t) {
+    var s = starOf(t, now());
+    return check(t.Task, !!s, function () { flip(t, s, now()); }, null, s ? clock12(s.Time) : t.Points + ' ' + STAR);
+  }
+  function taskRows(c) { return tasksFor(c).map(taskRow); }
+  function week(c) {
+    var days = [], top = 1, i, d, n;
+    function sum(day) { return S.Stars.reduce(function (a, s) { return a + (s.Child === c && s.Date === day ? s.Points : 0); }, 0); }
+    for (i = 6; i >= 0; i--) { d = addDays(now(), -i); n = sum(d); days.push([d, n]); top = Math.max(top, n); }
+    return el('div', 'week', days.map(function (x) {
+      var b = el('div', 'b'); b.style.height = Math.round(x[1] / top * 60) + 'px';
+      return el('div', '', [el('div', '', x[1]), b, el('div', 'soft', dayName(x[0]).substr(0, 3))]);
+    }));
+  }
+  function stars(c) { return (S.balance[c] || 0) + ' ' + STAR; }
+  function menuRows() {
+    var m = S.Menu.filter(function (x) { return x.ID === dayName(now()); })[0] || {};
+    return MEALS.filter(function (k) { return m[k]; }).map(function (k) { return el('div', 'row', [el('div', 'meal soft', k), el('div', 'main', m[k])]); });
+  }
+  function sky(c) {
+    return c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' :
+      c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
+  }
+  /* Where each tile sits on the Today screen, as [left, top, width, height] in percent. */
+  var LAND = { kid0: [0, 18, 34, 41], kid1: [0, 59, 34, 41], menu: [34, 18, 33, 36], classes: [34, 54, 33, 22], buy: [34, 76, 33, 24], stars: [67, 18, 33, 36], coming: [67, 54, 33, 19], word: [67, 73, 33, 27] };
+  var PORT = { kid0: [0, 14, 50, 30], kid1: [50, 14, 50, 30], menu: [0, 44, 50, 23], stars: [50, 44, 50, 23], classes: [0, 67, 50, 16], coming: [50, 67, 50, 16], buy: [0, 83, 50, 17], word: [50, 83, 50, 17] };
+  function oneScreen() { return window.innerWidth >= 700 && window.innerHeight >= 560; }
+  function place(e, p) { e.style.left = p[0] + '%'; e.style.top = p[1] + '%'; e.style.width = p[2] + '%'; e.style.height = p[3] + '%'; return e; }
+  function tile(cls, title, kids, page) {
+    return el('div', 'tile ' + cls, [el('button', 'top', [el('span', 'more', ''), el('b', '', title)], function () { go(page); })].concat(kids));
+  }
+  /* If a tile is too full, take rows off the end and say how many are hidden. */
+  function fit() {
+    var T = document.querySelectorAll('.dash .tile'), i, rows, n, m;
+    for (i = 0; i < T.length; i++) {
+      m = T[i].querySelector('.chart svg'); if (m) { m.setAttribute('height', Math.max(70, T[i].clientHeight - 54)); }
+      if (/word/.test(T[i].className)) { for (n = 17; n > 10 && T[i].scrollHeight > T[i].clientHeight + 1; n--) { T[i].className = 'tile word tight'; T[i].style.fontSize = n + 'px'; } }
+      n = 0; rows = T[i].querySelectorAll('.row');
+      while (T[i].scrollHeight > T[i].clientHeight + 1 && n < rows.length) { n++; rows[rows.length - n].style.display = 'none'; }
+      m = T[i].querySelector('.more'); if (m && n) { m.textContent = '+' + n + ' more'; }
+    }
+  }
+  var NS = 'http:/' + '/www.w3.org/2000/svg';
+  function svg(tag, at, kids) {
+    var e = document.createElementNS(NS, tag), k;
+    for (k in at) { if (at.hasOwnProperty(k)) { e.setAttribute(k, at[k]); } }
+    (kids || []).forEach(function (c) { if (c) { e.appendChild(c); } });
+    return e;
+  }
+  function svgText(t, x, y, size, color, anchor, weight) {
+    var e = svg('text', { x: x, y: y, 'font-size': size, fill: color, 'text-anchor': anchor || 'middle', 'font-weight': weight || 'normal' });
+    e.appendChild(document.createTextNode(t)); return e;
+  }
+  var COLORS = ['#c2278f', '#1d7fd6'];
+  function ring(done, all, color) {
+    var c = 2 * Math.PI * 34, on = all ? done / all * c : 0;
+    return svg('svg', { width: 84, height: 84, viewBox: '0 0 84 84' }, [
+      svg('circle', { cx: 42, cy: 42, r: 34, fill: 'none', stroke: '#e6e3ee', 'stroke-width': 10 }),
+      on ? svg('circle', { cx: 42, cy: 42, r: 34, fill: 'none', stroke: color, 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-dasharray': on + ' ' + c, transform: 'rotate(-90 42 42)' }) : null,
+      svgText(done + '/' + all, 42, 48, 19, '#1c2b2a', 'middle', 'bold')]);
+  }
+  /* Bars with rounded tops, standing on the baseline. */
+  function column(x, base, w, h, color, tip) {
+    var r = Math.min(4, h, w / 2), g = svg('g', { style: 'cursor:pointer' }, [
+      svg('path', { fill: color, d: 'M' + x + ' ' + base + 'v' + (-(h - r)) + 'q0 ' + (-r) + ' ' + r + ' ' + (-r) + 'h' + (w - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'v' + (h - r) + 'z' }),
+      svg('rect', { x: x - 2, y: 0, width: w + 4, height: base, fill: '#ffffff', 'fill-opacity': 0 })]);
+    g.appendChild(svg('title', {}, [])); g.lastChild.appendChild(document.createTextNode(tip));
+    g.onclick = function () { say(tip); };
+    return g;
+  }
+  function earned(c, day) { return S.Stars.reduce(function (a, s) { return a + (s.Child === c && s.Date === day ? s.Points : 0); }, 0); }
+  function starChart() {
+    var W = 300, base = 112, top = 1, all = 0, i, days = [], parts = [];
+    for (i = 6; i >= 0; i--) { days.push(addDays(now(), -i)); }
+    days.forEach(function (x) { S.kids.forEach(function (c) { top = Math.max(top, earned(c, x)); }); });
+    S.kids.slice(0, 2).forEach(function (c, k) {
+      var x0 = k * 156, sum = 0;
+      days.forEach(function (x, n) {
+        var v = earned(c, x), h = v ? Math.max(5, v / top * 76) : 3, cx = x0 + n * 20.5 + 10;
+        sum += v;
+        parts.push(column(cx - 7, base, 14, h, v ? COLORS[k] : '#d8d3e4', c + ', ' + dayName(x) + ': ' + v + ' ' + STAR));
+        if (v) { parts.push(svgText(v, cx, base - h - 3, 12, '#1c2b2a', 'middle', 'bold')); }
+        parts.push(svgText(dayName(x).substr(0, 2), cx, 127, 12, '#52655f', 'middle', n === 6 ? 'bold' : 'normal'));
+      });
+      parts.push(svgText(c, x0 + 3, 14, 16, COLORS[k], 'start', 'bold'));
+      parts.push(svgText(sum + ' ' + STAR, x0 + 140, 14, 14, '#1c2b2a', 'end', 'bold'));
+      all += sum;
+    });
+    if (!all) { parts.push(svgText('Tick a task and the graph will grow!', W / 2, 70, 14, '#52655f')); }
+    return el('div', 'chart', [svg('svg', { viewBox: '0 0 ' + W + ' 132', width: '100%', height: '150', role: 'img', 'aria-label': 'Stars each girl earned on each of the last 7 days' }, parts)]);
+  }
+  /* Spending in the last six months. */
+  function monthChart(sel) {
+    var W = 420, base = 150, step = W / 6, list = [], top = 1, y = +now().substr(0, 4), m = +now().substr(5, 2) - 1, i, x, parts;
+    for (i = 5; i >= 0; i--) { x = new Date(y, m - i, 1); list.push(x.getFullYear() + '-' + two(x.getMonth() + 1)); }
+    list = list.map(function (k) { return [k, S.Expenses.reduce(function (a, e) { return a + (e.Date.substr(0, 7) === k ? e.Amount : 0); }, 0)]; });
+    list.forEach(function (k) { top = Math.max(top, k[1]); });
+    parts = [svg('path', { d: 'M0 ' + (base + 0.5) + 'H' + W, stroke: '#cfcbd9', 'stroke-width': 1 })];
+    list.forEach(function (k, n) {
+      var h = Math.max(4, k[1] / top * 118), cx = n * step + step / 2, name = MONTHS[+k[0].substr(5) - 1];
+      if (k[1]) {
+        parts.push(column(cx - 18, base, 36, h, k[0] === sel ? '#0e8a6d' : '#8fcfbd', name + ': ' + money(k[1])));
+        parts.push(svgText(k[1] >= 1000 ? (k[1] / 1000).toFixed(1) + 'k' : Math.round(k[1]), cx, base - h - 6, 13, '#1c2b2a', 'middle', 'bold'));
+      }
+      parts.push(svgText(name.substr(0, 3), cx, 168, 13, '#52655f'));
+    });
+    return svg('svg', { viewBox: '0 0 ' + W + ' 174', width: '100%', height: '174', role: 'img', 'aria-label': 'Spending in the last six months' }, parts);
+  }
+  function kidTile(n) {
+    var c = S.kids[n]; if (!c) { return null; }
+    var L = tasksFor(c), left = L.filter(function (t) { return !starOf(t, now()); });
+    var head = el('button', 'khead', [el('span', 'more', ''), ring(L.length - left.length, L.length, COLORS[n]),
+      el('span', 'who', [el('b', '', c), el('span', 'star', stars(c)), el('span', 'soft', left.length ? 'Next tasks' : 'All done today!')])], function () { go('Kids'); });
+    return el('div', 'tile k' + n, [head].concat((oneScreen() ? left : left.slice(0, 5)).map(taskRow)));
+  }
+  /* Messages, reward requests and jobs take turns in the header. */
+  function news() {
+    var out = S.Asked.filter(function (a) { return a.Status === 'Asked'; }).map(function (a) { return a.Child + ' is asking for: ' + a.Reward + ' (' + a.Cost + ' ' + STAR + '). Answer in Kids.'; });
+    S.Notices.forEach(function (x) { out.push((x.For === 'Everyone' ? '' : x.For + ': ') + x.Message); });
+    S.Todos.forEach(function (t) { if (!t.Done) { out.push('To do: ' + t.Task + (t.Who && t.Who !== 'Anyone' ? ' (' + t.Who + ')' : '')); } });
+    var lowNow = (S.Baking || []).filter(isLow).map(function (b) { return b.Item; });
+    if (lowNow.length) { out.push('Buy for baking: ' + lowNow.join(', ')); }
+    (S.Baking || []).forEach(function (b) { if (ends(b) <= 7) { out.push(b.Item + (ends(b) < 0 ? ' has expired' : ': use by ' + nice(b.Expiry))); } });
+    return out;
+  }
+  function newsNow() { var L = news(); return L.length ? L[Math.floor(new Date().getTime() / 10000) % L.length] : ''; }
+  function logo() {
+    return svg('svg', { width: 56, height: 56, viewBox: '0 0 100 100' }, [
+      svg('path', { d: 'M50 8L94 46H84V90H16V46H6zM70 12h10v20h-10z', fill: '#5b3cc4' }),
+      svg('path', { d: 'M50 82C22 62 26 44 38 44c7 0 12 7 12 10 0-3 5-10 12-10 12 0 16 18-12 38z', fill: '#ffd45c' })]);
+  }
+  function phase() { var h = new Date().getHours(); return h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'dusk' : 'night'; }
+  /* A little sky behind the clock: sun, clouds, or moon and stars. */
+  function skyArt() {
+    var p = phase(), a = [], i;
+    if (p === 'night') {
+      for (i = 0; i < 40; i++) { a.push(svg('circle', { cx: (i * 173) % 1000, cy: (i * 47) % 110, r: 1 + i % 3 * 0.6, fill: '#fff', 'fill-opacity': 0.35 + i % 4 * 0.15 })); }
+      a.push(svg('path', { d: 'M322 18a26 26 0 1 0 22 40a21 21 0 1 1-22-40z', fill: '#ffe9a8' }));
+    } else {
+      a.push(svg('circle', { cx: 330, cy: p === 'day' ? 36 : 96, r: p === 'day' ? 24 : 40, fill: '#fff3b0', 'fill-opacity': 0.9 }));
+      [[285, 62], [640, 30], [700, 78]].forEach(function (c) { a.push(svg('path', { d: 'M' + c[0] + ' ' + c[1] + 'a11 11 0 0 1 20-6a14 14 0 0 1 25 3a10 10 0 0 1 3 18h-46a8 8 0 0 1-2-15z', fill: '#fff', 'fill-opacity': 0.55 })); });
+    }
+    return svg('svg', { viewBox: '0 0 1000 110', preserveAspectRatio: 'xMidYMid slice', 'class': 'art' }, a);
+  }
+  function header() {
+    var d = new Date(), w = S.weather, c = el('div', 'clock', d.getHours() + ':' + two(d.getMinutes())), t = newsNow(), nw = el('div', 'news', t); c.id = 'clock'; nw.id = 'news';
+    if (!t) { nw.style.display = 'none'; }
+    return el('div', 'head', [skyArt(), el('div', 'cells', [
+      el('div', 'brand', [logo(), el('div', 'nm', S.name || 'Our Nest')]),
+      el('div', 'mid', [c, el('div', 'date', DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()])]),
+      el('div', 'sky', w ? [el('div', 'temp', w.now + '\u00b0C'), el('div', '', sky(w.code) + ', ' + w.min + '\u00b0 to ' + w.max + '\u00b0'),
+        el('div', '', 'Tomorrow ' + w.tmax + '\u00b0, ' + sky(w.tcode).toLowerCase())] : [])]), nw]);
+  }
+  function pinBox(why) {
+    var p = input('password', 'PIN'), bad = el('p', '', ''); p.pattern = '[0-9]*'; p.setAttribute('inputmode', 'numeric'); p.setAttribute('autocomplete', 'off');
+    return box('Parents only', [el('p', '', why), form([el('div', 'line', [el('div', '', [p]), el('div', 'fit', [goBtn('Unlock')])])], function () {
+      if (!p.value) { return; }
+      bad.textContent = 'Checking...'; var v = p.value; p.value = ''; dirty = false;
+      sync(v, function (e) { bad.textContent = e; if (!e) { draw(); } });
+    }), bad]);
+  }
+  function lockBtn() { return el('button', 'alt', 'Lock now', function () { lock(); draw(); }); }
+  function lock() { token = ''; until = 0; if (S) { delete S.Expenses; delete S.budget; } store(); }
+
+  /* ---------- Pages ---------- */
+  var views = {
+    Today: function () {
+      var m = menuRows(), ev = comingRows(120), buy = S.Groceries.filter(function (g) { return !g.Bought; }), cl = classes('', dayName(now()));
+      var P = {
+        kid0: kidTile(0), kid1: kidTile(1),
+        menu: tile('menu', "Today's menu", m.length ? m : none('Not planned yet.'), 'Plan'),
+        classes: tile('classes', 'Classes today', some(cl.map(function (x) { return item(x.Child + ': ' + x.What, '', clock12(x.Start)); }), 'No classes today.'), 'Plan'),
+        buy: tile('buy', 'To buy', some(buy.map(function (g) { return check(g.Item, false, function () { set('Groceries', { ID: g.ID, Bought: 'Yes' }); }); }), 'The list is empty.'), 'Shopping'),
+        stars: tile('stars', 'Stars graph', [starChart()], 'Kids'),
+        coming: tile('coming', 'Coming up', some(ev, 'Nothing soon.'), 'Plan'),
+        word: wordTile()
+      };
+      var wide = window.innerWidth > window.innerHeight, at = wide ? LAND : PORT;
+      if (!oneScreen()) {
+        return [header(), ROLE === 'parent' ? tuneBox(false) : null].concat(['kid0', 'kid1', 'stars', 'menu', 'classes', 'coming', 'buy', 'word'].map(function (k) { return P[k]; }));
+      }
+      var d = el('div', 'dash', [el('div', 't', [header()])].concat(Object.keys(at).map(function (k) { return P[k] ? place(el('div', 't', [P[k]]), at[k]) : null; })));
+      place(d.firstChild, [0, 0, 100, wide ? 18 : 14]);
+      d.style.height = (window.innerHeight - byId('tabs').offsetHeight - byId('net').offsetHeight) + 'px';
+      return [d];
+    },
+
+    Kids: function () {
+      var asks = S.Asked.filter(function (a) { return a.Status === 'Asked'; }), out = [], can = open();
+      if (asks.length) {
+        out.push(box('Waiting for your answer', asks.map(function (a) {
+          return el('div', '', [item(a.Child + ': ' + a.Reward, nice(a.Date), a.Cost + ' ' + STAR), can ? el('p', '', [
+            el('button', 'go', 'Approve', function () { set('Asked', { ID: a.ID, Status: 'Approved' }); }), document.createTextNode(' '),
+            el('button', 'alt', 'Not now', function () { set('Asked', { ID: a.ID, Status: 'Declined' }); })]) : null]);
+        })));
+      }
+      out.push(el('div', 'cols', S.kids.map(function (c) {
+        return el('div', 'col', [el('div', 'box', [el('div', 'split', [el('span', 'r big star', stars(c)), el('h2', '', c)]), week(c)].concat(some(taskRows(c), 'No tasks today.')))]);
+      })));
+      if (!can) { out.push(pinBox('Enter the PIN to give a shout-out, approve a reward, or change tasks and rewards.')); return out; }
+      var who = pick(S.kids, 'Child'), what = input('text', 'Task'), pts = input('number', 'Stars', '2'), days = pick(Object.keys(WHEN), 'Days'), part = pick(['Morning', 'Daytime', 'Evening'], 'Part of the day');
+      var rw = input('text', 'Reward'), cost = input('number', 'Stars needed', '50'), bw = pick(S.kids, 'Child'), bp = input('number', 'Stars', '5'), bt = input('text', 'What for?');
+      out.push(el('div', 'cols', [
+        el('div', 'col', [box('Tasks', S.Tasks.map(function (t) {
+          return item(t.Task, t.Child + ', ' + t.Days.toLowerCase(), t.Points + ' ' + STAR, xBtn(t.Task, function () { del('Tasks', t.ID); }));
+        }).concat([el('h3', '', 'Add a task'), form([labelled('Child', who, 1), labelled('Days', days, 1), labelled('Task', what), labelled('Part of the day', part, 1), labelled('Stars', pts, 1), goBtn('Add task')], function () {
+          if (trim(what.value)) { set('Tasks', { ID: uid(), Child: who.value, Task: trim(what.value), Points: Math.round(+pts.value) || 0, Days: days.value, When: part.value }); }
+        })]))]),
+        el('div', 'col', [
+          box('Rewards', S.Rewards.map(function (r) { return item(r.Reward, '', r.Cost + ' ' + STAR, xBtn(r.Reward, function () { del('Rewards', r.ID); })); })
+            .concat([el('h3', '', 'Add a reward'), form([labelled('Reward', rw), labelled('Stars needed', cost), goBtn('Add reward')], function () {
+              if (trim(rw.value)) { set('Rewards', { ID: uid(), Reward: trim(rw.value), Cost: Math.round(+cost.value) || 0 }); }
+            })])),
+          lockBtn()])]));
+      out.splice(asks.length ? 1 : 0, 0, simpleBox(), box('Give a shout-out', [el('p', 'soft', 'For something extra. It fills the screen on the iPads and adds the stars.')].concat(PRAISE.map(function (q) {
+        return el('button', 'alt', q, function () { bt.value = q; dirty = true; });
+      }), [form([labelled('Child', bw, 1), labelled('Extra stars', bp, 1), labelled('What did she do?', bt), goBtn('Send shout-out')], function () {
+        var n = Math.round(+bp.value);
+        if (!(n > 0 && n <= 1000)) { say('Enter at least 1 star'); return; }
+        set('Stars', { ID: 'bonus' + uid(), Date: now(), Child: bw.value, Task: trim(bt.value) || 'Bonus', Points: n }); say('Shout-out sent to ' + bw.value + ': +' + n + ' ' + STAR);
+      })])));
+      return out;
+    },
+
+    Shopping: function () {
+      var pickList = el('div', 'views2', ['House', 'Baking'].map(function (v) { return el('button', v === shopView ? 'go' : 'alt', v === 'Baking' && S.shop ? S.shop : v, function () { shopView = v; bakeDo = null; draw(); }); }));
+      if (shopView === 'Baking') { return [pickList].concat(shopPage()); }
+      function add(v) {
+        var hit = S.Groceries.filter(function (g) { return g.Item.toLowerCase() === v.toLowerCase(); })[0];
+        set('Groceries', hit ? { ID: hit.ID, Bought: '' } : { ID: uid(), Item: v, Bought: '' });
+      }
+      function row(g) { return check(g.Item, !!g.Bought, function () { set('Groceries', { ID: g.ID, Bought: g.Bought ? '' : 'Yes' }); }, xBtn(g.Item, function () { del('Groceries', g.ID); })); }
+      var left = S.Groceries.filter(function (g) { return !g.Bought; }), got = S.Groceries.filter(function (g) { return g.Bought; });
+      return [pickList, box('Things to buy', [addLine('Add an item', add)].concat(QUICK.map(function (q) { return el('button', 'alt', q, function () { add(q); }); }))),
+        box('', some(left.map(row), 'Nothing to buy.')),
+        got.length ? box('Bought', got.map(row).concat([el('p', ''), el('button', 'alt', 'Clear these', function () {
+          got.forEach(function (g) { var op = { n: uid(), o: 'del', t: 'Groceries', r: { ID: g.ID } }; queue.push(op); apply(op); });
+          store(); draw(); sync();
+        })])) : null];
+    },
+
+    Plan: function () {
+      var day = pick(DAYS, 'Day', dayName(now())), f = {}, title = input('text', 'e.g. Birthday'), date = input('date', 'Date', now()), rep = pick(['Once', 'Yearly', 'Monthly', 'Weekly'], 'Repeats');
+      var who = pick(S.kids, 'Child'), what = input('text', 'e.g. Maths tuition'), cd = pick(DAYS, 'Day', dayName(now())), st = input('time', 'Start', '16:00'), en = input('time', 'End', '17:00'), pl = input('text', 'Teacher or place');
+      function menuOf(d) { return S.Menu.filter(function (x) { return x.ID === d; })[0] || {}; }
+      MEALS.forEach(function (k) { f[k] = input('text', k, menuOf(day.value)[k] || ''); });
+      day.onchange = function () { MEALS.forEach(function (k) { f[k].value = menuOf(day.value)[k] || ''; }); };
+      return [el('div', 'cols', [
+        el('div', 'col', [
+          box('Menu for the week', [form([labelled('Day', day)].concat(MEALS.map(function (k) { return labelled(k, f[k]); }), [goBtn('Save menu')]), function () {
+            var r = { ID: day.value }; MEALS.forEach(function (k) { r[k] = trim(f[k].value); }); set('Menu', r); say(r.ID + ' menu saved');
+          })]),
+          box('Birthdays and events', coming(400).map(function (x) {
+            return item(x.e.Title, nice(x.d) + (x.e.Repeats !== 'Once' ? ', ' + String(x.e.Repeats).toLowerCase() : ''), when(x.n), xBtn(x.e.Title, function () { del('Events', x.e.ID); }));
+          }).concat([el('h3', '', 'Add'), form([labelled('Name', title), labelled('Date', date, 1), labelled('Repeats', rep, 1), goBtn('Add')], function () {
+            if (!trim(title.value) || !goodDate(date.value)) { say('Enter a name and a date'); return; }
+            set('Events', { ID: uid(), Title: trim(title.value), Date: date.value, Repeats: rep.value });
+          })]))]),
+        el('div', 'col', [box('Tuition and classes', [form([labelled('Child', who, 1), labelled('Day', cd, 1), labelled('Class', what), labelled('Starts', st, 1), labelled('Ends', en, 1), labelled('Teacher or place', pl), goBtn('Add class')], function () {
+          if (!trim(what.value)) { say('Enter the class name'); return; }
+          set('Timetable', { ID: uid(), Child: who.value, What: trim(what.value), Day: cd.value, Start: st.value.substr(0, 5), End: en.value.substr(0, 5), Place: trim(pl.value) });
+        })].concat(DAYS.filter(function (d) { return classes('', d).length; }).map(function (d) {
+          return el('div', '', [el('h3', '', d)].concat(classes('', d).map(function (x) {
+            return item(x.Child + ': ' + x.What, clock12(x.Start) + (x.End ? ' to ' + clock12(x.End) : '') + (x.Place ? ', ' + x.Place : ''), '', xBtn(x.What, function () { del('Timetable', x.ID); }));
+          })));
+        })))])])];
+    },
+
+    Money: function () {
+      if (!open() || !S.Expenses) { return [pinBox('Expenses are locked. Enter the PIN to open them.')]; }
+      if (!month) { month = now().substr(0, 7); }
+      var y = +month.substr(0, 4), m = +month.substr(5, 2) - 1, total = 0, cats = {};
+      var L = S.Expenses.filter(function (e) { return e.Date.substr(0, 7) === month; }).sort(by('Date')).reverse();
+      L.forEach(function (e) { total += e.Amount; cats[e.Category] = (cats[e.Category] || 0) + e.Amount; });
+      var a = input('number', 'Amount'), c = pick(CATS, 'Category'), d = input('date', 'Date', now()), n = input('text', 'Note (optional)'), w = pick(S.parents, 'Paid by'), bud = input('number', 'Monthly budget', S.budget || '');
+      function move(k) { var x = new Date(y, m + k, 1); month = x.getFullYear() + '-' + two(x.getMonth() + 1); draw(); }
+      var left = S.budget ? el('p', '', total > S.budget ? money(total - S.budget) + ' over budget' : money(S.budget - total) + ' left of ' + money(S.budget)) : null;
+      return [el('div', 'cols', [
+        el('div', 'col', [box('Add an expense', [form([labelled('Amount (' + S.cur + ')', a), labelled('Category', c), labelled('Date', d), labelled('Note', n), ROLE === 'family' ? labelled('Paid by', w) : null, goBtn('Add expense')], function () {
+          var v = Math.round(parseFloat(String(a.value).replace(',', '.')) * 100) / 100, r;
+          if (!(v > 0)) { say('Enter an amount first'); return; }
+          r = { ID: uid(), Date: goodDate(d.value) ? d.value : now(), Amount: v, Category: c.value, Note: trim(n.value), By: ROLE === 'family' ? w.value : 'Me' };
+          month = r.Date.substr(0, 7); set('Expenses', r); say(money(v) + ' added');
+        })]), box('Budget', [form([labelled('Monthly budget (' + S.cur + ')', bud), goBtn('Save budget')], function () { set('Settings', { ID: 'Monthly budget', Value: String(+bud.value || 0) }); })]), lockBtn()]),
+        el('div', 'col', [box(MONTHS[m] + ' ' + y, [el('button', 'alt', 'Previous', function () { move(-1); }), el('button', 'alt', 'Next', function () { move(1); }),
+          el('div', 'big', money(total)), S.budget ? bar(total, S.budget) : null, left].concat(Object.keys(cats).sort(function (p, q) { return cats[q] - cats[p]; }).map(function (k) {
+          return el('div', '', [el('div', 'split', [el('span', 'r', money(cats[k])), el('span', '', k)]), bar(cats[k], total)]);
+        }))), box('Last 6 months', [monthChart(month)]), box('Expenses', some(L.map(function (e) {
+          return item(e.Note || e.Category, nice(e.Date) + (e.Note ? ', ' + e.Category : '') + (e.By ? ', ' + e.By : ''), money(e.Amount), xBtn(e.Note || e.Category, function () { del('Expenses', e.ID); }));
+        }), 'Nothing recorded this month.'))])])];
+    },
+
+    More: function () {
+      var who = pick(S.parents.concat(['Anyone']), 'Who'), nf = pick(['Everyone'].concat(S.kids), 'For');
+      return [el('div', 'cols', [
+        el('div', 'col', [box('Family to-do list', [addLine('Add a job', function (v) { set('Todos', { ID: uid(), Task: v, Who: who.value, Done: '' }); }), labelled('For', who)].concat(S.Todos.map(todoRow)))]),
+        el('div', 'col', [box('Messages', [addLine('Write a message', function (v) { set('Notices', { ID: uid(), For: nf.value, Message: v }); }), labelled('For', nf)].concat(S.Notices.map(function (x) {
+          return item(x.Message, 'For ' + x.For, '', xBtn('message', function () { del('Notices', x.ID); }));
+        })))])]), ROLE === 'parent' ? tuneBox(true) : GAS ? null : smartHome()];
+    }
+  };
+  function todoRow(t) {
+    return check(t.Task + (t.Who && t.Who !== 'Anyone' ? ' (' + t.Who + ')' : ''), !!t.Done, function () { set('Todos', { ID: t.ID, Done: t.Done ? '' : 'Yes' }); },
+      t.Done ? xBtn(t.Task, function () { del('Todos', t.ID); }) : null);
+  }
+  /* Baking: what to buy, what is in stock. Bought adds to the stock, Used takes away. */
+  var shopView = 'House', bakeDo = null;
+  var UNITS = ['g', 'kg', 'ml', 'litre', 'pieces', 'packs', 'bottles', 'spoons'];
+  var BAKE = [['Plain flour', 'g'], ['Sugar', 'g'], ['Icing sugar', 'g'], ['Butter', 'g'], ['Eggs', 'pieces'], ['Milk', 'ml'], ['Baking powder', 'g'], ['Baking soda', 'g'], ['Cocoa powder', 'g'], ['Vanilla', 'ml'], ['Whipping cream', 'ml'], ['Cake boxes', 'pieces']];
+  function tidy(n) { return Math.round(n * 100) / 100; }
+  function amount(i) { var v = parseFloat(String(i.value).replace(',', '.')); return v >= 0 && v <= 1e6 ? tidy(v) : -1; }
+  function isLow(b) { return b.Stock <= b.Low; }
+  function ends(b) { return b.Stock && goodDate(b.Expiry || '') ? gap(now(), b.Expiry) : 9999; }
+  function useBy(b) { var n = ends(b); return n === 9999 ? '' : n < 0 ? ', EXPIRED ' + nice(b.Expiry) : ', use by ' + nice(b.Expiry); }
+  function bakeRow(b) {
+    function start(way) { return function () { bakeDo = bakeDo && bakeDo.id === b.ID && bakeDo.way === way ? null : { id: b.ID, way: way }; draw(); }; }
+    var on = bakeDo && bakeDo.id === b.ID ? bakeDo.way : '', f = null, i, paid, exp;
+    var row = item(b.Item, (b.Stock ? tidy(b.Stock) + ' ' + b.Unit + ' left' : 'None left') + ', buy at ' + tidy(b.Low) + ' ' + b.Unit + useBy(b), '', el('div', 'two', [
+      el('button', on === 'Used' ? 'go' : 'alt', 'Used', start('Used')), el('button', on === 'Bought' ? 'go' : 'alt', 'Bought', start('Bought'))]));
+    if (on) {
+      i = input('number', 'How much, in ' + b.Unit); exp = on === 'Bought' && S.v ? input('date', 'Expiry date') : null; paid = on === 'Bought' && S.Purchases ? input('number', 'Price paid (' + S.cur + '), or add it later') : null;
+      f = form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn(on === 'Used' ? 'Take off' : 'Add')]), el('div', 'fit', [xBtn(b.Item, function () { bakeDo = null; del('Baking', b.ID); })])]), paid, exp ? labelled('Expiry date, if any', exp) : null], function () {
+        var v = amount(i), left, p = paid && paid.value ? amount(paid) : 0;
+        if (v <= 0 || p < 0) { say('Enter how much'); return; }
+        if (paid) { set('Purchases', { ID: uid(), Date: now(), Item: b.Item, Qty: v, Unit: b.Unit, Paid: p }); }
+        left = on === 'Used' ? Math.max(0, tidy(b.Stock - v)) : tidy(b.Stock + v);
+        bakeDo = null; var r = { ID: b.ID, Stock: left }; if (exp && goodDate(exp.value)) { r.Expiry = b.Stock && goodDate(b.Expiry || '') && b.Expiry < exp.value ? b.Expiry : exp.value; } set('Baking', r); say(b.Item + ': ' + left + ' ' + b.Unit + ' left');
+      });
+    }
+    return el('div', '', [row, f]);
+  }
+  function bakingPage() {
+    var L = (S.Baking || []).slice().sort(by('Item')), buy = L.filter(isLow), have = L.filter(function (b) { return !isLow(b); });
+    var name = input('text', 'Item'), stock = input('number', '0'), unit = pick(UNITS, 'Unit'), low = input('number', '0'), exp = input('date', 'Expiry date');
+    var soon = L.filter(function (b) { return ends(b) <= 21; }).sort(by('Expiry'));
+    return [el('div', 'cols', [
+      el('div', 'col', [soon.length ? box('Use soon', soon.map(function (b) { var n = ends(b); return item(b.Item, tidy(b.Stock) + ' ' + b.Unit + ' left', n < 0 ? 'Expired' : n === 0 ? 'Today' : n + (n === 1 ? ' day' : ' days')); })) : null, box('To buy for baking', some(buy.map(bakeRow), L.length ? 'Nothing to buy. Everything is in stock.' : 'Add your first baking item.')),
+        box('In stock', some(have.map(bakeRow), 'Nothing in stock yet.'))]),
+      el('div', 'col', [box('Add or change an item', BAKE.filter(function (q) { return !L.some(function (b) { return b.Item.toLowerCase() === q[0].toLowerCase(); }); }).map(function (q) {
+        return el('button', 'alt', q[0], function () { name.value = q[0]; unit.value = q[1]; dirty = true; });
+      }).concat([form([labelled('Item', name), labelled('In stock now', stock, 1), labelled('Unit', unit, 1), labelled('Email me when it drops to', low), S.v ? labelled('Expiry date, if any', exp) : null, goBtn('Save item')], function () {
+        var n = trim(name.value), hit = L.filter(function (b) { return b.Item.toLowerCase() === n.toLowerCase(); })[0], a = stock.value ? amount(stock) : 0, z = low.value ? amount(low) : 0;
+        if (!n || a < 0 || z < 0) { say('Enter the item and the amounts'); return; }
+        var r = { ID: hit ? hit.ID : uid(), Item: n, Stock: a, Unit: unit.value, Low: z }; if (S.v) { r.Expiry = goodDate(exp.value) ? exp.value : ''; } set('Baking', r); say(n + ' saved');
+      }), el('p', 'soft', 'To change an item, save it again with the same name. An email goes out when something runs low.')]))])])];
+  }
+  /* The home baking business: orders, prices, costs and profit. Prices can be left empty and added later. */
+  var bakeView = 'Orders', orderOpen = '', bakeMonth = '';
+  function shopPage() {
+    if (!S.Orders || ROLE !== 'parent') { return bakingPage(); }
+    var pages = { Orders: ordersPage, Stock: bakingPage, Money: profitPage };
+    return [el('div', 'views2', Object.keys(pages).map(function (v) { return el('button', v === bakeView ? 'go' : 'alt', v, function () { bakeView = v; orderOpen = ''; draw(); }); }))].concat(pages[bakeView]());
+  }
+  function num(i) { return i.value ? amount(i) : 0; }
+  function receipt(o) {
+    var left = tidy(o.Price - o.Got), t = ['*' + S.shop + '*', 'Receipt', '', 'Name: ' + (o.Customer || '-'), 'Order: ' + o.What, 'Date: ' + nice(o.Due) + ' ' + o.Due.substr(0, 4), 'Total: ' + money(o.Price), 'Paid: ' + money(o.Got)];
+    if (left > 0) { t.push('Still to pay: ' + money(left)); }
+    window.open('https:/' + '/wa.me/?text=' + encodeURIComponent(t.concat(['', 'Thank you for your order!']).join('\n')), '_blank');
+  }
+  function orderRow(o) {
+    var on = orderOpen === o.ID, f = null, pr, co, go1, late = o.Status === 'Open' && o.Due < now();
+    var row = item(o.What, (o.Customer ? o.Customer + ', ' : '') + dayName(o.Due).substr(0, 3) + ' ' + nice(o.Due) + (late ? ' (late)' : ''), o.Price ? money(o.Price) : 'No price yet',
+      el('div', '', [el('button', on ? 'go' : 'alt', on ? 'Close' : 'Open', function () { orderOpen = on ? '' : o.ID; draw(); })]));
+    if (on) {
+      pr = input('number', '0', o.Price || ''); co = input('number', '0', o.Cost || ''); go1 = input('number', '0', o.Got || '');
+      f = el('div', '', [form([labelled('Price charged (' + S.cur + ')', pr, 1), labelled('Money received', go1, 1), labelled('What it cost to make, if known', co), goBtn('Save')], function () {
+        var a = num(pr), b = num(co), c = num(go1);
+        if (a < 0 || b < 0 || c < 0) { say('Check the amounts'); return; }
+        set('Orders', { ID: o.ID, Price: a, Cost: b, Got: c }); say('Saved');
+      }), el('p', '', ''), o.Status === 'Open' ? el('button', 'alt', 'Delivered', function () { orderOpen = ''; set('Orders', { ID: o.ID, Status: 'Delivered' }); }) : el('button', 'alt', 'Not delivered yet', function () { set('Orders', { ID: o.ID, Status: 'Open' }); }),
+      o.Price ? el('button', 'alt', 'Receipt on WhatsApp', function () { receipt(o); }) : null, xBtn(o.What, function () { orderOpen = ''; del('Orders', o.ID); })]);
+    }
+    return el('div', '', [row, f]);
+  }
+  function ordersPage() {
+    var open1 = S.Orders.filter(function (o) { return o.Status === 'Open'; }).sort(by('Due')), done = S.Orders.filter(function (o) { return o.Status === 'Delivered'; }).sort(by('Due')).reverse().slice(0, 20);
+    var who = input('text', 'Name'), what = input('text', 'e.g. 2 dozen cupcakes'), due = input('date', '', now()), pr = input('number', 'Can be added later');
+    return [el('div', 'cols', [el('div', 'col', [box('New order', [form([labelled('Customer', who), labelled('What do they want?', what), labelled('Pick-up day', due, 1), labelled('Price (' + S.cur + ')', pr, 1), goBtn('Add order')], function () {
+      var p = num(pr);
+      if (!trim(what.value) || !goodDate(due.value) || p < 0) { say('Enter what they want and the day'); return; }
+      set('Orders', { ID: uid(), Due: due.value, Customer: trim(who.value), What: trim(what.value), Price: p, Cost: 0, Got: 0, Status: 'Open' }); say('Order added');
+    })])]), el('div', 'col', [box('To bake', some(open1.map(orderRow), 'No open orders.')), done.length ? box('Delivered', done.map(orderRow)) : null])])];
+  }
+  function profitPage() {
+    if (!bakeMonth) { bakeMonth = now().substr(0, 7); }
+    var y = +bakeMonth.substr(0, 4), m = +bakeMonth.substr(5) - 1, sales = 0, spent = 0, due = 0, noPrice = 0, kinds = {};
+    function sum(L, k) { return L.reduce(function (a, x) { return a + x[k]; }, 0); }
+    function move(k) { var x = new Date(y, m + k, 1); bakeMonth = x.getFullYear() + '-' + two(x.getMonth() + 1); draw(); }
+    var O = S.Orders.filter(function (o) { return o.Status === 'Delivered' && o.Due.substr(0, 7) === bakeMonth; }), P = S.Purchases.filter(function (p) { return p.Date.substr(0, 7) === bakeMonth; }).sort(by('Date')).reverse();
+    sales = sum(O, 'Price'); spent = sum(P, 'Paid');
+    O.forEach(function (o) { due += Math.max(0, o.Price - o.Got); if (!o.Price) { noPrice++; } if (o.Price && o.Cost) { kinds[o.What] = kinds[o.What] || [0, 0]; kinds[o.What][0] += o.Price; kinds[o.What][1] += o.Cost; } });
+    var left = tidy(sales - spent), missing = P.filter(function (p) { return !p.Paid; }), item1 = input('text', 'e.g. Cake boxes'), paid = input('number', '0');
+    var notes1 = [noPrice ? noPrice + (noPrice === 1 ? ' order has' : ' orders have') + ' no price' : '', missing.length ? missing.length + (missing.length === 1 ? ' purchase has' : ' purchases have') + ' no price' : ''].filter(function (x) { return x; });
+    return [el('div', 'cols', [el('div', 'col', [box(MONTHS[m] + ' ' + y, [el('button', 'alt', 'Previous', function () { move(-1); }), el('button', 'alt', 'Next', function () { move(1); }),
+      item('Sales (delivered orders)', '', money(sales)), item('Spent on ingredients and boxes', '', money(spent)),
+      el('div', 'big', left > 0 ? 'Profit ' + money(left) : left < 0 ? 'Loss ' + money(-left) : 'Even'), due > 0 ? el('p', 'soft', 'Customers still owe ' + money(due) + '.') : null,
+      notes1.length ? el('p', 'note', notes1.join(' and ') + ', so this is not the full picture yet.') : null,
+      el('p', 'soft', 'Stock bought this month may be used next month. Time and electricity are not counted.')]),
+      box('Which cakes earn', some(Object.keys(kinds).sort(function (a, b) { return kinds[b][0] - kinds[b][1] - kinds[a][0] + kinds[a][1]; }).map(function (k) { var v = kinds[k], g = tidy(v[0] - v[1]); return item(k, 'Charged ' + money(v[0]) + ', cost ' + money(v[1]), (g < 0 ? '-' : '+') + money(Math.abs(g))); }), 'Open a delivered order and fill in what it cost to make.'))]),
+    el('div', 'col', [box('Bought this month', P.map(function (p) {
+      var i = input('number', 'Price paid');
+      return el('div', '', [item(p.Item, nice(p.Date) + (p.Qty ? ', ' + tidy(p.Qty) + ' ' + p.Unit : ''), p.Paid ? money(p.Paid) : 'No price', xBtn(p.Item, function () { del('Purchases', p.ID); })),
+        p.Paid ? null : form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn('Add')])])], function () { var v = amount(i); if (v > 0) { set('Purchases', { ID: p.ID, Paid: v }); } })]);
+    }).concat([el('h3', '', 'Add another cost'), form([labelled('What', item1), labelled('Price paid (' + S.cur + ')', paid), goBtn('Add cost')], function () {
+      var v = num(paid); if (!trim(item1.value) || v < 0) { say('Enter what and how much'); return; }
+      set('Purchases', { ID: uid(), Date: now(), Item: trim(item1.value), Qty: 0, Unit: '', Paid: v });
+    })]))])])];
+  }
+  /* A word and a sentence to read aloud each day: word | how to say it | meaning | sentence | how to say it | meaning. */
+  var LANGS = [
+    ['English', 'en-GB', ["curious||wanting to know more|The curious girl asked how rainbows are made.||", "brave||ready to do something scary|It was brave to sing in front of the class.||", "patient||able to wait calmly|Be patient while the cake is baking.||", "enormous||very, very big|An enormous whale swam past our boat.||", "gentle||soft and careful|Please be gentle with the little kitten.||", "discover||to find for the first time|They hope to discover a new star tonight.||", "ancient||very old|We saw ancient pots at the museum.||", "grateful||feeling thankful|I am grateful for my kind sister.||", "imagine||to make a picture in your mind|Imagine a city under the deep blue sea.||", "journey||a trip from place to place|Our journey across the desert took two hours.||", "observe||to watch closely|Observe how the ants carry their food.||", "tranquil||calm and peaceful|The lake was tranquil in the early morning.||", "generous||happy to share|She was generous and shared her crayons.||", "magnificent||very beautiful|We watched a magnificent sunset by the sea.||", "fragile||easily broken|Carry the fragile glass bird with both hands.||", "honest||telling the truth|He was honest about the broken cup.||", "reliable||able to be trusted|A reliable friend always keeps a promise.||", "vivid||bright and clear|I had a vivid dream about flying dragons.||", "habitat||where an animal lives|The desert is the camel's natural habitat.||", "encourage||to give someone confidence|Encourage your team before the big race.||", "delicate||easy to damage|A butterfly has thin, delicate wings.||"]],
+    ['Hindi', 'hi-IN', ["किताब|kitaab|book|मुझे किताब पढ़ना पसंद है।|Mujhe kitaab padhna pasand hai.|I like reading books.", "सूरज|sooraj|sun|सूरज पूरब से निकलता है।|Sooraj poorab se nikalta hai.|The sun rises in the east.", "दोस्त|dost|friend|मेरी दोस्त बहुत अच्छी है।|Meri dost bahut achchhi hai.|My friend is very nice.", "पानी|paani|water|रोज़ खूब पानी पियो।|Roz khoob paani piyo.|Drink plenty of water every day.", "फूल|phool|flower|बगीचे में लाल फूल हैं।|Bageeche mein laal phool hain.|There are red flowers in the garden.", "घर|ghar|home|हम शाम को घर आते हैं।|Hum shaam ko ghar aate hain.|We come home in the evening.", "चाँद|chaand|moon|रात में चाँद चमकता है।|Raat mein chaand chamakta hai.|The moon shines at night.", "खुश|khush|happy|आज मैं बहुत खुश हूँ।|Aaj main bahut khush hoon.|Today I am very happy.", "मछली|machhli|fish|मछली पानी में रहती है।|Machhli paani mein rehti hai.|A fish lives in water.", "परिवार|parivaar|family|मेरा परिवार साथ में खाना खाता है।|Mera parivaar saath mein khaana khaata hai.|My family eats together.", "बारिश|baarish|rain|बारिश में मोर नाचता है।|Baarish mein mor naachta hai.|The peacock dances in the rain.", "मेहनत|mehnat|hard work|मेहनत का फल मीठा होता है।|Mehnat ka phal meetha hota hai.|The fruit of hard work is sweet.", "रंग|rang|colour|मुझे नीला रंग पसंद है।|Mujhe neela rang pasand hai.|I like the colour blue.", "पेड़|ped|tree|पेड़ हमें छाया देते हैं।|Ped hamein chhaaya dete hain.|Trees give us shade.", "समय|samay|time|समय पर सोना अच्छी आदत है।|Samay par sona achchhi aadat hai.|Sleeping on time is a good habit.", "कहानी|kahaani|story|दादी हमें कहानी सुनाती हैं।|Daadi hamein kahaani sunaati hain.|Grandma tells us a story.", "धन्यवाद|dhanyavaad|thank you|मदद के लिए धन्यवाद।|Madad ke liye dhanyavaad.|Thank you for the help.", "तितली|titli|butterfly|तितली फूल पर बैठी है।|Titli phool par baithi hai.|The butterfly is sitting on the flower.", "सच|sach|truth|हमेशा सच बोलो।|Hamesha sach bolo.|Always speak the truth.", "स्कूल|skool|school|मैं स्कूल बस से जाती हूँ।|Main school bus se jaati hoon.|I go by school bus.", "सपना|sapna|dream|मैंने एक सुंदर सपना देखा।|Maine ek sundar sapna dekha.|I had a beautiful dream."]],
+    ['Arabic', 'ar-SA', ["كِتاب|kitaab|book|هذا كِتابٌ جَميل.|Haadha kitaabun jameel.|This is a beautiful book.", "شَمس|shams|sun|الشَّمسُ مُشرِقة.|Ash-shamsu mushriqa.|The sun is shining.", "قَمَر|qamar|moon|القَمَرُ في السَّماء.|Al-qamaru fis-samaa.|The moon is in the sky.", "ماء|maa|water|أَشرَبُ الماء.|Ashrabu l-maa.|I drink water.", "بَيت|bayt|house|بَيتي كَبير.|Baytee kabeer.|My house is big.", "مَدرَسة|madrasa|school|أُحِبُّ مَدرَسَتي.|Uhibbu madrasatee.|I love my school.", "صَديقة|sadeeqa|friend|هي صَديقَتي.|Hiya sadeeqatee.|She is my friend.", "زَهرة|zahra|flower|الزَّهرةُ حَمراء.|Az-zahratu hamraa.|The flower is red.", "سَمَكة|samaka|fish|السَّمَكةُ في الماء.|As-samakatu fil-maa.|The fish is in the water.", "تُفّاحة|tuffaaha|apple|آكُلُ تُفّاحة.|Aakulu tuffaaha.|I eat an apple.", "أُمّي|ummee|my mother|أُحِبُّ أُمّي.|Uhibbu ummee.|I love my mother.", "أَبي|abee|my father|أَبي في البَيت.|Abee fil-bayt.|My father is at home.", "قَلَم|qalam|pen|أَكتُبُ بِالقَلَم.|Aktubu bil-qalam.|I write with the pen.", "سَيّارة|sayyaara|car|السَّيّارةُ سَريعة.|As-sayyaaratu saree'a.|The car is fast.", "بَحر|bahr|sea|البَحرُ أَزرَق.|Al-bahru azraq.|The sea is blue.", "شُكراً|shukran|thank you|شُكراً يا مُعَلِّمَتي.|Shukran yaa mu'allimatee.|Thank you, my teacher.", "صَباح|sabaah|morning|صَباحُ الخَير.|Sabaahu l-khayr.|Good morning.", "قِطّة|qitta|cat|القِطّةُ صَغيرة.|Al-qittatu sagheera.|The cat is small.", "شَجَرة|shajara|tree|الشَّجَرةُ طَويلة.|Ash-shajaratu taweela.|The tree is tall.", "خُبز|khubz|bread|الخُبزُ ساخِن.|Al-khubzu saakhin.|The bread is hot.", "سَعيدة|sa'eeda|happy|أَنا سَعيدة اليَوم.|Anaa sa'eeda al-yawm.|I am happy today."]]];
+  var SPELL = [["necessary|something you must have", "beautiful|very lovely to look at", "library|a place full of books to borrow", "different|not the same", "separate|to keep apart", "believe|to think something is true", "favourite|the one you like best", "knowledge|what you know", "calendar|it shows the days and months", "neighbour|a person who lives next door", "island|land with water all around", "surprise|something you did not expect", "breathe|to take air in and out", "strange|odd or unusual", "excellent|very, very good", "dangerous|not safe", "mountain|very high land", "journey|a long trip", "science|you do experiments in this lesson", "temperature|how hot or cold it is", "delicious|tasting very good", "elephant|a big animal with a trunk", "adventure|an exciting trip", "important|it matters a lot", "umbrella|it keeps you dry in the rain"], ["because|it gives a reason", "friend|someone you like to play with", "school|where you go to learn", "people|more than one person", "animal|a cat or a lion is one", "orange|a fruit and a colour", "butterfly|an insect with pretty wings", "kitchen|the room where we cook", "yellow|the colour of the sun", "winter|the cool season", "garden|flowers grow here", "rabbit|it hops and has long ears", "window|you look outside through it", "flower|it smells nice and has petals", "please|a polite word", "morning|the start of the day", "sister|a girl in your family", "water|you drink it", "happy|full of joy", "pencil|you write with it", "dinner|the evening meal", "monkey|it climbs trees and likes bananas", "summer|the hot season", "teacher|the person who helps you learn", "birthday|the day you get older"]];
+  function dayWord(n) { var L = LANGS[n][2]; return L[gap('2026-01-01', now()) % L.length].split('|'); }
+  function speak(text, lang) {
+    try { var u = new window.SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.8; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) { say('This device cannot read aloud'); }
+  }
+  function listen(text, lang) { return window.speechSynthesis ? el('button', 'alt', 'Listen', function () { speak(text, lang); }) : null; }
+  /* The family screen shows the three languages in turn. */
+  function wordTile() {
+    var n = Math.floor(new Date().getTime() / 2e4) % 3, w = dayWord(n), main;
+    if (n === 0 && S.word) { main = [el('div', 'soft', 'Word of the day'), el('div', 'w', S.word.Word), el('div', '', S.word.Meaning)]; }
+    else { main = [el('div', 'soft', LANGS[n][0] + ' word of the day'), el('div', 'w', w[0] + (w[1] ? '  (' + w[1] + ')' : '')), el('div', '', w[2]), n ? el('div', n === 2 ? 'rtl' : '', w[3]) : null]; }
+    return el('div', 'tile word', [el('div', '', main), S.thought ? el('div', 'th', [el('div', 'soft', 'Thought of the day'), el('div', '', S.thought)]) : null]);
+  }
+  function turnWord() {
+    var old = document.querySelector('.tile.word');
+    if (old && tab === 'Today' && !KIDS) { old.parentNode.replaceChild(wordTile(), old); fit(); }
+  }
+  function taskLike(re) { return tasksFor(child).filter(function (t) { return re.test(t.Task) && !starOf(t, now()); })[0]; }
+  /* Spelling: tap the mixed-up letters in the right order. Five words a round. */
+  var game = null;
+  function mix(w) {
+    var a = w.split(''), i, j, t, n = 0;
+    do { for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } n++; } while (a.join('') === w && n < 20);
+    return a;
+  }
+  function newGame() {
+    var L = mix2(SPELL[((S.first || 0) + S.kids.indexOf(child)) % 2].slice()).slice(0, 5);
+    game = { list: L.map(function (x) { return x.split('|'); }), at: 0, right: 0, first: true, over: false }; newWord();
+  }
+  function mix2(a) { var i, j, t; for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function newWord() { game.tiles = mix(game.list[game.at][0]); game.put = []; game.first = true; }
+  function spellBox() {
+    if (!game) { return box('Spelling game', [el('p', '', 'Five words. Tap the letters in the right order.'), el('button', 'go', 'Play', function () { newGame(); draw(); })]); }
+    if (game.over) {
+      return box('Spelling game', [el('div', 'say', game.right + ' of 5 right first time ' + STAR), el('p', '', game.right === 5 ? 'Perfect, ' + child + '!' : 'Good practice! Play again to beat your score.'), el('button', 'go', 'Play again', function () { newGame(); draw(); })]);
+    }
+    var w = game.list[game.at], word = w[0];
+    function tap(i) {
+      game.put.push(i);
+      if (game.put.length === word.length) {
+        if (game.put.map(function (k) { return game.tiles[k]; }).join('') === word) {
+          if (game.first) { game.right++; }
+          say('Yes! ' + word); game.at++;
+          if (game.at === game.list.length) {
+            game.over = true; var t = taskLike(/spell/i); if (t) { flip(t, null, now()); return; }
+          } else { newWord(); }
+        } else { game.first = false; game.put = []; say('Nearly! It starts with ' + word.charAt(0) + '. Try again.'); }
+      }
+      draw();
+    }
+    return box('Spelling game: word ' + (game.at + 1) + ' of 5', [el('div', 'say2', w[1].charAt(0).toUpperCase() + w[1].substr(1)), listen(word, 'en-GB'),
+      el('div', '', word.split('').map(function (x, i) { return el('span', 'let slot', i < game.put.length ? game.tiles[game.put[i]] : '\u00a0'); })),
+      el('div', '', game.tiles.map(function (x, i) { return el('button', 'let' + (game.put.indexOf(i) >= 0 ? ' gone' : ''), x, function () { if (game.put.indexOf(i) < 0) { tap(i); } }); })),
+      el('p', ''), el('button', 'alt', 'Undo', function () { game.put.pop(); draw(); })]);
+  }
+  function learnPage() {
+    return [el('div', 'cols', [el('div', 'col', [spellBox(), readBox(0)]), el('div', 'col', [readBox(1), readBox(2)])])];
+  }
+  function readBox(n) {
+    var L = LANGS[n], w = dayWord(n), rtl = n === 2 ? ' rtl' : '', t = taskLike([/english/i, /hindi/i, /arabic/i][n]);
+    return box(L[0] + ': read it out loud', [el('div', 'say' + rtl, w[0]), el('div', 'soft', (w[1] ? w[1] + ' = ' : '') + w[2]), el('div', 'say2' + rtl, w[3]), w[4] ? el('div', 'soft', w[4]) : null, w[5] ? el('div', 'soft', w[5]) : null,
+      listen(w[0] + '. ' + w[3], L[1]), t ? el('button', 'go', 'I read it! +' + t.Points + ' ' + STAR, function () { flip(t, null, now()); }) : null]);
+  }
+  /* The kids' iPad: tasks, stars and rewards, and nothing else. */
+  var kidView = 'Today', goals = saved.goals || {};
+  /* Original artwork: a neon concert stage, and a sunny day in the garden. */
+  function scene(garden) {
+    var p = [], i;
+    if (garden) {
+      var dark = phase() === 'night';
+      p = [svg('rect', { width: 1000, height: 140, fill: dark ? '#16245c' : phase() === 'dusk' ? '#a8527e' : '#2a86d9' }), svg('circle', { cx: 930, cy: dark ? 40 : 26, r: dark ? 26 : 46, fill: dark ? '#fff3c4' : '#ffd54a' })];
+      if (dark) { for (i = 0; i < 30; i++) { p.push(svg('circle', { cx: (i * 167) % 1000, cy: (i * 41) % 90, r: 1.4 + i % 3 * 0.7, fill: '#fff', 'fill-opacity': 0.7 })); } }
+      [[300, 28], [560, 44], [760, 24]].forEach(function (c) { p.push(svg('path', { d: 'M' + c[0] + ' ' + c[1] + 'a16 16 0 0 1 30-8a20 20 0 0 1 36 4a14 14 0 0 1 4 26h-66a12 12 0 0 1-4-22z', fill: '#fff', 'fill-opacity': 0.28 })); });
+      p.push(svg('path', { d: 'M0 128Q180 96 400 122T780 116T1000 122V140H0z', fill: '#5cb85a' }));
+      for (i = 0; i < 16; i++) {
+        p.push(svg('circle', { cx: 30 + i * 62, cy: 131 - (i % 3) * 4, r: 6, fill: ['#ff7fb5', '#ffffff', '#ffb03a'][i % 3] }), svg('circle', { cx: 30 + i * 62, cy: 131 - (i % 3) * 4, r: 2.4, fill: '#ffd54a' }));
+      }
+    } else {
+      p = [svg('rect', { width: 1000, height: 140, fill: '#5a1fb0' })];
+      [[120, '#ff4fc3'], [420, '#37d6ff'], [720, '#ff4fc3'], [960, '#ffd45c']].forEach(function (b) { p.push(svg('path', { d: 'M' + b[0] + ' -10L' + (b[0] - 130) + ' 150H' + (b[0] + 60) + 'z', fill: b[1], 'fill-opacity': 0.22 })); });
+      for (i = 0; i < 34; i++) { p.push(svg('circle', { cx: (i * 167) % 1000, cy: (i * 53) % 130, r: 1.5 + i % 3, fill: '#fff', 'fill-opacity': 0.55 })); }
+      for (i = 0; i < 50; i++) { var h = 8 + (i * 37 % 26); p.push(svg('rect', { x: i * 20 + 3, y: 140 - h, width: 13, height: h, rx: 3, fill: i % 2 ? '#ff4fc3' : '#37d6ff', 'fill-opacity': 0.75 })); }
+    }
+    return svg('svg', { viewBox: '0 0 1000 140', preserveAspectRatio: 'xMidYMid slice', 'class': 'scene' }, p);
+  }
+  function sticker(t) { return el('span', 'pic', t || STAR); }
+  function kidTask(t, date) {
+    var d = starOf(t, date);
+    var b = el('button', 'kt' + (d ? ' got' : ''), [sticker(t.Icon), el('span', 'what', [el('span', 'name', t.Task),
+      el('span', 'sub', d ? 'Done at ' + clock12(d.Time) : t.Points + ' ' + STAR)]), el('span', 'ring', d ? '\u2713' : '\u00a0')], function () { flip(t, d, date); });
+    b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', d ? 'true' : 'false');
+    return b;
+  }
+  function group(name, list) {
+    return list.length ? el('div', 'box', [el('div', 'split', [el('span', 'r soft', list.filter(function (t) { return starOf(t, now()); }).length + ' of ' + list.length), el('h2', '', name)])]
+      .concat(list.map(function (t) { return kidTask(t, now()); }))) : null;
+  }
+  function kidWeek() {
+    var t0 = now(), mon = addDays(t0, -((new Date(utc(t0)).getUTCDay() + 6) % 7)), days = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return addDays(mon, n); });
+    var rows = [el('tr', '', [el('th', '', '')].concat(days.map(function (d) { return el('th', d === t0 ? 'now' : '', dayName(d).substr(0, 3)); })))];
+    S.Tasks.filter(function (t) { return t.Child === child; }).forEach(function (t) {
+      rows.push(el('tr', '', [el('td', 'job', [sticker(t.Icon), el('span', '', t.Task)])].concat(days.map(function (d) {
+        var s = starOf(t, d), due = isDue(t, d), c = el('td', '', [s ? el('div', 'cell won', [el('b', '', STAR), el('small', '', clock12(s.Time).replace(/ .*/, ''))])
+          : d === t0 && due ? el('button', 'cell tap', '\u00a0', function () { flip(t, null, d); }) : el('div', 'cell' + (due ? '' : ' off'), '\u00a0')]);
+        if (d === t0 && due && !s) { c.firstChild.setAttribute('aria-label', 'Tick ' + t.Task); }
+        return c;
+      }))));
+    });
+    return el('div', 'box wide', [el('h2', '', 'My week'), el('table', 'grid', [el('tbody', '', rows)])]);
+  }
+  function kidsPage() {
+    if (S.kids.indexOf(child) < 0) { child = S.kids[0]; }
+    var mine = S.Asked.filter(function (a) { return a.Child === child; }), waiting = mine.filter(function (a) { return a.Status === 'Asked'; });
+    var spare = (S.balance[child] || 0) - waiting.reduce(function (n, a) { return n + a.Cost; }, 0);
+    var list = S.Rewards.slice().sort(by('Cost')), today = tasksFor(child), n = (S.first || 0) + S.kids.indexOf(child);
+    var goal = list.filter(function (r) { return r.ID === goals[child]; })[0] || list.filter(function (r) { return r.Cost > spare; })[0] || list[list.length - 1];
+    var left = goal ? goal.Cost - spare : 0;
+    document.body.className = 'kid kid' + (n % 2);
+    function part(p) { return today.filter(function (t) { return (t.When || 'Daytime') === p; }); }
+    var out = [el('div', 'stage', [scene(n % 2), el('div', 'hero', [el('div', 'face', n % 2 ? '\ud83c\udf88' : '\ud83c\udfa4'), el('div', 'count', [el('div', 'num', spare + ' ' + STAR), el('div', '', 'stars to spend')]),
+      el('div', 'goal', !goal ? [] : [el('div', '', 'My goal: ' + goal.Reward), bar(Math.max(0, Math.min(spare, goal.Cost)), goal.Cost), el('div', '', left > 0 ? left + ' more ' + STAR + ' to go' : 'You did it! Ask for it in Rewards.')])])]),
+      el('div', 'views', ['Today', 'Learn', 'My week', 'Rewards'].map(function (v) { return el('button', v === kidView ? 'on' : '', v, function () { kidView = v; draw(); }); }))];
+    if (kidView === 'Learn') { return out.concat(learnPage()); }
+    if (kidView === 'My week') { return out.concat([box('Stars this week', [week(child)]), kidWeek()]); }
+    if (kidView === 'Today') {
+      return out.concat([today.length && today.every(function (t) { return starOf(t, now()); }) ? el('div', 'note', 'Everything is done today. Well done, ' + child + '!') : null,
+        window.innerWidth >= 900 ? el('div', 'cols three', ['Morning', 'Daytime', 'Evening'].map(function (p) { return el('div', 'col', [group(p, part(p))]); }))
+          : el('div', 'cols', [el('div', 'col', [group('Morning', part('Morning'))]), el('div', 'col', [group('Daytime', part('Daytime')), group('Evening', part('Evening'))])])]);
+    }
+    var won = mine.filter(function (a) { return a.Status === 'Approved'; }).sort(by('Date')).reverse();
+    var cards = list.map(function (r) {
+      var asked = waiting.some(function (a) { return a.Reward === r.Reward; });
+      return el('div', 'box', [el('div', 'split', [el('span', 'r star', r.Cost + ' ' + STAR), sticker(r.Icon), el('span', 'name', r.Reward)]),
+        bar(asked ? r.Cost : Math.max(0, Math.min(spare, r.Cost)), r.Cost),
+        asked ? el('div', 'soft', 'Waiting for a parent to say yes') : spare >= r.Cost ? el('button', 'go', 'Ask for this', function () {
+          set('Asked', { ID: uid(), RewardID: r.ID, Date: now(), Child: child, Reward: r.Reward, Cost: r.Cost, Status: 'Asked' });
+        }) : goal && goal.ID === r.ID ? el('div', 'soft', 'This is my goal. ' + left + ' more ' + STAR + ' to go') : el('button', 'alt', 'Make this my goal', function () { goals[child] = r.ID; store(); draw(); })]);
+    });
+    return out.concat([el('div', 'cols', [el('div', 'col', cards.filter(function (c, i) { return i % 2 === 0; })), el('div', 'col', cards.filter(function (c, i) { return i % 2; }))]),
+      box('Rewards I won', some(won.map(function (a) { return item(a.Reward, nice(a.Date), a.Cost + ' ' + STAR); }), 'Your first reward will show here.'))]);
+  }
+  /* Smart home buttons live only on the family iPad. */
+  var editing = false;
+  function smartHome() {
+    var B = [], name = input('text', 'e.g. Living room light'), url = input('text', 'Address'), how = pick(['Simple web address (GET)', 'Home Assistant webhook (POST)'], 'Type');
+    try { B = JSON.parse(localStorage.getItem('nest_buttons')) || []; } catch (e) { B = []; }
+    function keep() { try { localStorage.setItem('nest_buttons', JSON.stringify(B)); } catch (e) { say('Could not save'); } draw(); }
+    url.setAttribute('autocapitalize', 'off'); url.setAttribute('autocorrect', 'off');
+    return box('Smart home', [el('div', 'cols', B.map(function (b) { return el('div', 'dev', [el('button', '', b.n, function () { send(b); })]); })),
+      el('button', 'alt', editing ? 'Done' : 'Add or remove buttons', function () { editing = !editing; draw(); })].concat(editing ? B.map(function (b, i) {
+      return item(b.n, b.u, '', xBtn(b.n, function () { B.splice(i, 1); keep(); }));
+    }).concat([form([labelled('Name', name), labelled('Type', how), labelled('Address', url), goBtn('Add button')], function () {
+      if (!name.value || !/^https?:/i.test(url.value)) { say('Enter a name and an address starting with http'); return; }
+      B.push({ n: name.value, u: url.value, m: how.selectedIndex ? 'POST' : 'GET' }); keep();
+    })]) : []));
+  }
+  /* Music: buttons on a parent's phone that open a YouTube playlist. Kept on that phone. */
+  var tuning = false, FIRST_TUNE = [{ n: 'Morning devotional songs', u: 'https:/' + '/www.youtube.com/results?search_query=morning+devotional+songs' }];
+  function tunes() { try { return JSON.parse(localStorage.getItem('nest_tunes')) || FIRST_TUNE; } catch (e) { return FIRST_TUNE; } }
+  function tuneBox(edit) {
+    var B = tunes(), name = input('text', 'e.g. Morning bhajans'), url = input('text', 'YouTube link');
+    function keep() { try { localStorage.setItem('nest_tunes', JSON.stringify(B)); } catch (e) { say('Could not save'); } draw(); }
+    url.setAttribute('autocapitalize', 'off'); url.setAttribute('autocorrect', 'off');
+    var row = B.map(function (b) { return el('button', 'go', '\u25b6 ' + b.n, function () { window.open(b.u, '_blank'); }); });
+    if (!edit) { return B.length ? el('div', 'tile tune', [el('button', 'top', [el('b', '', 'Music')], function () { tuning = true; go('More'); })].concat(row)) : null; }
+    return box('Music', row.concat([el('p', ''), el('button', 'alt', tuning ? 'Done' : 'Add or remove playlists', function () { tuning = !tuning; draw(); })], tuning ? B.map(function (b, i) {
+      return item(b.n, '', '', xBtn(b.n, function () { B.splice(i, 1); keep(); }));
+    }).concat([form([labelled('Name', name), labelled('YouTube link', url), goBtn('Add playlist')], function () {
+      var u = trim(url.value);
+      if (!trim(name.value) || !/^https:\/\/([a-z]+\.)?(youtube\.com|youtu\.be)\//i.test(u)) { say('Enter a name, and a link copied from YouTube'); return; }
+      B.push({ n: trim(name.value), u: u }); keep();
+    })]) : []));
+  }
+  function send(b) {
+    if (b.m === 'POST') {
+      var f = el('form'); f.method = 'post'; f.action = b.u; f.target = 'sink'; f.style.display = 'none';
+      document.body.appendChild(f); f.submit(); document.body.removeChild(f);
+    } else { new Image().src = b.u + (b.u.indexOf('?') < 0 ? '?' : '&') + '_=' + new Date().getTime(); }
+    say('Sent: ' + b.n);
+  }
+
+  /* The short, plain task list. n: number of the older task it replaces, so today's ticks are kept. */
+  var SIMPLE = [
+    ['up', 'Wake up at 5:30', 2, 'School days', 'Morning', '\u23f0'], [0, 'Wake up by 7:00', 2, 'Holidays', 'Morning', '\u23f0'],
+    [1, 'Make my bed', 1, 'Every day', 'Morning', '\ud83c\udfe0'], [3, 'Brush my teeth and have a bath', 2, 'Every day', 'Morning', '\ud83d\udec0'],
+    [7, 'Water the plants', 1, 'Every day', 'Morning', '\ud83c\udf31', 0], [6, 'Feed the fish', 1, 'Every day', 'Morning', '\ud83d\udc1f', 1],
+    ['tiffin', 'Put my water bottle and tiffin box in the kitchen', 2, 'School days', 'Daytime', '\ud83c\udf71'],
+    ['dress', 'Put my school dress near the washing machine', 2, 'School days', 'Daytime', '\ud83d\udc57'],
+    ['bag', 'Keep my school bag in its place', 2, 'School days', 'Daytime', '\ud83c\udf92'],
+    [8, 'Finish my homework', 3, 'Every day', 'Daytime', '\ud83d\udcda'], ['tuition', 'Finish my tuition work', 2, 'School days', 'Daytime', '\ud83d\udcdd'],
+    [9, 'Read a book', 2, 'Holidays', 'Daytime', '\ud83d\udcd6'], [10, 'Read Hindi aloud', 2, 'Holidays', 'Daytime', '\ud83d\udcd9'],
+    ['arabic', 'Read Arabic aloud', 2, 'Holidays', 'Daytime', '\ud83d\udcd7'], ['spell', 'Play the spelling game', 1, 'Holidays', 'Daytime', '\u270f'],
+    [11, 'Play or exercise', 2, 'Holidays', 'Daytime', '\ud83c\udfc3'], [22, 'Help clear the table', 1, 'Holidays', 'Evening', '\ud83c\udf74', 0], [21, 'Help set the table', 1, 'Holidays', 'Evening', '\ud83c\udf74', 1],
+    [19, 'Put my things and toys back', 1, 'Holidays', 'Evening', '\ud83d\udce6'],
+    ['pray', 'Light the lamp with a grown-up and pray', 2, 'Every day', 'Evening', '\ud83d\ude4f'], [26, 'Go to bed at 7:30, sleep by 8:00', 3, 'School nights', 'Evening', '\ud83d\ude34']];
+  function simpleList() {
+    var out = [];
+    S.kids.slice(0, 2).forEach(function (c, k) {
+      SIMPLE.forEach(function (x) {
+        if (x[6] !== undefined && x[6] !== k) { return; }
+        out.push({ ID: typeof x[0] === 'number' ? 'k' + c.substr(-3) + x[0] : 'plain' + k + x[0], Child: c, Task: x[1], Points: x[2], Days: x[3], When: x[4], Icon: x[5] });
+      });
+    });
+    return out;
+  }
+  function useSimple() {
+    var L = simpleList(), keep = {}, ops = [];
+    L.forEach(function (t) { keep[t.ID] = 1; ops.push(['set', t]); });
+    /* Tasks that a parent added stay. Only the first long list goes. */
+    S.Tasks.forEach(function (t) {
+      if (!keep[t.ID] && (new RegExp('^k' + t.Child.substr(-3) + '\\d+$').test(t.ID) || /^(Light the lamp with a grown-up|My prayer time|Say my little prayer)$/.test(t.Task))) { ops.push(['del', { ID: t.ID }]); }
+    });
+    ops.forEach(function (o) { var op = { n: uid(), o: o[0], t: 'Tasks', r: o[1] }; queue.push(op); apply(op); });
+    store(); draw(); sync(); say('New task list is being saved. Keep this page open for a minute.');
+  }
+  function simpleBox() {
+    if (S.Tasks.some(function (t) { return t.ID === 'plain0bag'; })) { return null; }
+    function list(name, days) {
+      return el('p', '', [el('b', '', name + ': '), document.createTextNode(SIMPLE.filter(function (x) { return days.indexOf(x[3]) >= 0; }).map(function (x) { return x[1]; }).join('; ') + '.')]);
+    }
+    var b = el('button', 'go', 'Use this list', function () {
+      if (b.firstChild.nodeValue === 'Use this list') { b.firstChild.nodeValue = 'Sure? Tap again'; } else { useSimple(); }
+    });
+    return box('New short task list', [el('p', 'soft', 'Shorter, in plain words, and it follows the school calendar. It replaces the first long list. Stars already earned stay.'),
+      list('School days', ['School days', 'Every day', 'School nights']), list('Weekends and holidays', ['Holidays', 'Every day']), b]);
+  }
+
+  /* ---------- Drawing ---------- */
+  var shownPhase = '';
+  function go(t) { tab = t; draw(); window.scrollTo(0, 0); }
+  function fill(id, nodes) {
+    var h = byId(id); while (h.firstChild) { h.removeChild(h.firstChild); }
+    nodes.forEach(function (n) { if (n) { h.appendChild(n); } });
+  }
+  function draw() {
+    dirty = false; shownDay = now();
+    if (HOSTED && !CFG.key) { fill('tabs', []); document.body.className = 'fam'; fill('page', [pairPage()]); return; }
+    if (!S) { fill('tabs', []); fill('page', [box('Our Nest', [el('p', '', problem || (online ? 'Loading...' : 'No connection. Trying again shortly.'))])]); return; }
+    document.title = S.name || 'Our Nest';
+    byId('tabs').className = KIDS ? 'kids' : '';
+    if (KIDS) {
+      fill('page', kidsPage());
+      fill('tabs', S.kids.map(function (c) { var b = el('button', c === child ? 'on' : '', c, function () { child = c; store(); draw(); }); b.style.width = 100 / S.kids.length + '%'; return b; }));
+    } else {
+      fill('tabs', TABS.map(function (t) { return el('button', t === tab ? 'on' : '', t, function () { go(t); }); }));
+      fill('page', views[tab]());
+    }
+    document.body.className = KIDS ? document.body.className : 'fam tab' + tab + (tab === 'Today' && oneScreen() ? ' one' + (window.innerHeight < (window.innerWidth > window.innerHeight ? 720 : 960) ? ' short' : '') : '');
+    shownPhase = phase(); document.body.className += ' p-' + shownPhase;
+    fit();
+    drawn = JSON.stringify(S);
+  }
+  /* New information must never wipe a form that someone is filling in. */
+  function refresh() {
+    var a = document.activeElement, typing = dirty || (a && /INPUT|SELECT/.test(a.tagName));
+    if (!typing && JSON.stringify(S) !== drawn) { draw(); }
+  }
+  /* Night on the family iPad: dark from 23:30. Awake at 5:30 on school days, 7:00 at weekends and on holidays.
+     School breaks and UAE public holidays, first and last day. Islamic dates are expected ones. */
+  var NIGHT = 23 * 60 + 30, SCHOOL_UP = 5 * 60 + 30, HOLIDAY_UP = 7 * 60, awakeTill = 0;
+  var HOLIDAYS = [['2026-12-14', '2027-01-03'], ['2027-03-09', '2027-03-11'], ['2027-04-05', '2027-04-11'], ['2027-05-15', '2027-05-18'], ['2027-06-06', '2027-06-06'],
+    ['2027-07-03', '2027-08-29'], ['2027-12-02', '2027-12-03'], ['2027-12-13', '2028-01-02']];
+  function dayOff(day) {
+    var wd = new Date(utc(day)).getUTCDay();
+    return wd === 0 || wd === 6 || HOLIDAYS.some(function (h) { return day >= h[0] && day <= h[1]; }) ||
+      !!S && (S.Events || []).some(function (e) { return /holiday/i.test(e.Title) && goodDate(e.Date) && nextDate(e) === day; });
+  }
+  function nightNow() {
+    var d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+    return m >= NIGHT || m < (dayOff(now()) ? HOLIDAY_UP : SCHOOL_UP);
+  }
+  function night() {
+    if (!HOSTED || ROLE !== 'family' || !CFG.key) { return; }
+    var d = new Date(), dark = nightNow() && d.getTime() > awakeTill;
+    byId('nclock').textContent = d.getHours() + ':' + two(d.getMinutes());
+    byId('nclock').style.top = 20 + d.getMinutes() % 6 * 10 + '%';
+    byId('night').style.display = dark ? 'block' : 'none';
+  }
+  /* A touch at night wakes the screen for two minutes. */
+  function touched() { awakeTill = new Date().getTime() + 12e4; }
+  byId('night').onclick = function () { touched(); night(); };
+  document.addEventListener('click', touched, true);
+  var wordTurn = Math.floor(new Date().getTime() / 2e4);
+  window.onresize = function () { if (S && !dirty) { draw(); } };
+  setInterval(function () {
+    var d = new Date(), c = byId('clock'), nw = byId('news');
+    if (nw) { nw.textContent = newsNow(); }
+    if (token && !open()) { lock(); if (tab === 'Money' || tab === 'Kids') { draw(); } }
+    if (S && (shownDay !== now() || shownPhase !== phase()) && !dirty) { draw(); }
+    if (c) { c.firstChild.nodeValue = d.getHours() + ':' + two(d.getMinutes()); }
+    night(); if (Math.floor(d.getTime() / 2e4) !== wordTurn) { wordTurn = Math.floor(d.getTime() / 2e4); turnWord(); }
+  }, 5000);
+  setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
+  /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
+  var BUILD = '9bf954620129', latest = '';
+  window.nestLatest = function (v) { latest = v; takeUpdate(); };
+  function takeUpdate() {
+    if (!latest || latest === BUILD || location.search.indexOf(latest) > 0 || dirty || queue.length || byId('pop').style.display === 'block') { return; }
+    location.replace(location.pathname + '?v=' + latest + location.hash);
+  }
+  function lookForUpdate() {
+    var s1 = document.createElement('script');
+    s1.src = 'version.js?t=' + new Date().getTime();
+    s1.onload = s1.onerror = function () { if (s1.parentNode) { s1.parentNode.removeChild(s1); } };
+    document.body.appendChild(s1);
+  }
+  if (HOSTED) {
+    /* The Home Screen icon must carry the key, because it may not share Safari's memory. */
+    if (CFG.key && !/k=[0-9a-f]{64}/.test(location.hash)) { location.replace('#k=' + CFG.key); }
+    setTimeout(lookForUpdate, 2e4); setInterval(lookForUpdate, 18e5); setInterval(takeUpdate, 6e4);
+  }
+  draw(); showNet(); sync(); night();
+}());
+</script>
+</body>
+</html>
