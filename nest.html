@@ -161,7 +161,6 @@ form { margin: 0; }
 #party i { position: absolute; top: -30px; display: block; -webkit-animation: drop 3s linear both; animation: drop 3s linear both; }
 @-webkit-keyframes drop { from { -webkit-transform: translate3d(0,0,0) rotate(0deg); } to { -webkit-transform: translate3d(40px,1300px,0) rotate(900deg); } }
 @keyframes drop { from { transform: translate3d(0,0,0) rotate(0deg); } to { transform: translate3d(40px,1300px,0) rotate(900deg); } }
-.tune { background: #fff0b8; } .tune .go { margin: 4px 8px 4px 0; }
 #toast { display: none; position: fixed; left: 50%; top: 10px; width: 480px; max-width: 94%; margin-left: -240px; z-index: 30; background: #3b2a7a; color: #fff; border: 3px solid #ffd45c; border-radius: 16px; padding: 12px 18px; text-align: center; font-size: 20px; }
 #pop { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 40; background: #5a1fb0; background: rgba(40,14,90,.97); color: #fff; text-align: center; overflow: auto; }
 #pop .in { padding: 9% 6% 0; } #pop .big1 { font-size: 90px; line-height: 1.1; color: #ffd45c; } #pop .big2 { font-size: 46px; line-height: 1.2; font-weight: bold; margin: 10px 0; word-wrap: break-word; } #pop .big3 { font-size: 34px; color: #ffd45c; font-weight: bold; } #pop .big4 { margin-top: 26px; font-size: 18px; color: #d9d0f5; }
@@ -779,7 +778,7 @@ form { margin: 0; }
       };
       var wide = window.innerWidth > window.innerHeight, at = wide ? LAND : PORT;
       if (!oneScreen()) {
-        return [header(), ROLE === 'parent' ? tuneBox(false) : null].concat(['kid0', 'kid1', 'stars', 'menu', 'classes', 'coming', 'buy', 'word'].map(function (k) { return P[k]; }));
+        return [header()].concat(['kid0', 'kid1', 'stars', 'menu', 'classes', 'coming', 'buy', 'word'].map(function (k) { return P[k]; }));
       }
       var d = el('div', 'dash', [el('div', 't', [header()])].concat(Object.keys(at).map(function (k) { return P[k] ? place(el('div', 't', [P[k]]), at[k]) : null; })));
       place(d.firstChild, [0, 0, 100, wide ? 18 : 14]);
@@ -898,7 +897,7 @@ form { margin: 0; }
         el('div', 'col', [box('Family to-do list', [addLine('Add a job', function (v) { set('Todos', { ID: uid(), Task: v, Who: who.value, Done: '' }); }), labelled('For', who)].concat(S.Todos.map(todoRow)))]),
         el('div', 'col', [box('Messages', [addLine('Write a message', function (v) { set('Notices', { ID: uid(), For: nf.value, Message: v }); }), labelled('For', nf)].concat(S.Notices.map(function (x) {
           return item(x.Message, 'For ' + x.For, '', xBtn('message', function () { del('Notices', x.ID); }));
-        })))])]), ROLE === 'parent' ? tuneBox(true) : GAS ? null : smartHome()];
+        })))])]), GAS ? null : smartHome()];
     }
   };
   function todoRow(t) {
@@ -1169,23 +1168,6 @@ form { margin: 0; }
       B.push({ n: name.value, u: url.value, m: how.selectedIndex ? 'POST' : 'GET' }); keep();
     })]) : []));
   }
-  /* Music: buttons on a parent's phone that open a YouTube playlist. Kept on that phone. */
-  var tuning = false, FIRST_TUNE = [{ n: 'Morning devotional songs', u: 'https:/' + '/www.youtube.com/results?search_query=morning+devotional+songs' }];
-  function tunes() { try { return JSON.parse(localStorage.getItem('nest_tunes')) || FIRST_TUNE; } catch (e) { return FIRST_TUNE; } }
-  function tuneBox(edit) {
-    var B = tunes(), name = input('text', 'e.g. Morning bhajans'), url = input('text', 'YouTube link');
-    function keep() { try { localStorage.setItem('nest_tunes', JSON.stringify(B)); } catch (e) { say('Could not save'); } draw(); }
-    url.setAttribute('autocapitalize', 'off'); url.setAttribute('autocorrect', 'off');
-    var row = B.map(function (b) { return el('button', 'go', '\u25b6 ' + b.n, function () { window.open(b.u, '_blank'); }); });
-    if (!edit) { return B.length ? el('div', 'tile tune', [el('button', 'top', [el('b', '', 'Music')], function () { tuning = true; go('More'); })].concat(row)) : null; }
-    return box('Music', row.concat([el('p', ''), el('button', 'alt', tuning ? 'Done' : 'Add or remove playlists', function () { tuning = !tuning; draw(); })], tuning ? B.map(function (b, i) {
-      return item(b.n, '', '', xBtn(b.n, function () { B.splice(i, 1); keep(); }));
-    }).concat([form([labelled('Name', name), labelled('YouTube link', url), goBtn('Add playlist')], function () {
-      var u = trim(url.value);
-      if (!trim(name.value) || !/^https:\/\/([a-z]+\.)?(youtube\.com|youtu\.be)\//i.test(u)) { say('Enter a name, and a link copied from YouTube'); return; }
-      B.push({ n: trim(name.value), u: u }); keep();
-    })]) : []));
-  }
   function send(b) {
     if (b.m === 'POST') {
       var f = el('form'); f.method = 'post'; f.action = b.u; f.target = 'sink'; f.style.display = 'none';
@@ -1307,7 +1289,7 @@ form { margin: 0; }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
-  var BUILD = '9bf954620129', latest = '';
+  var BUILD = '8e788a6c1ce1', latest = '';
   window.nestLatest = function (v) { latest = v; takeUpdate(); };
   function takeUpdate() {
     if (!latest || latest === BUILD || location.search.indexOf(latest) > 0 || dirty || queue.length || byId('pop').style.display === 'block') { return; }
