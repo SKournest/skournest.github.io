@@ -149,6 +149,19 @@ form { margin: 0; }
 .kid .cell.won { background: #ffd45c; border: 2px solid #ff4fc3; color: #3a1500; } .kid1 .cell.won { border-color: #1c74c9; }
 .cell b { display: block; font-size: 22px; line-height: 26px; } .cell small { display: block; font-size: 13px; line-height: 16px; }
 #net { background: #fdf0cc; color: #1c2b2a; text-align: center; font-size: 16px; padding: 6px; display: none; }
+/* Colours of the day: dawn, day, dusk, night */
+.head { position: relative; } .cells, .news { position: relative; } .news { color: #2a1238; }
+.art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.fam.tabToday.p-dawn { background: #ffe9d6; } .fam.tabToday.p-day { background: #e4f4ff; } .fam.tabToday.p-dusk { background: #fbdcd0; } .fam.tabToday.p-night { background: #1b1642; }
+.p-day .head { background: #5ab8f5; background: -webkit-linear-gradient(left, #8fd3ff, #ffd98a); background: linear-gradient(to right, #8fd3ff, #ffd98a); color: #14304a; }
+.p-dusk .head { background: #ff8a5c; background: -webkit-linear-gradient(left, #ffb36b, #ff8f86 55%, #d58ae0); background: linear-gradient(to right, #ffb36b, #ff8f86 55%, #d58ae0); }
+.p-night .head { background: #2b2266; background: -webkit-linear-gradient(left, #2b2266, #17123c); background: linear-gradient(to right, #2b2266, #17123c); color: #fff; }
+/* Confetti */
+#party { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 45; overflow: hidden; pointer-events: none; }
+#party i { position: absolute; top: -30px; display: block; -webkit-animation: drop 3s linear both; animation: drop 3s linear both; }
+@-webkit-keyframes drop { from { -webkit-transform: translate3d(0,0,0) rotate(0deg); } to { -webkit-transform: translate3d(40px,1300px,0) rotate(900deg); } }
+@keyframes drop { from { transform: translate3d(0,0,0) rotate(0deg); } to { transform: translate3d(40px,1300px,0) rotate(900deg); } }
+.tune { background: #fff0b8; } .tune .go { margin: 4px 8px 4px 0; }
 #toast { display: none; position: fixed; left: 50%; top: 10px; width: 480px; max-width: 94%; margin-left: -240px; z-index: 30; background: #3b2a7a; color: #fff; border: 3px solid #ffd45c; border-radius: 16px; padding: 12px 18px; text-align: center; font-size: 20px; }
 #pop { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 40; background: #5a1fb0; background: rgba(40,14,90,.97); color: #fff; text-align: center; overflow: auto; }
 #pop .in { padding: 9% 6% 0; } #pop .big1 { font-size: 90px; line-height: 1.1; color: #ffd45c; } #pop .big2 { font-size: 46px; line-height: 1.2; font-weight: bold; margin: 10px 0; word-wrap: break-word; } #pop .big3 { font-size: 34px; color: #ffd45c; font-weight: bold; } #pop .big4 { margin-top: 26px; font-size: 18px; color: #d9d0f5; }
@@ -163,7 +176,7 @@ form { margin: 0; }
   .col { float: none; width: 100%; }
   .dev { width: 50%; }
   .head .clock { font-size: 30px; } .head .temp { font-size: 24px; } .brand .nm { font-size: 20px; margin: 0; } .head .date { font-size: 13px; } .cells > div { font-size: 12px; }
-  .kid .three .col { width: 100%; } #toast { left: 3%; width: 94%; margin-left: 0; } #pop .big1 { font-size: 64px; } #pop .big2 { font-size: 30px; } #pop .big3 { font-size: 26px; } .views button { font-size: 16px; }
+  .kid .three .col { width: 100%; } #toast { left: 3%; width: 94%; margin-left: 0; } .art { display: none; } #pop .big1 { font-size: 64px; } #pop .big2 { font-size: 30px; } #pop .big3 { font-size: 26px; } .views button { font-size: 16px; }
   .date { font-size: 17px; }
   .temp { font-size: 34px; }
   #page { padding: 12px; }
@@ -179,6 +192,7 @@ form { margin: 0; }
 <div id="net"></div>
 <div id="page"></div>
 <div id="msg"></div>
+<div id="party"></div>
 <div id="toast"></div>
 <div id="pop"></div>
 <div id="night"><div id="nclock"></div></div>
@@ -338,11 +352,11 @@ form { margin: 0; }
       var L = fresh(t);
       if (L.length > 3) { notes.push(L.length + ' ' + many); } else { L.forEach(function (x) { notes.push(one(x)); }); }
     }
-    var parent = ROLE === 'parent', old = {};
+    var parent = ROLE === 'parent', old = {}, joy = false;
     fresh('Stars').forEach(function (x) {
       if (/^bonus/.test(x.ID)) {
         if (parent) { notes.push('Shout-out for ' + x.Child + ': ' + x.Task + ', +' + x.Points + ' ' + STAR); } else { pops.push([STAR + ' ' + STAR + ' ' + STAR, 'Well done, ' + x.Child + '!', x.Task === 'Bonus' ? '' : x.Task, '+' + x.Points + ' ' + STAR]); }
-      } else if (!KIDS) { notes.push(x.Child + ' did it: ' + x.Task + ', +' + x.Points + ' ' + STAR); }
+      } else if (!KIDS) { if (!parent) { joy = true; } notes.push(x.Child + ' did it: ' + x.Task + ', +' + x.Points + ' ' + STAR); }
     });
     if (KIDS) {
       (was.Asked || []).forEach(function (a) { old[a.ID] = a.Status; });
@@ -362,6 +376,7 @@ form { margin: 0; }
       (S.Baking || []).forEach(function (b) { if (isLow(b) && old[b.ID]) { notes.push('Baking: ' + b.Item + ' is running low'); } });
     }
     if (notes.length > 6) { notes = notes.slice(0, 5).concat((notes.length - 5) + ' more new things'); }
+    if (joy && !(HOSTED && nightNow())) { party(); }
     nextPop(); nextNote();
   }
   function nextPop() {
@@ -369,6 +384,7 @@ form { margin: 0; }
     clearTimeout(popTimer); while (box1.firstChild) { box1.removeChild(box1.firstChild); }
     box1.style.display = p ? 'block' : 'none';
     if (!p) { return; }
+    if (p[0] && !(HOSTED && ROLE === 'family' && nightNow())) { party(); }
     box1.appendChild(el('div', 'in', [p[0] ? el('div', 'big1', p[0]) : null, el('div', 'big2', p[1]), p[2] ? el('div', 'big2', p[2]) : null, p[3] ? el('div', 'big3', p[3]) : null, el('div', 'big4', 'Tap to close')]));
     popTimer = setTimeout(function () { pops.shift(); nextPop(); }, 18e5);
   }
@@ -518,7 +534,7 @@ form { margin: 0; }
     return S.Events.filter(function (e) { return goodDate(e.Date); }).map(function (e) { return { e: e, d: nextDate(e), n: gap(now(), nextDate(e)) }; })
       .filter(function (x) { return x.n >= 0 && x.n <= limit; }).sort(by('n'));
   }
-  function when(n) { return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'In ' + n + ' days'; }
+  function when(n) { return n === 0 ? 'Today' : n === 1 ? 'Tomorrow!' : n + ' sleeps'; }
   function comingRows(limit) {
     return coming(limit).map(function (x) { return item(x.e.Title, dayName(x.d) + ', ' + nice(x.d), when(x.n)); });
   }
@@ -530,11 +546,48 @@ form { margin: 0; }
   function tasksFor(c) { return S.Tasks.filter(function (t) { return t.Child === c && isDue(t, now()); }); }
   function starOf(t, date) { var id = date + '~' + t.ID; return S.Stars.filter(function (s) { return s.ID === id; })[0]; }
   /* Tick or untick a task. The time of the tap is saved with it. */
+  var partyTimer;
+  function party() {
+    var h = byId('party'), i, c, n = window.requestAnimationFrame ? 70 : 24;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    clearTimeout(partyTimer); while (h.firstChild) { h.removeChild(h.firstChild); }
+    for (i = 0; i < n; i++) {
+      c = el('i'); c.style.left = Math.random() * 100 + '%'; c.style.width = 8 + i % 3 * 4 + 'px'; c.style.height = 12 + i % 4 * 3 + 'px'; c.style.borderRadius = i % 3 ? '2px' : '10px';
+      c.style.background = ['#ff4fc3', '#37d6ff', '#ffd45c', '#7ee081', '#ff8a3d', '#a78be0'][i % 6];
+      c.style.webkitAnimationDelay = c.style.animationDelay = Math.random() * 0.9 + 's'; c.style.webkitAnimationDuration = c.style.animationDuration = 2.2 + Math.random() * 1.6 + 's';
+      h.appendChild(c);
+    }
+    h.style.display = 'block'; partyTimer = setTimeout(function () { h.style.display = 'none'; while (h.firstChild) { h.removeChild(h.firstChild); } }, 4800);
+  }
+  /* Three happy notes on the girls' iPad. */
+  var audio;
+  function chime() {
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!A || !KIDS) { return; }
+    try {
+      audio = audio || new A(); if (audio.resume) { audio.resume(); }
+      [523, 659, 784].forEach(function (f, i) {
+        var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.13;
+        o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.32);
+      });
+    } catch (e) { return; }
+  }
+  /* Extra cheer when every task is done, or when there are enough stars for a reward. */
+  function cheer(c, before) {
+    var all = tasksFor(c), after = S.balance[c] || 0;
+    party(); chime();
+    if (all.length && all.every(function (t) { return starOf(t, now()); })) { pops.push([STAR + ' ' + STAR + ' ' + STAR, 'Everything done!', 'You are a superstar, ' + c + '!', '']); }
+    S.Rewards.forEach(function (r) { if (before < r.Cost && after >= r.Cost) { pops.push(['', c + ', you have enough stars for', r.Reward, r.Cost + ' ' + STAR]); } });
+    if (pops.length) { nextPop(); }
+  }
   function flip(t, done, date) {
     var d = new Date(), id = date + '~' + t.ID;
     if (done) { del('Stars', id); return; }
+    var before = S.balance[t.Child] || 0;
     set('Stars', { ID: id, Date: date, Child: t.Child, Task: t.Task, Points: t.Points, Time: two(d.getHours()) + ':' + two(d.getMinutes()) });
     say((((S.first || 0) + S.kids.indexOf(t.Child)) % 2 ? 'Hooray, ' : 'Encore, ') + t.Child + '! ' + t.Points + ' ' + STAR);
+    if (ROLE !== 'parent') { cheer(t.Child, before); }
   }
   function taskRow(t) {
     var s = starOf(t, now());
@@ -666,10 +719,23 @@ form { margin: 0; }
       svg('path', { d: 'M50 8L94 46H84V90H16V46H6zM70 12h10v20h-10z', fill: '#5b3cc4' }),
       svg('path', { d: 'M50 82C22 62 26 44 38 44c7 0 12 7 12 10 0-3 5-10 12-10 12 0 16 18-12 38z', fill: '#ffd45c' })]);
   }
+  function phase() { var h = new Date().getHours(); return h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'dusk' : 'night'; }
+  /* A little sky behind the clock: sun, clouds, or moon and stars. */
+  function skyArt() {
+    var p = phase(), a = [], i;
+    if (p === 'night') {
+      for (i = 0; i < 40; i++) { a.push(svg('circle', { cx: (i * 173) % 1000, cy: (i * 47) % 110, r: 1 + i % 3 * 0.6, fill: '#fff', 'fill-opacity': 0.35 + i % 4 * 0.15 })); }
+      a.push(svg('path', { d: 'M322 18a26 26 0 1 0 22 40a21 21 0 1 1-22-40z', fill: '#ffe9a8' }));
+    } else {
+      a.push(svg('circle', { cx: 330, cy: p === 'day' ? 36 : 96, r: p === 'day' ? 24 : 40, fill: '#fff3b0', 'fill-opacity': 0.9 }));
+      [[285, 62], [640, 30], [700, 78]].forEach(function (c) { a.push(svg('path', { d: 'M' + c[0] + ' ' + c[1] + 'a11 11 0 0 1 20-6a14 14 0 0 1 25 3a10 10 0 0 1 3 18h-46a8 8 0 0 1-2-15z', fill: '#fff', 'fill-opacity': 0.55 })); });
+    }
+    return svg('svg', { viewBox: '0 0 1000 110', preserveAspectRatio: 'xMidYMid slice', 'class': 'art' }, a);
+  }
   function header() {
     var d = new Date(), w = S.weather, c = el('div', 'clock', d.getHours() + ':' + two(d.getMinutes())), t = newsNow(), nw = el('div', 'news', t); c.id = 'clock'; nw.id = 'news';
     if (!t) { nw.style.display = 'none'; }
-    return el('div', 'head', [el('div', 'cells', [
+    return el('div', 'head', [skyArt(), el('div', 'cells', [
       el('div', 'brand', [logo(), el('div', 'nm', S.name || 'Our Nest')]),
       el('div', 'mid', [c, el('div', 'date', DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()])]),
       el('div', 'sky', w ? [el('div', 'temp', w.now + '\u00b0C'), el('div', '', sky(w.code) + ', ' + w.min + '\u00b0 to ' + w.max + '\u00b0'),
@@ -689,7 +755,7 @@ form { margin: 0; }
   /* ---------- Pages ---------- */
   var views = {
     Today: function () {
-      var m = menuRows(), ev = comingRows(60), buy = S.Groceries.filter(function (g) { return !g.Bought; }), cl = classes('', dayName(now()));
+      var m = menuRows(), ev = comingRows(120), buy = S.Groceries.filter(function (g) { return !g.Bought; }), cl = classes('', dayName(now()));
       var P = {
         kid0: kidTile(0), kid1: kidTile(1),
         menu: tile('menu', "Today's menu", m.length ? m : none('Not planned yet.'), 'Plan'),
@@ -701,7 +767,7 @@ form { margin: 0; }
       };
       var wide = window.innerWidth > window.innerHeight, at = wide ? LAND : PORT;
       if (!oneScreen()) {
-        return [header()].concat(['kid0', 'kid1', 'stars', 'menu', 'classes', 'coming', 'buy', 'word'].map(function (k) { return P[k]; }));
+        return [header(), ROLE === 'parent' ? tuneBox(false) : null].concat(['kid0', 'kid1', 'stars', 'menu', 'classes', 'coming', 'buy', 'word'].map(function (k) { return P[k]; }));
       }
       var d = el('div', 'dash', [el('div', 't', [header()])].concat(Object.keys(at).map(function (k) { return P[k] ? place(el('div', 't', [P[k]]), at[k]) : null; })));
       place(d.firstChild, [0, 0, 100, wide ? 18 : 14]);
@@ -820,7 +886,7 @@ form { margin: 0; }
         el('div', 'col', [box('Family to-do list', [addLine('Add a job', function (v) { set('Todos', { ID: uid(), Task: v, Who: who.value, Done: '' }); }), labelled('For', who)].concat(S.Todos.map(todoRow)))]),
         el('div', 'col', [box('Messages', [addLine('Write a message', function (v) { set('Notices', { ID: uid(), For: nf.value, Message: v }); }), labelled('For', nf)].concat(S.Notices.map(function (x) {
           return item(x.Message, 'For ' + x.For, '', xBtn('message', function () { del('Notices', x.ID); }));
-        })))])]), GAS ? null : smartHome()];
+        })))])]), ROLE === 'parent' ? tuneBox(true) : GAS ? null : smartHome()];
     }
   };
   function todoRow(t) {
@@ -938,7 +1004,9 @@ form { margin: 0; }
   function scene(garden) {
     var p = [], i;
     if (garden) {
-      p = [svg('rect', { width: 1000, height: 140, fill: '#2a86d9' }), svg('circle', { cx: 930, cy: 26, r: 46, fill: '#ffd54a' })];
+      var dark = phase() === 'night';
+      p = [svg('rect', { width: 1000, height: 140, fill: dark ? '#16245c' : phase() === 'dusk' ? '#a8527e' : '#2a86d9' }), svg('circle', { cx: 930, cy: dark ? 40 : 26, r: dark ? 26 : 46, fill: dark ? '#fff3c4' : '#ffd54a' })];
+      if (dark) { for (i = 0; i < 30; i++) { p.push(svg('circle', { cx: (i * 167) % 1000, cy: (i * 41) % 90, r: 1.4 + i % 3 * 0.7, fill: '#fff', 'fill-opacity': 0.7 })); } }
       [[300, 28], [560, 44], [760, 24]].forEach(function (c) { p.push(svg('path', { d: 'M' + c[0] + ' ' + c[1] + 'a16 16 0 0 1 30-8a20 20 0 0 1 36 4a14 14 0 0 1 4 26h-66a12 12 0 0 1-4-22z', fill: '#fff', 'fill-opacity': 0.28 })); });
       p.push(svg('path', { d: 'M0 128Q180 96 400 122T780 116T1000 122V140H0z', fill: '#5cb85a' }));
       for (i = 0; i < 16; i++) {
@@ -1023,6 +1091,23 @@ form { margin: 0; }
       B.push({ n: name.value, u: url.value, m: how.selectedIndex ? 'POST' : 'GET' }); keep();
     })]) : []));
   }
+  /* Music: buttons on a parent's phone that open a YouTube playlist. Kept on that phone. */
+  var tuning = false, FIRST_TUNE = [{ n: 'Morning devotional songs', u: 'https:/' + '/www.youtube.com/results?search_query=morning+devotional+songs' }];
+  function tunes() { try { return JSON.parse(localStorage.getItem('nest_tunes')) || FIRST_TUNE; } catch (e) { return FIRST_TUNE; } }
+  function tuneBox(edit) {
+    var B = tunes(), name = input('text', 'e.g. Morning bhajans'), url = input('text', 'YouTube link');
+    function keep() { try { localStorage.setItem('nest_tunes', JSON.stringify(B)); } catch (e) { say('Could not save'); } draw(); }
+    url.setAttribute('autocapitalize', 'off'); url.setAttribute('autocorrect', 'off');
+    var row = B.map(function (b) { return el('button', 'go', '\u25b6 ' + b.n, function () { window.open(b.u, '_blank'); }); });
+    if (!edit) { return B.length ? el('div', 'tile tune', [el('button', 'top', [el('b', '', 'Music')], function () { tuning = true; go('More'); })].concat(row)) : null; }
+    return box('Music', row.concat([el('p', ''), el('button', 'alt', tuning ? 'Done' : 'Add or remove playlists', function () { tuning = !tuning; draw(); })], tuning ? B.map(function (b, i) {
+      return item(b.n, '', '', xBtn(b.n, function () { B.splice(i, 1); keep(); }));
+    }).concat([form([labelled('Name', name), labelled('YouTube link', url), goBtn('Add playlist')], function () {
+      var u = trim(url.value);
+      if (!trim(name.value) || !/^https:\/\/([a-z]+\.)?(youtube\.com|youtu\.be)\//i.test(u)) { say('Enter a name, and a link copied from YouTube'); return; }
+      B.push({ n: trim(name.value), u: u }); keep();
+    })]) : []));
+  }
   function send(b) {
     if (b.m === 'POST') {
       var f = el('form'); f.method = 'post'; f.action = b.u; f.target = 'sink'; f.style.display = 'none';
@@ -1032,6 +1117,7 @@ form { margin: 0; }
   }
 
   /* ---------- Drawing ---------- */
+  var shownPhase = '';
   function go(t) { tab = t; draw(); window.scrollTo(0, 0); }
   function fill(id, nodes) {
     var h = byId(id); while (h.firstChild) { h.removeChild(h.firstChild); }
@@ -1051,6 +1137,7 @@ form { margin: 0; }
       fill('page', views[tab]());
     }
     document.body.className = KIDS ? document.body.className : 'fam tab' + tab + (tab === 'Today' && oneScreen() ? ' one' + (window.innerHeight < (window.innerWidth > window.innerHeight ? 720 : 960) ? ' short' : '') : '');
+    shownPhase = phase(); document.body.className += ' p-' + shownPhase;
     fit();
     drawn = JSON.stringify(S);
   }
@@ -1090,7 +1177,7 @@ form { margin: 0; }
     var d = new Date(), c = byId('clock'), nw = byId('news');
     if (nw) { nw.textContent = newsNow(); }
     if (token && !open()) { lock(); if (tab === 'Money' || tab === 'Kids') { draw(); } }
-    if (S && shownDay !== now() && !dirty) { draw(); }
+    if (S && (shownDay !== now() || shownPhase !== phase()) && !dirty) { draw(); }
     if (c) { c.firstChild.nodeValue = d.getHours() + ':' + two(d.getMinutes()); }
     night(); if (Math.floor(d.getTime() / 2e4) !== wordTurn) { wordTurn = Math.floor(d.getTime() / 2e4); turnWord(); }
   }, 5000);
