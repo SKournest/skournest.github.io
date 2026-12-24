@@ -176,6 +176,8 @@ form { margin: 0; }
 <script src="config.js"></script>
 <script>
 (function () {
+  /* A parent's phone opens this page with #r=parent&k=their key. The part after # is never sent to the web host. */
+  if (window.NEST && !window.NEST.mode && !window.NEST.demo && /[#&]r=parent(&|$)/.test(location.hash)) { window.NEST.role = 'parent'; }
   var CFG = window.NEST || {}, GAS = CFG.mode === 'gas', DEMO = CFG.demo, ROLE = DEMO && /kids/.test(location.search) ? 'kids' : CFG.role || 'family', KIDS = ROLE === 'kids';
   var STORE = 'nest1_' + ROLE + (CFG.child || '');
   var HOSTED = !GAS && !DEMO;
@@ -196,7 +198,7 @@ form { margin: 0; }
     var k = '', m;
     try { k = localStorage.getItem('nest_key') || ''; } catch (e) { k = ''; }
     m = /k=([0-9a-f]{64})/.exec(location.hash);
-    return k || (m ? m[1] : '');
+    return ROLE === 'parent' && m ? m[1] : k || (m ? m[1] : '');
   }
   function keepKey(k) {
     CFG.key = k;
