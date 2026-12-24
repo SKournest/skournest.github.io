@@ -1306,8 +1306,19 @@ form { margin: 0; }
     night(); if (Math.floor(d.getTime() / 2e4) !== wordTurn) { wordTurn = Math.floor(d.getTime() / 2e4); turnWord(); }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
+  /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
+  var newVersion = false;
+  function takeUpdate() {
+    if (newVersion && !dirty && !queue.length && byId('pop').style.display !== 'block') { newVersion = false; location.reload(); }
+  }
   if (window.applicationCache) {
-    window.applicationCache.addEventListener('updateready', function () { say('Updated. Close and reopen to see the new version.'); }, false);
+    window.applicationCache.addEventListener('updateready', function () {
+      try { window.applicationCache.swapCache(); } catch (e) { newVersion = true; }
+      newVersion = true; takeUpdate();
+    }, false);
+    if (window.applicationCache.status === 4) { newVersion = true; }
+    setInterval(function () { takeUpdate(); try { window.applicationCache.update(); } catch (e) { return; } }, 18e5);
+    setInterval(takeUpdate, 6e4);
   }
   draw(); showNet(); sync(); night();
 }());
