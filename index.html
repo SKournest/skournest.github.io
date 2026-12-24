@@ -121,7 +121,7 @@ form { margin: 0; }
 .count { width: 230px; } .num { font-size: 46px; line-height: 1.1; color: #ffd45c; }
 .hero .bar { background: #ffffff; } .hero .bar div { background: #ffc83d; }
 .views { margin-bottom: 10px; overflow: hidden; }
-.views button { float: left; width: 33.33%; min-height: 46px; font-size: 19px; border-radius: 24px; color: inherit; }
+.views button { float: left; width: 25%; min-height: 46px; font-size: 19px; border-radius: 24px; color: inherit; }
 .kid0 .views button.on { background: #ff4fc3; color: #21083d; } .kid1 .views button.on { background: #ffd54a; }
 .kid .box { border-radius: 18px; padding: 12px 14px; margin-bottom: 12px; } .kid .cols { margin: 0 -6px; } .kid .col { padding: 0 6px; } .kid .three .col { width: 33.33%; }
 .kid h2 { margin-bottom: 4px; }
@@ -149,6 +149,11 @@ form { margin: 0; }
 .kid .cell.won { background: #ffd45c; border: 2px solid #ff4fc3; color: #3a1500; } .kid1 .cell.won { border-color: #1c74c9; }
 .cell b { display: block; font-size: 22px; line-height: 26px; } .cell small { display: block; font-size: 13px; line-height: 16px; }
 #net { background: #fdf0cc; color: #1c2b2a; text-align: center; font-size: 16px; padding: 6px; display: none; }
+#toast { display: none; position: fixed; left: 50%; top: 10px; width: 480px; max-width: 94%; margin-left: -240px; z-index: 30; background: #3b2a7a; color: #fff; border: 3px solid #ffd45c; border-radius: 16px; padding: 12px 18px; text-align: center; font-size: 20px; }
+#pop { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 40; background: #5a1fb0; background: rgba(40,14,90,.97); color: #fff; text-align: center; overflow: auto; }
+#pop .in { padding: 9% 6% 0; } #pop .big1 { font-size: 90px; line-height: 1.1; color: #ffd45c; } #pop .big2 { font-size: 46px; line-height: 1.2; font-weight: bold; margin: 10px 0; word-wrap: break-word; } #pop .big3 { font-size: 34px; color: #ffd45c; font-weight: bold; } #pop .big4 { margin-top: 26px; font-size: 18px; color: #d9d0f5; }
+.say { font-size: 34px; line-height: 1.5; font-weight: bold; } .say2 { font-size: 24px; line-height: 1.6; } .rtl { direction: rtl; text-align: right; }
+.let { display: inline-block; min-width: 46px; height: 54px; margin: 4px; padding: 0 8px; border-radius: 12px; font-size: 28px; font-weight: bold; background: #ffd45c; color: #3a1500; vertical-align: top; } .let.gone { visibility: hidden; } .slot { background: none; border: 3px dashed #a78be0; color: inherit; } .kid1 .slot { border-color: #7fb3dd; }
 #night { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 50; background: #000; }
 #nclock { position: absolute; left: 0; right: 0; top: 40%; text-align: center; color: #3a3350; font-size: 96px; line-height: 1; }
 #msg { position: fixed; left: 0; right: 0; bottom: 0; background: #1c2b2a; color: #fff; padding: 16px; text-align: center; display: none; }
@@ -158,7 +163,7 @@ form { margin: 0; }
   .col { float: none; width: 100%; }
   .dev { width: 50%; }
   .head .clock { font-size: 30px; } .head .temp { font-size: 24px; } .brand .nm { font-size: 20px; margin: 0; } .head .date { font-size: 13px; } .cells > div { font-size: 12px; }
-  .kid .three .col { width: 100%; }
+  .kid .three .col { width: 100%; } #toast { left: 3%; width: 94%; margin-left: 0; } #pop .big1 { font-size: 64px; } #pop .big2 { font-size: 30px; } #pop .big3 { font-size: 26px; } .views button { font-size: 16px; }
   .date { font-size: 17px; }
   .temp { font-size: 34px; }
   #page { padding: 12px; }
@@ -174,19 +179,25 @@ form { margin: 0; }
 <div id="net"></div>
 <div id="page"></div>
 <div id="msg"></div>
+<div id="toast"></div>
+<div id="pop"></div>
 <div id="night"><div id="nclock"></div></div>
 <iframe id="sink" name="sink" title="Device command target"></iframe>
 <script src="config.js"></script>
 <script>
 (function () {
-  /* A parent's phone opens this page with #r=parent&k=their key. The part after # is never sent to the web host. */
-  if (window.NEST && !window.NEST.mode && !window.NEST.demo && /[#&]r=parent(&|$)/.test(location.hash)) { window.NEST.role = 'parent'; }
+  /* Phones and the girls' iPad open this page with #r=parent or #r=kids and k=their key. The part after # is never sent to the web host. */
+  if (window.NEST && !window.NEST.mode && !window.NEST.demo && /[#&]r=(parent|kids)(&|$)/.test(location.hash)) {
+    window.NEST.role = /r=kids/.test(location.hash) ? 'kids' : 'parent';
+    if (window.NEST.role === 'kids') { window.NEST.child = (/k=([0-9a-f]{8})/.exec(location.hash) || ['', ''])[1]; }
+  }
   var CFG = window.NEST || {}, GAS = CFG.mode === 'gas', DEMO = CFG.demo, ROLE = DEMO && /kids/.test(location.search) ? 'kids' : CFG.role || 'family', KIDS = ROLE === 'kids';
   var STORE = 'nest1_' + ROLE + (CFG.child || '');
   var HOSTED = !GAS && !DEMO;
   var TABS = ['Today', 'Kids', 'Shopping', 'Plan', 'Money', 'More'];
   var CATS = ['Groceries', 'Kids and school', 'Tuition', 'Bills', 'Rent', 'Car and fuel', 'Eating out', 'Health', 'Fun', 'Other'];
   var QUICK = ['Milk', 'Bread', 'Eggs', 'Rice', 'Chicken', 'Fruit', 'Vegetables', 'Water', 'Yogurt'];
+  var PRAISE = ['Helped without being asked', 'So kind to your sister', 'Great effort', 'Very brave', 'Super tidy'];
   var MEALS = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -201,7 +212,7 @@ form { margin: 0; }
     var k = '', m;
     try { k = localStorage.getItem('nest_key') || ''; } catch (e) { k = ''; }
     m = /k=([0-9a-f]{64})/.exec(location.hash);
-    return ROLE === 'parent' && m ? m[1] : k || (m ? m[1] : '');
+    return ROLE !== 'family' && m ? m[1] : k || (m ? m[1] : '');
   }
   function keepKey(k) {
     CFG.key = k;
@@ -303,8 +314,10 @@ form { margin: 0; }
       var gone = r.acks.concat(r.rejected.map(function (x) { return x.n; }));
       queue = queue.filter(function (o) { return gone.indexOf(o.n) < 0; });
       queue.forEach(function (o) { if (r.held.indexOf(o.n) >= 0) { o.held = 1; } });
+      var was = S;
       S = r.state;
       queue.forEach(apply);
+      if (was) { arrivals(was); }
       store();
       if (r.rejected.length) { say(r.rejected[0].why); }
       if (r.held.length) { token = ''; say('Enter the parent PIN to finish saving'); }
@@ -313,6 +326,61 @@ form { margin: 0; }
       if (queue.some(function (o) { return !o.held; })) { setTimeout(sync, 50); }
     });
   }
+  /* What is new since last time: shout-outs and messages fill the screen, everything else is a short note at the top. */
+  var pops = [], notes = [], popTimer, noteTimer;
+  function arrivals(was) {
+    function fresh(t) {
+      if (!was[t] || !S[t]) { return []; }
+      var old = {}; was[t].forEach(function (x) { old[x.ID] = 1; });
+      return S[t].filter(function (x) { return !old[x.ID]; });
+    }
+    function tell(t, one, many) {
+      var L = fresh(t);
+      if (L.length > 3) { notes.push(L.length + ' ' + many); } else { L.forEach(function (x) { notes.push(one(x)); }); }
+    }
+    var parent = ROLE === 'parent', old = {};
+    fresh('Stars').forEach(function (x) {
+      if (/^bonus/.test(x.ID)) {
+        if (parent) { notes.push('Shout-out for ' + x.Child + ': ' + x.Task + ', +' + x.Points + ' ' + STAR); } else { pops.push([STAR + ' ' + STAR + ' ' + STAR, 'Well done, ' + x.Child + '!', x.Task === 'Bonus' ? '' : x.Task, '+' + x.Points + ' ' + STAR]); }
+      } else if (!KIDS) { notes.push(x.Child + ' did it: ' + x.Task + ', +' + x.Points + ' ' + STAR); }
+    });
+    if (KIDS) {
+      (was.Asked || []).forEach(function (a) { old[a.ID] = a.Status; });
+      S.Asked.forEach(function (a) { if (a.Status === 'Approved' && old[a.ID] === 'Asked') { pops.push([STAR, 'Yes! You won it!', a.Reward, '']); } });
+      tell('Tasks', function (x) { return 'New task: ' + x.Task; }, 'new tasks');
+      tell('Rewards', function (x) { return 'New reward: ' + x.Reward; }, 'new rewards');
+    } else {
+      fresh('Notices').forEach(function (x) { if (parent) { notes.push('Message: ' + x.Message); } else { pops.push(['', x.For === 'Everyone' ? 'Message for everyone' : 'Message for ' + x.For, x.Message, '']); } });
+      tell('Asked', function (x) { return x.Child + ' is asking for: ' + x.Reward; }, 'reward requests');
+      tell('Groceries', function (x) { return 'To buy: ' + x.Item; }, 'things added to the shopping list');
+      tell('Events', function (x) { return 'New date: ' + x.Title + ', ' + nice(nextDate(x)); }, 'new dates');
+      tell('Todos', function (x) { return 'New job: ' + x.Task; }, 'new jobs');
+      tell('Timetable', function (x) { return 'New class: ' + x.Child + ', ' + x.What; }, 'new classes');
+      tell('Tasks', function (x) { return 'New task for ' + x.Child + ': ' + x.Task; }, 'new tasks');
+      tell('Rewards', function (x) { return 'New reward: ' + x.Reward; }, 'new rewards');
+      (was.Baking || []).forEach(function (b) { if (!isLow(b)) { old[b.ID] = 1; } });
+      (S.Baking || []).forEach(function (b) { if (isLow(b) && old[b.ID]) { notes.push('Baking: ' + b.Item + ' is running low'); } });
+    }
+    if (notes.length > 6) { notes = notes.slice(0, 5).concat((notes.length - 5) + ' more new things'); }
+    nextPop(); nextNote();
+  }
+  function nextPop() {
+    var box1 = byId('pop'), p = pops[0];
+    clearTimeout(popTimer); while (box1.firstChild) { box1.removeChild(box1.firstChild); }
+    box1.style.display = p ? 'block' : 'none';
+    if (!p) { return; }
+    box1.appendChild(el('div', 'in', [p[0] ? el('div', 'big1', p[0]) : null, el('div', 'big2', p[1]), p[2] ? el('div', 'big2', p[2]) : null, p[3] ? el('div', 'big3', p[3]) : null, el('div', 'big4', 'Tap to close')]));
+    popTimer = setTimeout(function () { pops.shift(); nextPop(); }, 18e5);
+  }
+  byId('pop').onclick = function () { pops.shift(); nextPop(); };
+  function nextNote() {
+    var t = byId('toast');
+    if (t.style.display === 'block' || !notes.length) { return; }
+    t.textContent = notes.shift(); t.style.display = 'block';
+    noteTimer = setTimeout(hideNote, 7000);
+  }
+  function hideNote() { clearTimeout(noteTimer); byId('toast').style.display = 'none'; setTimeout(nextNote, 300); }
+  byId('toast').onclick = hideNote;
   function change(o, t, r) {
     var op = { n: uid(), o: o, t: t, r: r };
     queue.push(op); apply(op); store(); draw(); sync();
@@ -629,8 +697,7 @@ form { margin: 0; }
         buy: tile('buy', 'To buy', some(buy.map(function (g) { return check(g.Item, false, function () { set('Groceries', { ID: g.ID, Bought: 'Yes' }); }); }), 'The list is empty.'), 'Shopping'),
         stars: tile('stars', 'Stars graph', [starChart()], 'Kids'),
         coming: tile('coming', 'Coming up', some(ev, 'Nothing soon.'), 'Plan'),
-        word: el('div', 'tile word', [S.word ? el('div', '', [el('div', 'soft', 'Word of the day'), el('div', 'w', S.word.Word), el('div', '', S.word.Meaning)]) : null,
-          S.thought ? el('div', 'th', [el('div', 'soft', 'Thought of the day'), el('div', '', S.thought)]) : null])
+        word: wordTile()
       };
       var wide = window.innerWidth > window.innerHeight, at = wide ? LAND : PORT;
       if (!oneScreen()) {
@@ -654,7 +721,7 @@ form { margin: 0; }
       out.push(el('div', 'cols', S.kids.map(function (c) {
         return el('div', 'col', [el('div', 'box', [el('div', 'split', [el('span', 'r big star', stars(c)), el('h2', '', c)]), week(c)].concat(some(taskRows(c), 'No tasks today.')))]);
       })));
-      if (!can) { out.push(pinBox('Enter the PIN to change tasks and rewards, give bonus stars or approve a reward.')); return out; }
+      if (!can) { out.push(pinBox('Enter the PIN to give a shout-out, approve a reward, or change tasks and rewards.')); return out; }
       var who = pick(S.kids, 'Child'), what = input('text', 'Task'), pts = input('number', 'Stars', '2'), days = pick(Object.keys(WHEN), 'Days'), part = pick(['Morning', 'Daytime', 'Evening'], 'Part of the day');
       var rw = input('text', 'Reward'), cost = input('number', 'Stars needed', '50'), bw = pick(S.kids, 'Child'), bp = input('number', 'Stars', '5'), bt = input('text', 'What for?');
       out.push(el('div', 'cols', [
@@ -668,9 +735,14 @@ form { margin: 0; }
             .concat([el('h3', '', 'Add a reward'), form([labelled('Reward', rw), labelled('Stars needed', cost), goBtn('Add reward')], function () {
               if (trim(rw.value)) { set('Rewards', { ID: uid(), Reward: trim(rw.value), Cost: Math.round(+cost.value) || 0 }); }
             })])),
-          box('Give bonus stars', [form([labelled('Child', bw, 1), labelled('Stars', bp, 1), labelled('What for?', bt), goBtn('Give stars')], function () {
-            var n = Math.round(+bp.value); if (n > 0) { set('Stars', { ID: 'bonus' + uid(), Date: now(), Child: bw.value, Task: trim(bt.value) || 'Bonus', Points: n }); say(n + ' ' + STAR + ' for ' + bw.value); }
-          })]), lockBtn()])]));
+          lockBtn()])]));
+      out.splice(asks.length ? 1 : 0, 0, box('Give a shout-out', [el('p', 'soft', 'For something extra. It fills the screen on the iPads and adds the stars.')].concat(PRAISE.map(function (q) {
+        return el('button', 'alt', q, function () { bt.value = q; dirty = true; });
+      }), [form([labelled('Child', bw, 1), labelled('Extra stars', bp, 1), labelled('What did she do?', bt), goBtn('Send shout-out')], function () {
+        var n = Math.round(+bp.value);
+        if (!(n > 0 && n <= 1000)) { say('Enter at least 1 star'); return; }
+        set('Stars', { ID: 'bonus' + uid(), Date: now(), Child: bw.value, Task: trim(bt.value) || 'Bonus', Points: n }); say('Shout-out sent to ' + bw.value + ': +' + n + ' ' + STAR);
+      })])));
       return out;
     },
 
@@ -792,6 +864,74 @@ form { margin: 0; }
         set('Baking', { ID: hit ? hit.ID : uid(), Item: n, Stock: a, Unit: unit.value, Low: z }); say(n + ' saved');
       }), el('p', 'soft', 'To change an item, save it again with the same name. An email goes out when something runs low.')]))])])];
   }
+  /* A word and a sentence to read aloud each day: word | how to say it | meaning | sentence | how to say it | meaning. */
+  var LANGS = [
+    ['English', 'en-GB', ["curious||wanting to know more|The curious girl asked how rainbows are made.||", "brave||ready to do something scary|It was brave to sing in front of the class.||", "patient||able to wait calmly|Be patient while the cake is baking.||", "enormous||very, very big|An enormous whale swam past our boat.||", "gentle||soft and careful|Please be gentle with the little kitten.||", "discover||to find for the first time|They hope to discover a new star tonight.||", "ancient||very old|We saw ancient pots at the museum.||", "grateful||feeling thankful|I am grateful for my kind sister.||", "imagine||to make a picture in your mind|Imagine a city under the deep blue sea.||", "journey||a trip from place to place|Our journey across the desert took two hours.||", "observe||to watch closely|Observe how the ants carry their food.||", "tranquil||calm and peaceful|The lake was tranquil in the early morning.||", "generous||happy to share|She was generous and shared her crayons.||", "magnificent||very beautiful|We watched a magnificent sunset by the sea.||", "fragile||easily broken|Carry the fragile glass bird with both hands.||", "honest||telling the truth|He was honest about the broken cup.||", "reliable||able to be trusted|A reliable friend always keeps a promise.||", "vivid||bright and clear|I had a vivid dream about flying dragons.||", "habitat||where an animal lives|The desert is the camel's natural habitat.||", "encourage||to give someone confidence|Encourage your team before the big race.||", "delicate||easy to damage|A butterfly has thin, delicate wings.||"]],
+    ['Hindi', 'hi-IN', ["किताब|kitaab|book|मुझे किताब पढ़ना पसंद है।|Mujhe kitaab padhna pasand hai.|I like reading books.", "सूरज|sooraj|sun|सूरज पूरब से निकलता है।|Sooraj poorab se nikalta hai.|The sun rises in the east.", "दोस्त|dost|friend|मेरी दोस्त बहुत अच्छी है।|Meri dost bahut achchhi hai.|My friend is very nice.", "पानी|paani|water|रोज़ खूब पानी पियो।|Roz khoob paani piyo.|Drink plenty of water every day.", "फूल|phool|flower|बगीचे में लाल फूल हैं।|Bageeche mein laal phool hain.|There are red flowers in the garden.", "घर|ghar|home|हम शाम को घर आते हैं।|Hum shaam ko ghar aate hain.|We come home in the evening.", "चाँद|chaand|moon|रात में चाँद चमकता है।|Raat mein chaand chamakta hai.|The moon shines at night.", "खुश|khush|happy|आज मैं बहुत खुश हूँ।|Aaj main bahut khush hoon.|Today I am very happy.", "मछली|machhli|fish|मछली पानी में रहती है।|Machhli paani mein rehti hai.|A fish lives in water.", "परिवार|parivaar|family|मेरा परिवार साथ में खाना खाता है।|Mera parivaar saath mein khaana khaata hai.|My family eats together.", "बारिश|baarish|rain|बारिश में मोर नाचता है।|Baarish mein mor naachta hai.|The peacock dances in the rain.", "मेहनत|mehnat|hard work|मेहनत का फल मीठा होता है।|Mehnat ka phal meetha hota hai.|The fruit of hard work is sweet.", "रंग|rang|colour|मुझे नीला रंग पसंद है।|Mujhe neela rang pasand hai.|I like the colour blue.", "पेड़|ped|tree|पेड़ हमें छाया देते हैं।|Ped hamein chhaaya dete hain.|Trees give us shade.", "समय|samay|time|समय पर सोना अच्छी आदत है।|Samay par sona achchhi aadat hai.|Sleeping on time is a good habit.", "कहानी|kahaani|story|दादी हमें कहानी सुनाती हैं।|Daadi hamein kahaani sunaati hain.|Grandma tells us a story.", "धन्यवाद|dhanyavaad|thank you|मदद के लिए धन्यवाद।|Madad ke liye dhanyavaad.|Thank you for the help.", "तितली|titli|butterfly|तितली फूल पर बैठी है।|Titli phool par baithi hai.|The butterfly is sitting on the flower.", "सच|sach|truth|हमेशा सच बोलो।|Hamesha sach bolo.|Always speak the truth.", "स्कूल|skool|school|मैं स्कूल बस से जाती हूँ।|Main school bus se jaati hoon.|I go by school bus.", "सपना|sapna|dream|मैंने एक सुंदर सपना देखा।|Maine ek sundar sapna dekha.|I had a beautiful dream."]],
+    ['Arabic', 'ar-SA', ["كِتاب|kitaab|book|هذا كِتابٌ جَميل.|Haadha kitaabun jameel.|This is a beautiful book.", "شَمس|shams|sun|الشَّمسُ مُشرِقة.|Ash-shamsu mushriqa.|The sun is shining.", "قَمَر|qamar|moon|القَمَرُ في السَّماء.|Al-qamaru fis-samaa.|The moon is in the sky.", "ماء|maa|water|أَشرَبُ الماء.|Ashrabu l-maa.|I drink water.", "بَيت|bayt|house|بَيتي كَبير.|Baytee kabeer.|My house is big.", "مَدرَسة|madrasa|school|أُحِبُّ مَدرَسَتي.|Uhibbu madrasatee.|I love my school.", "صَديقة|sadeeqa|friend|هي صَديقَتي.|Hiya sadeeqatee.|She is my friend.", "زَهرة|zahra|flower|الزَّهرةُ حَمراء.|Az-zahratu hamraa.|The flower is red.", "سَمَكة|samaka|fish|السَّمَكةُ في الماء.|As-samakatu fil-maa.|The fish is in the water.", "تُفّاحة|tuffaaha|apple|آكُلُ تُفّاحة.|Aakulu tuffaaha.|I eat an apple.", "أُمّي|ummee|my mother|أُحِبُّ أُمّي.|Uhibbu ummee.|I love my mother.", "أَبي|abee|my father|أَبي في البَيت.|Abee fil-bayt.|My father is at home.", "قَلَم|qalam|pen|أَكتُبُ بِالقَلَم.|Aktubu bil-qalam.|I write with the pen.", "سَيّارة|sayyaara|car|السَّيّارةُ سَريعة.|As-sayyaaratu saree'a.|The car is fast.", "بَحر|bahr|sea|البَحرُ أَزرَق.|Al-bahru azraq.|The sea is blue.", "شُكراً|shukran|thank you|شُكراً يا مُعَلِّمَتي.|Shukran yaa mu'allimatee.|Thank you, my teacher.", "صَباح|sabaah|morning|صَباحُ الخَير.|Sabaahu l-khayr.|Good morning.", "قِطّة|qitta|cat|القِطّةُ صَغيرة.|Al-qittatu sagheera.|The cat is small.", "شَجَرة|shajara|tree|الشَّجَرةُ طَويلة.|Ash-shajaratu taweela.|The tree is tall.", "خُبز|khubz|bread|الخُبزُ ساخِن.|Al-khubzu saakhin.|The bread is hot.", "سَعيدة|sa'eeda|happy|أَنا سَعيدة اليَوم.|Anaa sa'eeda al-yawm.|I am happy today."]]];
+  var SPELL = [["necessary|something you must have", "beautiful|very lovely to look at", "library|a place full of books to borrow", "different|not the same", "separate|to keep apart", "believe|to think something is true", "favourite|the one you like best", "knowledge|what you know", "calendar|it shows the days and months", "neighbour|a person who lives next door", "island|land with water all around", "surprise|something you did not expect", "breathe|to take air in and out", "strange|odd or unusual", "excellent|very, very good", "dangerous|not safe", "mountain|very high land", "journey|a long trip", "science|you do experiments in this lesson", "temperature|how hot or cold it is", "delicious|tasting very good", "elephant|a big animal with a trunk", "adventure|an exciting trip", "important|it matters a lot", "umbrella|it keeps you dry in the rain"], ["because|it gives a reason", "friend|someone you like to play with", "school|where you go to learn", "people|more than one person", "animal|a cat or a lion is one", "orange|a fruit and a colour", "butterfly|an insect with pretty wings", "kitchen|the room where we cook", "yellow|the colour of the sun", "winter|the cool season", "garden|flowers grow here", "rabbit|it hops and has long ears", "window|you look outside through it", "flower|it smells nice and has petals", "please|a polite word", "morning|the start of the day", "sister|a girl in your family", "water|you drink it", "happy|full of joy", "pencil|you write with it", "dinner|the evening meal", "monkey|it climbs trees and likes bananas", "summer|the hot season", "teacher|the person who helps you learn", "birthday|the day you get older"]];
+  function dayWord(n) { var L = LANGS[n][2]; return L[gap('2026-01-01', now()) % L.length].split('|'); }
+  function speak(text, lang) {
+    try { var u = new window.SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.8; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) { say('This device cannot read aloud'); }
+  }
+  function listen(text, lang) { return window.speechSynthesis ? el('button', 'alt', 'Listen', function () { speak(text, lang); }) : null; }
+  /* The family screen shows the three languages in turn. */
+  function wordTile() {
+    var n = Math.floor(new Date().getTime() / 2e4) % 3, w = dayWord(n), main;
+    if (n === 0 && S.word) { main = [el('div', 'soft', 'Word of the day'), el('div', 'w', S.word.Word), el('div', '', S.word.Meaning)]; }
+    else { main = [el('div', 'soft', LANGS[n][0] + ' word of the day'), el('div', 'w', w[0] + (w[1] ? '  (' + w[1] + ')' : '')), el('div', '', w[2]), n ? el('div', n === 2 ? 'rtl' : '', w[3]) : null]; }
+    return el('div', 'tile word', [el('div', '', main), S.thought ? el('div', 'th', [el('div', 'soft', 'Thought of the day'), el('div', '', S.thought)]) : null]);
+  }
+  function turnWord() {
+    var old = document.querySelector('.tile.word');
+    if (old && tab === 'Today' && !KIDS) { old.parentNode.replaceChild(wordTile(), old); fit(); }
+  }
+  function taskLike(re) { return tasksFor(child).filter(function (t) { return re.test(t.Task) && !starOf(t, now()); })[0]; }
+  /* Spelling: tap the mixed-up letters in the right order. Five words a round. */
+  var game = null;
+  function mix(w) {
+    var a = w.split(''), i, j, t, n = 0;
+    do { for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } n++; } while (a.join('') === w && n < 20);
+    return a;
+  }
+  function newGame() {
+    var L = mix2(SPELL[((S.first || 0) + S.kids.indexOf(child)) % 2].slice()).slice(0, 5);
+    game = { list: L.map(function (x) { return x.split('|'); }), at: 0, right: 0, first: true, over: false }; newWord();
+  }
+  function mix2(a) { var i, j, t; for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function newWord() { game.tiles = mix(game.list[game.at][0]); game.put = []; game.first = true; }
+  function spellBox() {
+    if (!game) { return box('Spelling game', [el('p', '', 'Five words. Tap the letters in the right order.'), el('button', 'go', 'Play', function () { newGame(); draw(); })]); }
+    if (game.over) {
+      return box('Spelling game', [el('div', 'say', game.right + ' of 5 right first time ' + STAR), el('p', '', game.right === 5 ? 'Perfect, ' + child + '!' : 'Good practice! Play again to beat your score.'), el('button', 'go', 'Play again', function () { newGame(); draw(); })]);
+    }
+    var w = game.list[game.at], word = w[0];
+    function tap(i) {
+      game.put.push(i);
+      if (game.put.length === word.length) {
+        if (game.put.map(function (k) { return game.tiles[k]; }).join('') === word) {
+          if (game.first) { game.right++; }
+          say('Yes! ' + word); game.at++;
+          if (game.at === game.list.length) {
+            game.over = true; var t = taskLike(/spell/i); if (t) { flip(t, null, now()); return; }
+          } else { newWord(); }
+        } else { game.first = false; game.put = []; say('Nearly! It starts with ' + word.charAt(0) + '. Try again.'); }
+      }
+      draw();
+    }
+    return box('Spelling game: word ' + (game.at + 1) + ' of 5', [el('div', 'say2', w[1].charAt(0).toUpperCase() + w[1].substr(1)), listen(word, 'en-GB'),
+      el('div', '', word.split('').map(function (x, i) { return el('span', 'let slot', i < game.put.length ? game.tiles[game.put[i]] : '\u00a0'); })),
+      el('div', '', game.tiles.map(function (x, i) { return el('button', 'let' + (game.put.indexOf(i) >= 0 ? ' gone' : ''), x, function () { if (game.put.indexOf(i) < 0) { tap(i); } }); })),
+      el('p', ''), el('button', 'alt', 'Undo', function () { game.put.pop(); draw(); })]);
+  }
+  function learnPage() {
+    return [el('div', 'cols', [el('div', 'col', [spellBox(), readBox(0)]), el('div', 'col', [readBox(1), readBox(2)])])];
+  }
+  function readBox(n) {
+    var L = LANGS[n], w = dayWord(n), rtl = n === 2 ? ' rtl' : '', t = taskLike([/english/i, /hindi/i, /arabic/i][n]);
+    return box(L[0] + ': read it out loud', [el('div', 'say' + rtl, w[0]), el('div', 'soft', (w[1] ? w[1] + ' = ' : '') + w[2]), el('div', 'say2' + rtl, w[3]), w[4] ? el('div', 'soft', w[4]) : null, w[5] ? el('div', 'soft', w[5]) : null,
+      listen(w[0] + '. ' + w[3], L[1]), t ? el('button', 'go', 'I read it! +' + t.Points + ' ' + STAR, function () { flip(t, null, now()); }) : null]);
+  }
   /* The kids' iPad: tasks, stars and rewards, and nothing else. */
   var kidView = 'Today', goals = saved.goals || {};
   /* Original artwork: a neon concert stage, and a sunny day in the garden. */
@@ -848,7 +988,8 @@ form { margin: 0; }
     function part(p) { return today.filter(function (t) { return (t.When || 'Daytime') === p; }); }
     var out = [el('div', 'stage', [scene(n % 2), el('div', 'hero', [el('div', 'face', n % 2 ? '\ud83c\udf88' : '\ud83c\udfa4'), el('div', 'count', [el('div', 'num', spare + ' ' + STAR), el('div', '', 'stars to spend')]),
       el('div', 'goal', !goal ? [] : [el('div', '', 'My goal: ' + goal.Reward), bar(Math.max(0, Math.min(spare, goal.Cost)), goal.Cost), el('div', '', left > 0 ? left + ' more ' + STAR + ' to go' : 'You did it! Ask for it in Rewards.')])])]),
-      el('div', 'views', ['Today', 'My week', 'Rewards'].map(function (v) { return el('button', v === kidView ? 'on' : '', v, function () { kidView = v; draw(); }); }))];
+      el('div', 'views', ['Today', 'Learn', 'My week', 'Rewards'].map(function (v) { return el('button', v === kidView ? 'on' : '', v, function () { kidView = v; draw(); }); }))];
+    if (kidView === 'Learn') { return out.concat(learnPage()); }
     if (kidView === 'My week') { return out.concat([box('Stars this week', [week(child)]), kidWeek()]); }
     if (kidView === 'Today') {
       return out.concat([today.length && today.every(function (t) { return starOf(t, now()); }) ? el('div', 'note', 'Everything is done today. Well done, ' + child + '!') : null,
@@ -943,6 +1084,7 @@ form { margin: 0; }
   function touched() { awakeTill = new Date().getTime() + 12e4; }
   byId('night').onclick = function () { touched(); night(); };
   document.addEventListener('click', touched, true);
+  var wordTurn = Math.floor(new Date().getTime() / 2e4);
   window.onresize = function () { if (S && !dirty) { draw(); } };
   setInterval(function () {
     var d = new Date(), c = byId('clock'), nw = byId('news');
@@ -950,7 +1092,7 @@ form { margin: 0; }
     if (token && !open()) { lock(); if (tab === 'Money' || tab === 'Kids') { draw(); } }
     if (S && shownDay !== now() && !dirty) { draw(); }
     if (c) { c.firstChild.nodeValue = d.getHours() + ':' + two(d.getMinutes()); }
-    night();
+    night(); if (Math.floor(d.getTime() / 2e4) !== wordTurn) { wordTurn = Math.floor(d.getTime() / 2e4); turnWord(); }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   if (window.applicationCache) {
