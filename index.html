@@ -66,7 +66,7 @@ form { margin: 0; }
 .dev { float: left; width: 33.33%; padding: 0 8px 16px; }
 .dev button { width: 100%; height: 100px; background: #143c3a; color: #fff; font-size: 22px; font-weight: bold; border-radius: 10px; }
 /* Family pages */
-.views2 { margin-bottom: 14px; } .views2 button { margin: 0 8px 0 0; min-width: 120px; } .two { white-space: nowrap; } .two button { margin: 4px 0 4px 6px; padding: 8px 12px; }
+.views2 { margin-bottom: 14px; } .views2 button { margin: 0 6px 6px 0; min-width: 88px; } .two { white-space: nowrap; } .two button { margin: 4px 0 4px 6px; padding: 8px 12px; }
 .fam { background: #fff3dc; }
 .fam #tabs { background: #3b2a7a; } .fam #tabs button { border-bottom-color: #3b2a7a; color: #d9d0f5; } .fam #tabs button.on { color: #fff; border-bottom-color: #ff8a3d; }
 .fam .go { background: #5b3cc4; } .fam h2 { color: #3b2a7a; }
@@ -367,6 +367,7 @@ form { margin: 0; }
       fresh('Notices').forEach(function (x) { if (parent) { notes.push('Message: ' + x.Message); } else { pops.push(['', x.For === 'Everyone' ? 'Message for everyone' : 'Message for ' + x.For, x.Message, '']); } });
       tell('Asked', function (x) { return x.Child + ' is asking for: ' + x.Reward; }, 'reward requests');
       tell('Groceries', function (x) { return 'To buy: ' + x.Item; }, 'things added to the shopping list');
+      tell('Orders', function (x) { return 'New baking order: ' + x.What; }, 'new baking orders');
       tell('Events', function (x) { return 'New date: ' + x.Title + ', ' + nice(nextDate(x)); }, 'new dates');
       tell('Todos', function (x) { return 'New job: ' + x.Task; }, 'new jobs');
       tell('Timetable', function (x) { return 'New class: ' + x.Child + ', ' + x.What; }, 'new classes');
@@ -536,7 +537,8 @@ form { margin: 0; }
   }
   function when(n) { return n === 0 ? 'Today' : n === 1 ? 'Tomorrow!' : n + ' sleeps'; }
   function comingRows(limit) {
-    return coming(limit).map(function (x) { return item(x.e.Title, dayName(x.d) + ', ' + nice(x.d), when(x.n)); });
+    var due = (S.Orders || []).filter(function (o) { return o.Status === 'Open' && gap(now(), o.Due) <= 7; }).sort(by('Due')).map(function (o) { return item('Bake: ' + o.What, dayName(o.Due) + ', ' + nice(o.Due), gap(now(), o.Due) < 0 ? 'Late' : when(gap(now(), o.Due))); });
+    return due.concat(coming(limit).map(function (x) { return item(x.e.Title, dayName(x.d) + ', ' + nice(x.d), when(x.n)); }));
   }
   function classes(c, day) {
     return S.Timetable.filter(function (x) { return x.Day === day && (!c || x.Child === c); }).sort(by('Start'));
@@ -822,8 +824,8 @@ form { margin: 0; }
     },
 
     Shopping: function () {
-      var pickList = el('div', 'views2', ['House', 'Baking'].map(function (v) { return el('button', v === shopView ? 'go' : 'alt', v, function () { shopView = v; bakeDo = null; draw(); }); }));
-      if (shopView === 'Baking') { return [pickList].concat(bakingPage()); }
+      var pickList = el('div', 'views2', ['House', 'Baking'].map(function (v) { return el('button', v === shopView ? 'go' : 'alt', v === 'Baking' && S.shop ? S.shop : v, function () { shopView = v; bakeDo = null; draw(); }); }));
+      if (shopView === 'Baking') { return [pickList].concat(shopPage()); }
       function add(v) {
         var hit = S.Groceries.filter(function (g) { return g.Item.toLowerCase() === v.toLowerCase(); })[0];
         set('Groceries', hit ? { ID: hit.ID, Bought: '' } : { ID: uid(), Item: v, Bought: '' });
@@ -911,14 +913,15 @@ form { margin: 0; }
   function isLow(b) { return b.Stock <= b.Low; }
   function bakeRow(b) {
     function start(way) { return function () { bakeDo = bakeDo && bakeDo.id === b.ID && bakeDo.way === way ? null : { id: b.ID, way: way }; draw(); }; }
-    var on = bakeDo && bakeDo.id === b.ID ? bakeDo.way : '', f = null, i;
+    var on = bakeDo && bakeDo.id === b.ID ? bakeDo.way : '', f = null, i, paid;
     var row = item(b.Item, (b.Stock ? tidy(b.Stock) + ' ' + b.Unit + ' left' : 'None left') + ', buy at ' + tidy(b.Low) + ' ' + b.Unit, '', el('div', 'two', [
       el('button', on === 'Used' ? 'go' : 'alt', 'Used', start('Used')), el('button', on === 'Bought' ? 'go' : 'alt', 'Bought', start('Bought'))]));
     if (on) {
-      i = input('number', 'How much, in ' + b.Unit);
-      f = form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn(on === 'Used' ? 'Take off' : 'Add')]), el('div', 'fit', [xBtn(b.Item, function () { bakeDo = null; del('Baking', b.ID); })])])], function () {
-        var v = amount(i), left;
-        if (v <= 0) { say('Enter how much'); return; }
+      i = input('number', 'How much, in ' + b.Unit); paid = on === 'Bought' && S.Purchases ? input('number', 'Price paid (' + S.cur + '), or add it later') : null;
+      f = form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn(on === 'Used' ? 'Take off' : 'Add')]), el('div', 'fit', [xBtn(b.Item, function () { bakeDo = null; del('Baking', b.ID); })])]), paid], function () {
+        var v = amount(i), left, p = paid && paid.value ? amount(paid) : 0;
+        if (v <= 0 || p < 0) { say('Enter how much'); return; }
+        if (paid) { set('Purchases', { ID: uid(), Date: now(), Item: b.Item, Qty: v, Unit: b.Unit, Paid: p }); }
         left = on === 'Used' ? Math.max(0, tidy(b.Stock - v)) : tidy(b.Stock + v);
         bakeDo = null; set('Baking', { ID: b.ID, Stock: left }); say(b.Item + ': ' + left + ' ' + b.Unit + ' left');
       });
@@ -938,6 +941,68 @@ form { margin: 0; }
         if (!n || a < 0 || z < 0) { say('Enter the item and the amounts'); return; }
         set('Baking', { ID: hit ? hit.ID : uid(), Item: n, Stock: a, Unit: unit.value, Low: z }); say(n + ' saved');
       }), el('p', 'soft', 'To change an item, save it again with the same name. An email goes out when something runs low.')]))])])];
+  }
+  /* The home baking business: orders, prices, costs and profit. Prices can be left empty and added later. */
+  var bakeView = 'Orders', orderOpen = '', bakeMonth = '';
+  function shopPage() {
+    if (!S.Orders || ROLE !== 'parent') { return bakingPage(); }
+    var pages = { Orders: ordersPage, Stock: bakingPage, Money: profitPage };
+    return [el('div', 'views2', Object.keys(pages).map(function (v) { return el('button', v === bakeView ? 'go' : 'alt', v, function () { bakeView = v; orderOpen = ''; draw(); }); }))].concat(pages[bakeView]());
+  }
+  function num(i) { return i.value ? amount(i) : 0; }
+  function receipt(o) {
+    var left = tidy(o.Price - o.Got), t = ['*' + S.shop + '*', 'Receipt', '', 'Name: ' + (o.Customer || '-'), 'Order: ' + o.What, 'Date: ' + nice(o.Due) + ' ' + o.Due.substr(0, 4), 'Total: ' + money(o.Price), 'Paid: ' + money(o.Got)];
+    if (left > 0) { t.push('Still to pay: ' + money(left)); }
+    window.open('https:/' + '/wa.me/?text=' + encodeURIComponent(t.concat(['', 'Thank you for your order!']).join('\n')), '_blank');
+  }
+  function orderRow(o) {
+    var on = orderOpen === o.ID, f = null, pr, co, go1, late = o.Status === 'Open' && o.Due < now();
+    var row = item(o.What, (o.Customer ? o.Customer + ', ' : '') + dayName(o.Due).substr(0, 3) + ' ' + nice(o.Due) + (late ? ' (late)' : ''), o.Price ? money(o.Price) : 'No price yet',
+      el('div', '', [el('button', on ? 'go' : 'alt', on ? 'Close' : 'Open', function () { orderOpen = on ? '' : o.ID; draw(); })]));
+    if (on) {
+      pr = input('number', '0', o.Price || ''); co = input('number', '0', o.Cost || ''); go1 = input('number', '0', o.Got || '');
+      f = el('div', '', [form([labelled('Price charged (' + S.cur + ')', pr, 1), labelled('Money received', go1, 1), labelled('What it cost to make, if known', co), goBtn('Save')], function () {
+        var a = num(pr), b = num(co), c = num(go1);
+        if (a < 0 || b < 0 || c < 0) { say('Check the amounts'); return; }
+        set('Orders', { ID: o.ID, Price: a, Cost: b, Got: c }); say('Saved');
+      }), el('p', '', ''), o.Status === 'Open' ? el('button', 'alt', 'Delivered', function () { orderOpen = ''; set('Orders', { ID: o.ID, Status: 'Delivered' }); }) : el('button', 'alt', 'Not delivered yet', function () { set('Orders', { ID: o.ID, Status: 'Open' }); }),
+      o.Price ? el('button', 'alt', 'Receipt on WhatsApp', function () { receipt(o); }) : null, xBtn(o.What, function () { orderOpen = ''; del('Orders', o.ID); })]);
+    }
+    return el('div', '', [row, f]);
+  }
+  function ordersPage() {
+    var open1 = S.Orders.filter(function (o) { return o.Status === 'Open'; }).sort(by('Due')), done = S.Orders.filter(function (o) { return o.Status === 'Delivered'; }).sort(by('Due')).reverse().slice(0, 20);
+    var who = input('text', 'Name'), what = input('text', 'e.g. 2 dozen cupcakes'), due = input('date', '', now()), pr = input('number', 'Can be added later');
+    return [el('div', 'cols', [el('div', 'col', [box('New order', [form([labelled('Customer', who), labelled('What do they want?', what), labelled('Pick-up day', due, 1), labelled('Price (' + S.cur + ')', pr, 1), goBtn('Add order')], function () {
+      var p = num(pr);
+      if (!trim(what.value) || !goodDate(due.value) || p < 0) { say('Enter what they want and the day'); return; }
+      set('Orders', { ID: uid(), Due: due.value, Customer: trim(who.value), What: trim(what.value), Price: p, Cost: 0, Got: 0, Status: 'Open' }); say('Order added');
+    })])]), el('div', 'col', [box('To bake', some(open1.map(orderRow), 'No open orders.')), done.length ? box('Delivered', done.map(orderRow)) : null])])];
+  }
+  function profitPage() {
+    if (!bakeMonth) { bakeMonth = now().substr(0, 7); }
+    var y = +bakeMonth.substr(0, 4), m = +bakeMonth.substr(5) - 1, sales = 0, spent = 0, due = 0, noPrice = 0, kinds = {};
+    function sum(L, k) { return L.reduce(function (a, x) { return a + x[k]; }, 0); }
+    function move(k) { var x = new Date(y, m + k, 1); bakeMonth = x.getFullYear() + '-' + two(x.getMonth() + 1); draw(); }
+    var O = S.Orders.filter(function (o) { return o.Status === 'Delivered' && o.Due.substr(0, 7) === bakeMonth; }), P = S.Purchases.filter(function (p) { return p.Date.substr(0, 7) === bakeMonth; }).sort(by('Date')).reverse();
+    sales = sum(O, 'Price'); spent = sum(P, 'Paid');
+    O.forEach(function (o) { due += Math.max(0, o.Price - o.Got); if (!o.Price) { noPrice++; } if (o.Price && o.Cost) { kinds[o.What] = kinds[o.What] || [0, 0]; kinds[o.What][0] += o.Price; kinds[o.What][1] += o.Cost; } });
+    var left = tidy(sales - spent), missing = P.filter(function (p) { return !p.Paid; }), item1 = input('text', 'e.g. Cake boxes'), paid = input('number', '0');
+    var notes1 = [noPrice ? noPrice + (noPrice === 1 ? ' order has' : ' orders have') + ' no price' : '', missing.length ? missing.length + (missing.length === 1 ? ' purchase has' : ' purchases have') + ' no price' : ''].filter(function (x) { return x; });
+    return [el('div', 'cols', [el('div', 'col', [box(MONTHS[m] + ' ' + y, [el('button', 'alt', 'Previous', function () { move(-1); }), el('button', 'alt', 'Next', function () { move(1); }),
+      item('Sales (delivered orders)', '', money(sales)), item('Spent on ingredients and boxes', '', money(spent)),
+      el('div', 'big', left > 0 ? 'Profit ' + money(left) : left < 0 ? 'Loss ' + money(-left) : 'Even'), due > 0 ? el('p', 'soft', 'Customers still owe ' + money(due) + '.') : null,
+      notes1.length ? el('p', 'note', notes1.join(' and ') + ', so this is not the full picture yet.') : null,
+      el('p', 'soft', 'Stock bought this month may be used next month. Time and electricity are not counted.')]),
+      box('Which cakes earn', some(Object.keys(kinds).sort(function (a, b) { return kinds[b][0] - kinds[b][1] - kinds[a][0] + kinds[a][1]; }).map(function (k) { var v = kinds[k], g = tidy(v[0] - v[1]); return item(k, 'Charged ' + money(v[0]) + ', cost ' + money(v[1]), (g < 0 ? '-' : '+') + money(Math.abs(g))); }), 'Open a delivered order and fill in what it cost to make.'))]),
+    el('div', 'col', [box('Bought this month', P.map(function (p) {
+      var i = input('number', 'Price paid');
+      return el('div', '', [item(p.Item, nice(p.Date) + (p.Qty ? ', ' + tidy(p.Qty) + ' ' + p.Unit : ''), p.Paid ? money(p.Paid) : 'No price', xBtn(p.Item, function () { del('Purchases', p.ID); })),
+        p.Paid ? null : form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn('Add')])])], function () { var v = amount(i); if (v > 0) { set('Purchases', { ID: p.ID, Paid: v }); } })]);
+    }).concat([el('h3', '', 'Add another cost'), form([labelled('What', item1), labelled('Price paid (' + S.cur + ')', paid), goBtn('Add cost')], function () {
+      var v = num(paid); if (!trim(item1.value) || v < 0) { say('Enter what and how much'); return; }
+      set('Purchases', { ID: uid(), Date: now(), Item: trim(item1.value), Qty: 0, Unit: '', Paid: v });
+    })]))])])];
   }
   /* A word and a sentence to read aloud each day: word | how to say it | meaning | sentence | how to say it | meaning. */
   var LANGS = [
