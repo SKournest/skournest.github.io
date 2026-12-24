@@ -722,6 +722,7 @@ form { margin: 0; }
     S.Todos.forEach(function (t) { if (!t.Done) { out.push('To do: ' + t.Task + (t.Who && t.Who !== 'Anyone' ? ' (' + t.Who + ')' : '')); } });
     var lowNow = (S.Baking || []).filter(isLow).map(function (b) { return b.Item; });
     if (lowNow.length) { out.push('Buy for baking: ' + lowNow.join(', ')); }
+    (S.Baking || []).forEach(function (b) { if (ends(b) <= 7) { out.push(b.Item + (ends(b) < 0 ? ' has expired' : ': use by ' + nice(b.Expiry))); } });
     return out;
   }
   function newsNow() { var L = news(); return L.length ? L[Math.floor(new Date().getTime() / 10000) % L.length] : ''; }
@@ -911,35 +912,38 @@ form { margin: 0; }
   function tidy(n) { return Math.round(n * 100) / 100; }
   function amount(i) { var v = parseFloat(String(i.value).replace(',', '.')); return v >= 0 && v <= 1e6 ? tidy(v) : -1; }
   function isLow(b) { return b.Stock <= b.Low; }
+  function ends(b) { return b.Stock && goodDate(b.Expiry || '') ? gap(now(), b.Expiry) : 9999; }
+  function useBy(b) { var n = ends(b); return n === 9999 ? '' : n < 0 ? ', EXPIRED ' + nice(b.Expiry) : ', use by ' + nice(b.Expiry); }
   function bakeRow(b) {
     function start(way) { return function () { bakeDo = bakeDo && bakeDo.id === b.ID && bakeDo.way === way ? null : { id: b.ID, way: way }; draw(); }; }
-    var on = bakeDo && bakeDo.id === b.ID ? bakeDo.way : '', f = null, i, paid;
-    var row = item(b.Item, (b.Stock ? tidy(b.Stock) + ' ' + b.Unit + ' left' : 'None left') + ', buy at ' + tidy(b.Low) + ' ' + b.Unit, '', el('div', 'two', [
+    var on = bakeDo && bakeDo.id === b.ID ? bakeDo.way : '', f = null, i, paid, exp;
+    var row = item(b.Item, (b.Stock ? tidy(b.Stock) + ' ' + b.Unit + ' left' : 'None left') + ', buy at ' + tidy(b.Low) + ' ' + b.Unit + useBy(b), '', el('div', 'two', [
       el('button', on === 'Used' ? 'go' : 'alt', 'Used', start('Used')), el('button', on === 'Bought' ? 'go' : 'alt', 'Bought', start('Bought'))]));
     if (on) {
-      i = input('number', 'How much, in ' + b.Unit); paid = on === 'Bought' && S.Purchases ? input('number', 'Price paid (' + S.cur + '), or add it later') : null;
-      f = form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn(on === 'Used' ? 'Take off' : 'Add')]), el('div', 'fit', [xBtn(b.Item, function () { bakeDo = null; del('Baking', b.ID); })])]), paid], function () {
+      i = input('number', 'How much, in ' + b.Unit); exp = on === 'Bought' && S.v ? input('date', 'Expiry date') : null; paid = on === 'Bought' && S.Purchases ? input('number', 'Price paid (' + S.cur + '), or add it later') : null;
+      f = form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn(on === 'Used' ? 'Take off' : 'Add')]), el('div', 'fit', [xBtn(b.Item, function () { bakeDo = null; del('Baking', b.ID); })])]), paid, exp ? labelled('Expiry date, if any', exp) : null], function () {
         var v = amount(i), left, p = paid && paid.value ? amount(paid) : 0;
         if (v <= 0 || p < 0) { say('Enter how much'); return; }
         if (paid) { set('Purchases', { ID: uid(), Date: now(), Item: b.Item, Qty: v, Unit: b.Unit, Paid: p }); }
         left = on === 'Used' ? Math.max(0, tidy(b.Stock - v)) : tidy(b.Stock + v);
-        bakeDo = null; set('Baking', { ID: b.ID, Stock: left }); say(b.Item + ': ' + left + ' ' + b.Unit + ' left');
+        bakeDo = null; var r = { ID: b.ID, Stock: left }; if (exp && goodDate(exp.value)) { r.Expiry = b.Stock && goodDate(b.Expiry || '') && b.Expiry < exp.value ? b.Expiry : exp.value; } set('Baking', r); say(b.Item + ': ' + left + ' ' + b.Unit + ' left');
       });
     }
     return el('div', '', [row, f]);
   }
   function bakingPage() {
     var L = (S.Baking || []).slice().sort(by('Item')), buy = L.filter(isLow), have = L.filter(function (b) { return !isLow(b); });
-    var name = input('text', 'Item'), stock = input('number', '0'), unit = pick(UNITS, 'Unit'), low = input('number', '0');
+    var name = input('text', 'Item'), stock = input('number', '0'), unit = pick(UNITS, 'Unit'), low = input('number', '0'), exp = input('date', 'Expiry date');
+    var soon = L.filter(function (b) { return ends(b) <= 21; }).sort(by('Expiry'));
     return [el('div', 'cols', [
-      el('div', 'col', [box('To buy for baking', some(buy.map(bakeRow), L.length ? 'Nothing to buy. Everything is in stock.' : 'Add your first baking item.')),
+      el('div', 'col', [soon.length ? box('Use soon', soon.map(function (b) { var n = ends(b); return item(b.Item, tidy(b.Stock) + ' ' + b.Unit + ' left', n < 0 ? 'Expired' : n === 0 ? 'Today' : n + (n === 1 ? ' day' : ' days')); })) : null, box('To buy for baking', some(buy.map(bakeRow), L.length ? 'Nothing to buy. Everything is in stock.' : 'Add your first baking item.')),
         box('In stock', some(have.map(bakeRow), 'Nothing in stock yet.'))]),
       el('div', 'col', [box('Add or change an item', BAKE.filter(function (q) { return !L.some(function (b) { return b.Item.toLowerCase() === q[0].toLowerCase(); }); }).map(function (q) {
         return el('button', 'alt', q[0], function () { name.value = q[0]; unit.value = q[1]; dirty = true; });
-      }).concat([form([labelled('Item', name), labelled('In stock now', stock, 1), labelled('Unit', unit, 1), labelled('Email me when it drops to', low), goBtn('Save item')], function () {
+      }).concat([form([labelled('Item', name), labelled('In stock now', stock, 1), labelled('Unit', unit, 1), labelled('Email me when it drops to', low), S.v ? labelled('Expiry date, if any', exp) : null, goBtn('Save item')], function () {
         var n = trim(name.value), hit = L.filter(function (b) { return b.Item.toLowerCase() === n.toLowerCase(); })[0], a = stock.value ? amount(stock) : 0, z = low.value ? amount(low) : 0;
         if (!n || a < 0 || z < 0) { say('Enter the item and the amounts'); return; }
-        set('Baking', { ID: hit ? hit.ID : uid(), Item: n, Stock: a, Unit: unit.value, Low: z }); say(n + ' saved');
+        var r = { ID: hit ? hit.ID : uid(), Item: n, Stock: a, Unit: unit.value, Low: z }; if (S.v) { r.Expiry = goodDate(exp.value) ? exp.value : ''; } set('Baking', r); say(n + ' saved');
       }), el('p', 'soft', 'To change an item, save it again with the same name. An email goes out when something runs low.')]))])])];
   }
   /* The home baking business: orders, prices, costs and profit. Prices can be left empty and added later. */
