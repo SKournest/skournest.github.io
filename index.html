@@ -149,6 +149,8 @@ form { margin: 0; }
 .kid .cell.won { background: #ffd45c; border: 2px solid #ff4fc3; color: #3a1500; } .kid1 .cell.won { border-color: #1c74c9; }
 .cell b { display: block; font-size: 22px; line-height: 26px; } .cell small { display: block; font-size: 13px; line-height: 16px; }
 #net { background: #fdf0cc; color: #1c2b2a; text-align: center; font-size: 16px; padding: 6px; display: none; }
+#night { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 50; background: #000; }
+#nclock { position: absolute; left: 0; right: 0; top: 40%; text-align: center; color: #3a3350; font-size: 96px; line-height: 1; }
 #msg { position: fixed; left: 0; right: 0; bottom: 0; background: #1c2b2a; color: #fff; padding: 16px; text-align: center; display: none; }
 #sink { position: absolute; left: -9999px; width: 1px; height: 1px; }
 @media (max-width: 700px) {
@@ -172,6 +174,7 @@ form { margin: 0; }
 <div id="net"></div>
 <div id="page"></div>
 <div id="msg"></div>
+<div id="night"><div id="nclock"></div></div>
 <iframe id="sink" name="sink" title="Device command target"></iframe>
 <script src="config.js"></script>
 <script>
@@ -915,6 +918,31 @@ form { margin: 0; }
     var a = document.activeElement, typing = dirty || (a && /INPUT|SELECT/.test(a.tagName));
     if (!typing && JSON.stringify(S) !== drawn) { draw(); }
   }
+  /* Night on the family iPad: dark from 23:30. Awake at 5:30 on school days, 7:00 at weekends and on holidays.
+     School breaks and UAE public holidays, first and last day. Islamic dates are expected ones. */
+  var NIGHT = 23 * 60 + 30, SCHOOL_UP = 5 * 60 + 30, HOLIDAY_UP = 7 * 60, awakeTill = 0;
+  var HOLIDAYS = [['2026-12-14', '2027-01-03'], ['2027-03-09', '2027-03-11'], ['2027-04-05', '2027-04-11'], ['2027-05-15', '2027-05-18'], ['2027-06-06', '2027-06-06'],
+    ['2027-07-03', '2027-08-29'], ['2027-12-02', '2027-12-03'], ['2027-12-13', '2028-01-02']];
+  function dayOff(day) {
+    var wd = new Date(utc(day)).getUTCDay();
+    return wd === 0 || wd === 6 || HOLIDAYS.some(function (h) { return day >= h[0] && day <= h[1]; }) ||
+      !!S && (S.Events || []).some(function (e) { return /holiday/i.test(e.Title) && goodDate(e.Date) && nextDate(e) === day; });
+  }
+  function nightNow() {
+    var d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+    return m >= NIGHT || m < (dayOff(now()) ? HOLIDAY_UP : SCHOOL_UP);
+  }
+  function night() {
+    if (!HOSTED || ROLE !== 'family' || !CFG.key) { return; }
+    var d = new Date(), dark = nightNow() && d.getTime() > awakeTill;
+    byId('nclock').textContent = d.getHours() + ':' + two(d.getMinutes());
+    byId('nclock').style.top = 20 + d.getMinutes() % 6 * 10 + '%';
+    byId('night').style.display = dark ? 'block' : 'none';
+  }
+  /* A touch at night wakes the screen for two minutes. */
+  function touched() { awakeTill = new Date().getTime() + 12e4; }
+  byId('night').onclick = function () { touched(); night(); };
+  document.addEventListener('click', touched, true);
   window.onresize = function () { if (S && !dirty) { draw(); } };
   setInterval(function () {
     var d = new Date(), c = byId('clock'), nw = byId('news');
@@ -922,12 +950,13 @@ form { margin: 0; }
     if (token && !open()) { lock(); if (tab === 'Money' || tab === 'Kids') { draw(); } }
     if (S && shownDay !== now() && !dirty) { draw(); }
     if (c) { c.firstChild.nodeValue = d.getHours() + ':' + two(d.getMinutes()); }
+    night();
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   if (window.applicationCache) {
     window.applicationCache.addEventListener('updateready', function () { say('Updated. Close and reopen to see the new version.'); }, false);
   }
-  draw(); showNet(); sync();
+  draw(); showNet(); sync(); night();
 }());
 </script>
 </body>
