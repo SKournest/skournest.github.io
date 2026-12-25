@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Vaidya Desk</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="apple-mobile-web-app-title" content="Vaidya Desk"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#3b2115"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&display=swap">
+<style>
+/* A palm-leaf book: leaves on a teak table, lamp-black ink, madder-red headings, brass and gold thread. */
+:root{color-scheme:light;--teak:#3b2115;--teak2:#2a160d;--leaf:#f0dfb4;--leaf2:#e6cf98;--ink:#2b1a0f;--soft:#654c34;--line:#cdb07a;--red:#8f2a17;--green:#2f5538;--gold:#d9a441;--field:#fbf3dc}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--teak) repeating-linear-gradient(92deg,rgba(0,0,0,.10) 0 2px,transparent 2px 9px,rgba(255,220,160,.035) 9px 11px,transparent 11px 23px);color:var(--ink);font:17px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:clip}
+h1,h2,h3,.big,.stats b,.next b{font-family:"Tiro Devanagari Sanskrit","Malayalam Sangam MN",Georgia,serif;font-weight:400}
+header{color:var(--leaf);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px double var(--gold)}header h1{font-size:23px;margin:0}header button{min-height:44px;background:none;border:1px solid var(--gold);color:var(--leaf);font-size:14px;padding:0 12px}
+main{max-width:760px;margin:0 auto;padding:16px 12px}
+/* One leaf */
+section{position:relative;background:var(--leaf) repeating-linear-gradient(0deg,rgba(120,80,20,.07) 0 1px,transparent 1px 7px);border-radius:5px 14px 6px 12px;padding:18px 18px 18px;margin-bottom:12px;box-shadow:0 2px 0 var(--leaf2),0 4px 0 #b9975a,0 7px 14px rgba(0,0,0,.35)}
+h2{font-size:23px;line-height:1.2;margin:0 0 10px;color:var(--red)}h3{font-size:18px;margin:16px 0 6px;color:var(--red)}p{margin:0 0 10px}.soft{color:var(--soft);font-size:15px}
+input,textarea,select{width:100%;font:inherit;color:inherit;background:var(--field);border:1px solid #9b7b48;border-radius:6px;padding:11px 12px;margin:0}textarea{min-height:92px;resize:vertical}label{display:block;font-size:15px;color:var(--soft);margin-bottom:12px}label>*{margin-top:4px;color:var(--ink);font-size:17px}
+button,.wa{font:600 16px -apple-system,"Helvetica Neue",Arial,sans-serif;min-height:46px;padding:0 16px;border:1px solid #a98548;border-radius:6px;background:var(--leaf2);color:var(--ink);cursor:pointer}button.go{background:var(--red);border-color:var(--red);color:#fff5dc}button.link{background:none;border:0;padding:0 8px;color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.rowx{display:flex;gap:10px;align-items:flex-end;margin-bottom:12px}.rowx>*{flex:1}.rowx>.fit{flex:none}.rowx>label{margin-bottom:0}.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.big{font-size:42px;line-height:1.1;color:var(--ink)}.stats{display:flex;gap:18px}.stats>div{flex:1}.stats>div+div{border-left:1px solid var(--line);padding-left:18px}.stats .soft{margin:0}.stats b{font-size:27px;display:block;line-height:1.25}
+.item{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;background:none;color:inherit;border-radius:0;font-weight:400;min-height:0}.item:last-child{border-bottom:0}.item b{font-weight:600;overflow-wrap:anywhere}.item .amt{white-space:nowrap;font-weight:600}.item small{display:block;color:var(--soft);font-size:14px}.item .rowx{margin:0;align-items:center}
+.bars{display:flex;gap:8px;align-items:flex-end;height:134px;margin:12px 0 4px}.bars div{flex:1;text-align:center;font-size:13px;color:var(--soft)}.bars i{display:block;background:var(--green);border-radius:8px 8px 0 0/14px 14px 0 0;min-height:2px;margin:3px auto 4px;max-width:40px}.bars .now{color:var(--ink);font-weight:700}.bars .now i{background:var(--red)}
+.note{background:#f8e7b0;border:1px solid var(--gold);border-radius:6px;padding:10px 12px;margin:10px 0}.bad{color:var(--red);font-weight:600}.undo{display:flex;justify-content:space-between;align-items:center;gap:10px}.up{color:var(--green);font-weight:600}
+#msg{position:fixed;left:16px;right:16px;bottom:92px;background:var(--teak2);border:1px solid var(--gold);color:var(--leaf);border-radius:6px;padding:13px 16px;text-align:center;display:none;z-index:9}dl{margin:0}dt{font-size:14px;color:var(--soft);margin-top:10px}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.speak{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:66px;font-size:20px;margin:14px 0 0;background:var(--red);border-color:var(--red);color:#fff5dc}.speak svg,.mic svg{width:26px;height:26px}.speak.on{background:var(--green)}
+.with{position:relative}.with input,.with textarea{padding-right:54px}.mic{position:absolute;right:3px;top:3px;min-height:44px;width:46px;padding:0;background:none;border:0;color:var(--red);display:flex;align-items:center;justify-content:center}.mic.on{background:var(--red);color:#fff}.wa{display:inline-flex;align-items:center;text-decoration:none;background:var(--green);border-color:var(--green);color:#fdf3d8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}.chips button{min-height:44px;padding:6px 14px;text-align:left;font-size:15px}.chips small{font-weight:400;color:var(--soft)}.fav{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fav button{min-height:64px;text-align:left;padding:8px 12px;line-height:1.25;overflow-wrap:anywhere}.fav small{display:block;font-weight:400;color:var(--soft);margin-top:2px}
+/* Chapter head, its smaller pages, and the page turner */
+.chap{background:none;box-shadow:none;color:var(--leaf);padding:4px 6px 0;display:flex;align-items:center;gap:14px;margin-bottom:10px}.chap svg{width:74px;height:74px;flex:none}.chap h2{color:var(--leaf);font-size:31px;margin:0}.chap p{margin:2px 0 0;color:#dcc18a;font-size:15px}
+.subs{display:flex;gap:6px;margin:0 4px -2px;position:relative;overflow-x:auto}.subs button{flex:1 0 auto;border:0;border-radius:8px 8px 0 0;background:#a98548;color:var(--teak2);padding:0 12px;min-height:46px;font-size:15px}.subs button.on{background:var(--leaf);color:var(--red)}
+.toc{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center}.toc svg{width:64px;height:64px}.toc button.name{display:block;width:100%;text-align:left;background:none;border:0;padding:0;min-height:44px;color:var(--red);font:400 25px/1.2 "Tiro Devanagari Sanskrit",Georgia,serif}.toc .btns{margin-top:4px}.toc .btns button{min-height:44px;font-size:15px;padding:0 12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--teak2);border-top:3px double var(--gold);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}nav button{flex:1;background:none;border:0;border-radius:0;height:72px;color:var(--leaf);font-size:14px;font-weight:400;padding:0 8px;line-height:1.25}nav button b{display:block;font:400 18px/1.2 "Tiro Devanagari Sanskrit",Georgia,serif}nav button:disabled{opacity:.35}nav .mid{border-left:1px solid #6b4a2c;border-right:1px solid #6b4a2c}
+/* The cover: two teak boards tied with a cord */
+#cover{position:fixed;inset:0;z-index:20;border:0;border-radius:0;padding:0;width:100%;background:#5a2415 repeating-linear-gradient(91deg,rgba(0,0,0,.16) 0 2px,transparent 2px 11px,rgba(255,200,120,.05) 11px 13px,transparent 13px 27px);color:var(--leaf);transform-origin:left center;display:flex;align-items:center;justify-content:center}#cover[hidden]{display:none}
+#cover .in{width:min(88vw,430px);height:min(88vh,760px);border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:-10px;border-radius:8px;padding:34px 24px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;font-weight:400}
+#cover svg{width:min(64vw,270px,38vh);height:auto}#cover .t{font:400 46px/1.05 "Tiro Devanagari Sanskrit",Georgia,serif;color:#f6d890}#cover .ml{font-size:21px;margin-top:8px}#cover .q{font:400 19px/1.45 "Tiro Devanagari Sanskrit",Georgia,serif;color:#f0dfb4}#cover small{display:block;font:15px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#dcc18a}#cover .tap{border:1px solid var(--gold);border-radius:6px;padding:12px 22px;font-size:17px}
+@keyframes open{to{transform:perspective(1400px) rotateY(-96deg);opacity:.25}}@keyframes turn{from{transform:translateX(var(--d,26px));opacity:0}}@keyframes sway{50%{transform:scale(1.03)}}
+#cover.open{animation:open .75s ease-in forwards}main.turn{animation:turn .28s ease-out}
+@media(min-width:700px){.fav{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style></head><body>
+<header><h1>Vaidya Desk</h1><button id="lang"></button></header><button id="cover" type="button" hidden aria-label="Open the book"></button><main id="m"><section>Loading...</section></main><nav id="nav"></nav><div id="msg" role="status"></div>
+<script src="config.js"></script>
+<script>
+/* The private key stays only in the link (and the Home Screen icon). It is never stored in the browser, so no other page, Our Nest included, can read it. */
+var CFG = { key: (/[#&]k=([0-9a-f]{64})/.exec(location.hash) || ['', ''])[1], url: window.DESK_URL || '' };
+</script>
+<script src="sales.js"></script>
+<script>
+(function () {
+  var S = null, tab = 'Home', busy = false, draft = null, week = '', day = '', open = '', form = null, find = '', alt = '', sale = null, msgT;
+  var DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function $(i) { return document.getElementById(i); }
+  function el(t, c, kids, click) { var e = document.createElement(t); if (c) { e.className = c; } [].concat(kids === undefined ? [] : kids).forEach(function (k) { if (k || k === 0) { e.appendChild(k.nodeType ? k : document.createTextNode(k)); } }); if (click) { e.onclick = click; } if (t === 'button') { e.type = 'button'; } return e; }
+  function say(t) { var m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(msgT); msgT = setTimeout(function () { m.style.display = 'none'; }, 4000); }
+  function add(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + 864e5 * n).toISOString().slice(0, 10); }
+  function wd(d) { return new Date(d + 'T00:00:00Z').getUTCDay(); }
+  function monday(d) { return add(d, -((wd(d) + 6) % 7)); }
+  function nice(d) { return DAY[wd(d)] + ', ' + Number(d.slice(8)) + ' ' + MON[Number(d.slice(5, 7)) - 1]; }
+  function short(d) { return Number(d.slice(8)) + ' ' + MON[Number(d.slice(5, 7)) - 1].slice(0, 3); }
+  function money(n) { return 'AED ' + (Math.round(n * 100) / 100).toLocaleString('en', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function total(L) { return L.reduce(function (a, x) { return a + x.Amount; }, 0); }
+  function id() { return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+  function same(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
+  /* The only place that talks to the data. An app, or another account, changes just this. */
+  function ask(q, ok, no) {
+    if (CFG.demo) { CFG.demo(q, ok); return; }
+    var over = false, t = setTimeout(function () { end(no); }, 40000);
+    function end(f, v) { if (!over) { over = true; clearTimeout(t); f(v); } }
+    fetch(CFG.url, { method: 'POST', body: JSON.stringify({ k: CFG.key, q: q }) }).then(function (r) { if (!r.ok) { throw 0; } return r.text(); }).then(function (x) { JSON.parse(x); end(ok, x); }).catch(function () { end(no); });
+  }
+  /* Voice: a microphone next to every box, in English or Malayalam. */
+  var HEAR = window.SpeechRecognition || window.webkitSpeechRecognition, lang = 'en-IN', ear = null;
+  try { lang = localStorage.getItem('ph_lang') || lang; } catch (e) { lang = 'en-IN'; }
+  function icon() { var b = document.createElement('span'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg>'; return b.firstChild; }
+  function hear(button, got) {
+    function help() { say(CFG.demo ? 'The microphone works in the real app, not in this sample. Please type here.' : 'Tap the box and use the microphone on the keyboard.'); }
+    if (ear) { ear.stop(); return; } if (!HEAR || CFG.demo) { help(); return; }
+    try { ear = new HEAR(); ear.lang = lang; ear.interimResults = false; ear.onresult = function (e) { got(e.results[0][0].transcript); }; ear.onerror = function (e) { if (e.error !== 'aborted' && e.error !== 'no-speech') { help(); } }; ear.onend = function () { ear = null; button.classList.remove('on'); }; button.classList.add('on'); ear.start(); say(lang === 'ml-IN' ? 'Listening in Malayalam...' : 'Listening...'); } catch (e) { ear = null; button.classList.remove('on'); help(); }
+  }
+  function voiced(i) {
+    var b = el('button', 'mic', icon(), function (e) { e.preventDefault(); hear(b, function (t) { i.value = i.tagName === 'TEXTAREA' && i.value.trim() ? i.value.trim() + '\n' + t : t; if (i.oninput) { i.oninput(); } if (i.onheard) { i.onheard(); } }); });
+    b.setAttribute('aria-label', 'Speak'); return el('div', 'with', [i, b]);
+  }
+  function drawLang() { $('lang').textContent = lang === 'ml-IN' ? 'Voice: \u0d2e\u0d32\u0d2f\u0d3e\u0d33\u0d02' : 'Voice: English'; }
+  $('lang').onclick = function () { lang = lang === 'ml-IN' ? 'en-IN' : 'ml-IN'; try { localStorage.setItem('ph_lang', lang); } catch (e) { say('Changed for now.'); } drawLang(); }; drawLang();
+  /* Reports for WhatsApp. She picks who gets it. */
+  function report(from, to) {
+    var L = S.Sales.filter(function (x) { return x.Date >= from && x.Date <= to; }), g = {}, out = ['*Sales, ' + (from === to ? nice(from) : short(from) + ' to ' + short(to)) + '*', ''];
+    if (add(from, 6) === to) { [0, 1, 2, 3, 4, 5, 6].forEach(function (n) { var d = add(from, n), s = total(L.filter(function (x) { return x.Date === d; })); if (s) { out.push(DAY[wd(d)] + ' ' + short(d) + ': ' + money(s)); } }); out.push(''); }
+    if (from !== to) { out.push('*Best sellers*'); }
+    L.forEach(function (x) { var k = x.Medicine.toLowerCase(); g[k] = g[k] || [x.Medicine, 0, 0]; g[k][1] += x.Qty; g[k][2] += x.Amount; });
+    Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b[2] - a[2]; }).slice(0, from === to ? 99 : 10).forEach(function (x) { out.push(x[0] + ' x ' + x[1] + ': ' + money(x[2])); });
+    out.push('', '*Total: ' + money(total(L)) + '* (' + L.length + (L.length === 1 ? ' sale)' : ' sales)'));
+    if (from !== to) { var n = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1, month = from.slice(8) === '01' && n !== 7, pe = add(from, -1), p0 = month ? pe.slice(0, 8) + '01' : add(from, -7), p1 = month ? (add(p0, n - 1) > pe ? pe : add(p0, n - 1)) : add(to > S.today ? S.today : to, -7), b = total(S.Sales.filter(function (x) { return x.Date >= p0 && x.Date <= p1; })), z = share(from, to), m = missing(from, to).slice(0, 8);
+      if (b) { out.push(grow(total(L), b) + (month ? ' on the same days last month' : ' on the same days of the week before') + ' (' + money(b) + ')'); } if (z) { out.push('Share of the shop: ' + z.pct + '%'); } if (m.length) { out.push('', '*Asked for, not in the shop*'); m.forEach(function (x) { out.push(x.n + ': ' + x.c + (x.c === 1 ? ' time' : ' times')); }); } }
+    return out.join('\n');
+  }
+  function wa(label, from, to) { var a = el('a', 'wa', label), any = S.Sales.some(function (x) { return x.Date >= from && x.Date <= to; }); a.href = any ? 'https://wa.me/?text=' + encodeURIComponent(report(from, to)) : '#'; if (any) { a.target = '_blank'; a.rel = 'noopener'; } else { a.onclick = function (e) { e.preventDefault(); say('No sales to send yet.'); }; } return a; }
+  function send(ops, done) {
+    if (busy) { say('Still saving. One moment.'); return; } busy = true; if (ops.length) { say('Saving...'); }
+    ask(JSON.stringify({ ops: ops }), function (r) { busy = false; r = JSON.parse(r); if (r.error === 'server') { say('Not saved. Please try again.'); return; } if (r.error) { $('m').textContent = 'This link has been replaced. Ask for the new one.'; return; } S = r.state; if (r.why) { say(r.why); return; } if (done) { done(); } draw(); }, function () { busy = false; if (!S) { $('m').textContent = 'No connection. Check the internet and open this page again.'; } say(ops.length ? 'Not saved. Check the internet and try again.' : 'No connection.'); });
+  }
+  function field(name, control) { return el('label', '', [name, control]); }
+  function box(v, type, hint) { var i = el(type === 'area' ? 'textarea' : 'input'); if (type !== 'area') { i.type = type || 'text'; } if (type === 'number') { i.inputMode = 'decimal'; i.min = 0; i.step = 'any'; } i.value = v === undefined ? '' : v; if (hint) { i.placeholder = hint; } return i; }
+  function del(t, row, what) { var b = el('button', 'link', 'Delete', function () { if (b.textContent === 'Delete') { b.textContent = 'Tap again to delete'; setTimeout(function () { b.textContent = 'Delete'; }, 4000); } else { send([{ o: 'del', t: t, r: { ID: row.ID } }], function () { form = null; open = ''; sale = null; say(what + ' deleted.'); }); } }); return b; }
+  /* Use the spelling she already has for a medicine. */
+  function known(n) { var ml = S.Medicines.filter(function (m) { return m.Malayalam && same(m.Malayalam, n); })[0]; if (ml) { return ml.Name; } var hit = S.Medicines.map(function (m) { return m.Name; }).concat(S.Sales.map(function (s) { return s.Medicine; })).filter(function (x) { return same(x, n); })[0]; return hit || n; }
+  function now() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+  /* Names to fill in: hers first, most sold on top, then common classical names. */
+  var COMMON = 'Triphala churnam|Ashwagandha churnam|Ashwagandharishtam|Dasamoolarishtam|Balarishtam|Kumaryasavam|Lohasavam|Draksharishtam|Abhayarishtam|Saraswatarishtam|Punarnavasavam|Chyavanaprasam|Brahma rasayanam|Agastya rasayanam|Kottamchukkadi thailam|Mahanarayana thailam|Dhanwantharam thailam|Dhanwantharam kashayam|Ksheerabala thailam|Neelibhringadi thailam|Eladi thailam|Anu thailam|Rasnadi choornam|Avipathikara churnam|Hingwashtaka churnam|Sitopaladi churnam|Talisadi churnam|Yogaraja guggulu|Kaishora guggulu|Kanchanara guggulu|Triphala guggulu|Chandraprabha gulika|Vilwadi gulika|Arogyavardhini vati|Sudarsana churnam|Rasnerandadi kashayam|Indukantham kashayam|Guluchyadi kashayam|Varanadi kashayam|Nalpamaradi thailam'.split('|');
+  function ranked() {
+    var g = {}, from = add(S.today, -60);
+    S.Sales.forEach(function (x) { var k = x.Medicine.toLowerCase(), o = g[k] = g[k] || { n: x.Medicine, c: 0, at: '', each: 0 }; if (x.Date >= from) { o.c += x.Qty; } if (x.Date + x.Time >= o.at) { o.at = x.Date + x.Time; o.each = Math.round(x.Amount / x.Qty * 100) / 100; } });
+    return Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.c - a.c; });
+  }
+  function names(part) {
+    var p = part.trim().toLowerCase(), seen = {}, L; if (p.length < 2) { return []; }
+    L = ranked().concat(S.Medicines.map(function (m) { return { n: m.Name, ml: m.Malayalam }; }), COMMON.map(function (n) { return { n: n }; }));
+    function fits(x) { var n = x.n.toLowerCase(); return n.indexOf(p) === 0 ? 2 : n.indexOf(' ' + p) >= 0 || x.ml && x.ml.indexOf(part.trim()) === 0 ? 1 : 0; }
+    return L.filter(function (x) { var k = x.n.toLowerCase(); if (seen[k] || !fits(x) || k === p) { return false; } seen[k] = 1; return true; }).sort(function (a, b) { return fits(b) - fits(a); }).slice(0, 5);
+  }
+  /* Suggestions under a box. whole: the box holds one name. Otherwise the last line is a sale. */
+  function filled(i, whole) {
+    var c = el('div', 'chips'), was = i.oninput;
+    function look() {
+      if (was) { was.call(i); } c.textContent = '';
+      var lines = i.value.split('\n'), last = lines[lines.length - 1], m = whole ? ['', '', last] : /^(\s*(?:sold\s+)?(?:\d{1,3}\s+|one\s+|two\s+|three\s+|four\s+|five\s+)?)(\D*)$/i.exec(last); if (!m) { return; }
+      names(m[2]).forEach(function (x) { c.appendChild(el('button', '', [x.n, x.each && !whole ? el('small', '', '  ' + money(x.each)) : null], function (e) { e.preventDefault(); var q = Number((m[1].match(/\d+/) || [1])[0]); lines[lines.length - 1] = m[1] + x.n + (whole ? '' : ' ' + (x.each ? x.each * q : '')); i.value = lines.join('\n'); if (was) { was.call(i); } c.textContent = ''; i.focus(); })); });
+    }
+    i.oninput = look; return c;
+  }
+  var undo = null;
+  function favourites() {
+    var L = ranked().filter(function (x) { return x.c && x.each; }).slice(0, 12);
+    return el('section', '', [el('h2', '', 'Quick sale'), undo ? el('div', 'note undo', [el('span', '', 'Saved: ' + undo.n + ', ' + money(undo.a)), el('button', 'link', 'Undo', function () { var u = undo; send([{ o: 'del', t: 'Sales', r: { ID: u.id } }], function () { undo = null; say('Removed.'); }); })]) : null,
+      L.length ? el('p', 'soft', 'The most sold medicines, at the last price. One tap saves one sale for today.') : el('p', 'soft', 'After the first few sales, the most sold medicines show here as buttons.'),
+      el('div', 'fav', L.map(function (x) { return el('button', '', [x.n, el('small', '', money(x.each))], function () { var n = id(); send([{ o: 'set', t: 'Sales', r: { ID: n, Date: S.today, Time: now(), Medicine: x.n, Qty: 1, Amount: x.each } }], function () { undo = { id: n, n: x.n, a: x.each }; say('Saved.'); }); }); }))]);
+  }
+  /* The till's total for the whole shop, next to her own sales. */
+  function shopBox(d0) {
+    var d = box(d0, 'date'), v = box('', 'number', 'From the till'), at = function () { return S.Shop.filter(function (x) { return x.Date === d.value; })[0]; }; d.max = S.today; d.onchange = function () { v.value = at() ? at().Total : ''; }; d.onchange();
+    return el('section', '', [el('h2', '', 'Whole shop, from the till'), el('p', 'soft', 'Type the day total from the POS slip to see your share of the sales.'), el('div', 'rowx', [field('Day', d), field('Shop total (AED)', v), el('div', 'fit', el('button', 'go', 'Save', function () { if (v.value === '') { say('Write the shop total.'); return; } send([{ o: 'set', t: 'Shop', r: { ID: 'shop' + d.value.replace(/-/g, ''), Date: d.value, Total: Number(v.value) } }], function () { say('Saved.'); }); }))])]);
+  }
+  function share(from, to) { var L = S.Shop.filter(function (x) { return x.Date >= from && x.Date <= to && x.Total > 0; }), all = L.reduce(function (a, x) { return a + x.Total; }, 0), mine = total(S.Sales.filter(function (s) { return L.some(function (x) { return x.Date === s.Date; }); })); return all ? { all: all, pct: Math.round(mine / all * 100), days: L.length } : null; }
+  function missing(from, to) { var g = {}; S.Missing.filter(function (x) { return x.Date >= from && x.Date <= to; }).forEach(function (x) { var k = x.Medicine.toLowerCase(); g[k] = g[k] || { n: x.Medicine, c: 0 }; g[k].c++; }); return Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.c - a.c; }); }
+  function missBox() {
+    var i = box('', '', 'Medicine we did not have'), L = missing(add(S.today, -30), S.today), hint = filled(i, true);
+    return el('section', '', [el('h2', '', 'Asked for, but not in the shop'), el('div', 'rowx', [voiced(i), el('div', 'fit', el('button', 'go', 'Add', function () { if (!i.value.trim()) { say('Which medicine?'); return; } send([{ o: 'set', t: 'Missing', r: { ID: id(), Date: S.today, Medicine: known(i.value.trim()) } }], function () { say('Noted.'); }); }))]), hint].concat(L.length ? [el('p', 'soft', 'Last 30 days')] : [], L.map(function (x) { return el('div', 'item', [el('b', '', x.n), el('div', 'rowx', [el('span', 'amt', x.c + (x.c === 1 ? ' time' : ' times')), el('button', 'link fit', 'Remove one', function () { var r = S.Missing.filter(function (y) { return same(y.Medicine, x.n); }).pop(); send([{ o: 'del', t: 'Missing', r: { ID: r.ID } }]); })])]); })));
+  }
+  function grow(a, b) { if (!b) { return ''; } var p = Math.round((a - b) / b * 100); return p === 0 ? 'The same as before' : (p > 0 ? 'Up ' : 'Down ') + Math.abs(p) + '%'; }
+  /* Month so far against the same days of the month before. */
+  function monthBox() {
+    var t = S.today, a = t.slice(0, 8) + '01', pe = add(a, -1), pa = pe.slice(0, 8) + '01', pb = pa.slice(0, 8) + (Number(t.slice(8)) > Number(pe.slice(8)) ? pe.slice(8) : t.slice(8)), A = S.Sales.filter(function (x) { return x.Date >= a; }), B = S.Sales.filter(function (x) { return x.Date >= pa && x.Date <= pb; }), z = share(a, t);
+    return el('section', '', [el('h2', '', MON[Number(t.slice(5, 7)) - 1] + ' so far'), el('div', 'big', money(total(A))), el('p', '', B.length ? [el('span', 'up', grow(total(A), total(B))), ' on the same days of ' + MON[Number(pa.slice(5, 7)) - 1] + ' (' + money(total(B)) + ').'] : 'Next month you will see the growth here.'), z ? el('p', '', 'My share of the shop: ' + z.pct + '% on ' + z.days + (z.days === 1 ? ' day' : ' days') + ' with a till total.') : null, el('div', 'btns', wa('Send the month report on WhatsApp', a, t))]);
+  }
+
+  /* ---------- Sales ---------- */
+  function salesTab() {
+    var t = S.today, w = week || monday(t), W = S.Sales.filter(function (x) { return x.Date >= w && x.Date <= add(w, 6); }), T = S.Sales.filter(function (x) { return x.Date === t; }), M = S.Sales.filter(function (x) { return x.Date.slice(0, 7) === t.slice(0, 7); }), out = [];
+    var i = box(draft ? draft.text : '', 'area', 'Sold Triphala 30 dirhams'), d = box(draft ? draft.date : t, 'date'); d.max = t;
+    function look() { var u = sales(i.value, d.value || t); if (!u.day) { u.date = d.value || t; } draft = { text: i.value, date: u.date, list: u.list.map(function (x) { return { med: known(x.med), qty: x.qty, amount: x.amount }; }), unsure: u.unsure }; if (!u.list.length && !u.unsure.length) { say('Write a medicine and an amount.'); draft = null; return; } draw(); }
+    var on = sub.Sales; if (draft && draft.list) { on = sub.Sales = 'Sell'; }
+    if (on === 'Shop') { return CFG.url ? [shopBox(t), siri()] : [shopBox(t)]; } if (on === 'Month') { return [monthBox()]; }
+    if (on === 'Sell') { if (draft && draft.list) { return [checkBox()]; }
+      out.push(favourites());
+      out.push(el('section', '', [el('h2', '', 'Add a sale'), field('Say it or type it. One or many, one on each line.', voiced(i)), filled(i), el('div', 'rowx', [field('Day', d), el('div', 'fit', el('button', 'go', 'Next', look))]),
+        el('p', 'soft', 'For a photo of your notes, tap the box, choose Scan Text (or copy the text from the photo in Photos), then tap Next.')]));
+    }
+    if (on === 'Sell') { out.push(el('section', '', [el('div', 'stats', [el('div', '', [el('p', 'soft', 'Today'), el('b', '', money(total(T))), el('span', 'soft', T.length + (T.length === 1 ? ' sale' : ' sales'))]), el('div', '', [el('p', 'soft', MON[Number(t.slice(5, 7)) - 1]), el('b', '', money(total(M))), el('span', 'soft', M.length + (M.length === 1 ? ' sale' : ' sales'))])])])); }
+    var top = 1, days = [0, 1, 2, 3, 4, 5, 6].map(function (n) { var x = add(w, n), s = total(S.Sales.filter(function (y) { return y.Date === x; })); top = Math.max(top, s); return [x, s]; });
+    var meds = {}; W.forEach(function (x) { var k = x.Medicine.toLowerCase(); meds[k] = meds[k] || { n: x.Medicine, q: 0, a: 0 }; meds[k].q += x.Qty; meds[k].a += x.Amount; });
+    var L = Object.keys(meds).map(function (k) { return meds[k]; }).sort(function (a, b) { return b.a - a.a; }), before = total(S.Sales.filter(function (x) { return x.Date >= add(w, -7) && x.Date < w; }));
+    if (on === 'Week') { out.push(el('section', '', [el('h2', '', w === monday(t) ? 'This week' : 'Week of ' + short(w)), el('div', 'big', money(total(W))), el('p', 'soft', W.length + (W.length === 1 ? ' sale' : ' sales') + '. The week before: ' + money(before) + '.'),
+      el('div', 'bars', days.map(function (x) { var b = el('i'); b.style.height = Math.round(x[1] / top * 82) + 'px'; return el('div', x[0] === t ? 'now' : '', [x[1] ? String(Math.round(x[1])) : '', b, DAY[wd(x[0])].slice(0, 3)]); })),
+      el('div', 'btns', [wa('Send this report on WhatsApp', w, add(w, 6)), el('button', '', 'Week before', function () { week = add(w, -7); draw(); }), w < monday(t) ? el('button', '', 'Week after', function () { week = add(w, 7); draw(); }) : null])].concat(L.length ? [el('h3', '', 'By medicine')] : [], L.map(function (x) { return el('div', 'item', [el('div', '', [el('b', '', x.n), el('small', '', x.q + ' sold')]), el('span', 'amt', money(x.a))]); }))));
+    } days = on === 'Week' ? days : [[t, total(T)]];
+    days.slice().reverse().filter(function (x) { return x[1]; }).forEach(function (x) {
+      out.push(el('section', '', [el('div', 'rowx', [el('h2', '', nice(x[0])), el('div', 'fit amt', money(x[1]))]), wa('Send this day on WhatsApp', x[0], x[0])].concat(S.Sales.filter(function (y) { return y.Date === x[0]; }).map(function (y) { return sale && sale.ID === y.ID ? saleForm(y) : el('button', 'item', [el('div', '', [el('b', '', y.Medicine), el('small', '', [y.Qty > 1 ? 'Quantity ' + y.Qty : '', y.Time].filter(Boolean).join(', '))]), el('span', 'amt', money(y.Amount))], function () { sale = y; draw(); }); }))));
+    });
+    return out;
+  }
+  function checkBox() {
+    var d = box(draft.date, 'date'), rows = draft.list; d.max = S.today; d.onchange = function () { draft.date = d.value; };
+    return el('section', '', [el('h2', '', 'Is this right?'), field('Day', d)].concat(rows.map(function (x, n) {
+      var a = box(x.med), q = box(x.qty, 'number'), m = box(x.amount, 'number'); a.oninput = function () { x.med = a.value; }; q.oninput = function () { x.qty = q.value; }; m.oninput = function () { x.amount = m.value; };
+      return el('div', '', [field('Medicine', a), filled(a, true), el('div', 'rowx', [field('How many', q), field('Amount, total (AED)', m), el('div', 'fit', el('button', 'link', 'Remove', function () { rows.splice(n, 1); if (!rows.length && !draft.unsure.length) { draft = null; } draw(); }))])]);
+    }), draft.unsure.length ? [el('div', 'note', [el('b', '', 'No amount found for: '), draft.unsure.join('; '), '. Go back to add it, or it will be left out.'])] : [], [
+      rows.length ? el('p', '', ['Total: ', el('b', '', money(rows.reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0)))]) : null,
+      el('div', 'btns', [rows.length ? el('button', 'go', 'Save ' + rows.length + (rows.length === 1 ? ' sale' : ' sales'), function () { var dt = draft.date, k = rows.length; send(rows.map(function (x) { return { o: 'set', t: 'Sales', r: { ID: x.id = x.id || id(), Date: dt, Time: dt === S.today ? now() : '', Medicine: x.med, Qty: Number(x.qty), Amount: Number(x.amount) } }; }), function () { draft = null; week = monday(dt); say(k + (k === 1 ? ' sale saved.' : ' sales saved.')); }); }) : null, el('button', '', 'Back', function () { delete draft.list; draw(); }), el('button', 'link', 'Cancel', function () { draft = null; draw(); })])]));
+  }
+  function saleForm(y) {
+    var a = box(y.Medicine), q = box(y.Qty, 'number'), m = box(y.Amount, 'number'), d = box(y.Date, 'date'); d.max = S.today;
+    return el('div', '', [field('Medicine', a), el('div', 'rowx', [field('How many', q), field('Amount (AED)', m)]), field('Day', d), el('div', 'btns', [el('button', 'go', 'Save', function () { send([{ o: 'set', t: 'Sales', r: { ID: y.ID, Date: d.value, Time: y.Time, Medicine: a.value, Qty: Number(q.value), Amount: Number(m.value) } }], function () { sale = null; say('Saved.'); }); }), el('button', '', 'Close', function () { sale = null; draw(); }), del('Sales', y, 'Sale')])]);
+  }
+  function siri() {
+    var a = CFG.url + '?k=' + CFG.key + '&say=', i = box(a), d = el('details', '', [el('summary', '', 'Set up "Hey Siri"'), el('p', '', 'Then you can say "sold Triphala 30 dirhams", or ask "today" or "this week" for the total.')].concat(['1. Copy this private address. Do not share it.', '2. In the Shortcuts app, tap + and name it Vaidya Desk.', '3. Add Ask for Input. Question: What did you sell?', '4. Add URL Encode.', '5. Add Get Contents of URL. Paste the address, then put URL Encoded Text straight after it, with no space.', '6. Add Speak Text, then tap Done.'].map(function (x) { return el('p', '', x); }), [i, el('div', 'btns', el('button', '', 'Copy the address', function () { i.focus(); i.setSelectionRange(0, a.length); say(document.execCommand('copy') ? 'Copied.' : 'Hold the address and tap Copy.'); }))]));
+    i.readOnly = true; return el('section', '', d);
+  }
+
+  /* ---------- Medicines and cases ---------- */
+  var F = {
+    Medicines: { one: 'medicine', title: 'Name', sub: function (x) { return [x.Company, x.Type].filter(Boolean).join(', '); }, f: [['Name', 'Name'], ['Malayalam', 'Name in Malayalam', '', '\u0d05\u0d36\u0d4d\u0d35\u0d17\u0d28\u0d4d\u0d27'], ['Company', 'Pharma company'], ['Type', 'Type', '', 'e.g. arishtam, kashayam, churnam, tablet, oil'], ['Ingredients', 'Main ingredients, with commas', 'area', 'e.g. Amalaki, Haritaki, Bibhitaki'], ['Uses', 'Used for', 'area'], ['Dose', 'Usual dose'], ['Cautions', 'Cautions, and who should not take it', 'area'], ['Alternatives', 'Alternatives, with commas']] },
+    Cases: { one: 'case study', title: 'Title', sub: function (x) { return short(x.Date) + (x.Assessment ? '. ' + x.Assessment : ''); }, f: [['Date', 'Date', 'date'], ['Title', 'Short title', '', 'e.g. Knee pain, worse in the morning'], ['Age', 'Age group', ['', 'Child', 'Teenager', 'Adult', 'Over 60']], ['Sex', 'Sex', ['', 'Female', 'Male']], ['Complaint', '1. Main complaint', 'area'], ['Since', 'Since when, and what makes it better or worse', 'area'], ['History', '2. History: past illness, family, food, sleep, digestion', 'area'], ['Taking', 'Medicines taken now, and allergies', 'area'], ['Findings', '3. What was seen: signs, reports, prakriti and dosha', 'area'], ['Assessment', '4. Assessment'], ['Remedy', '5. Remedy given: medicine, dose, how long', 'area'], ['Advice', 'Food and lifestyle advice', 'area'], ['Outcome', '6. Follow-up: how it went', 'area'], ['Learned', 'What I learned', 'area']] }
+  };
+  function listTab(t) {
+    var D = F[t], out = [], q = box(find, 'search', t === 'Cases' ? 'Search: complaint, remedy, anything' : 'Search: name, ingredient, use'), hold = el('div');
+    if (form && form.t === t) { return [editor(t)]; }
+    if (open) { var x = S[t].filter(function (y) { return y.ID === open; })[0]; if (x) { return [el('section', '', [el('h2', '', x[D.title]), el('dl', '', [].concat.apply([], D.f.filter(function (f) { return f[0] !== D.title && x[f[0]]; }).map(function (f) { return [el('dt', '', f[1].replace(/, with commas/, '')), el('dd', '', f[0] === 'Date' ? nice(x.Date) : x[f[0]])]; }))), el('div', 'btns', [el('button', 'go', 'Edit', function () { form = { t: t, r: Object.assign({}, x) }; draw(); }), el('button', '', 'Back', function () { open = ''; draw(); }), t === 'Medicines' ? el('button', '', 'Find an alternative', function () { alt = x.Name; sub.Alternatives = 'Find'; go('Alternatives'); }) : null, del(t, x, t === 'Cases' ? 'Case study' : 'Medicine')])])]; } open = ''; }
+    function fillList() {
+      var w = find.toLowerCase().split(/\s+/).filter(Boolean), L = S[t].filter(function (x) { var a = D.f.map(function (f) { return x[f[0]]; }).join(' ').toLowerCase(); return w.every(function (y) { return a.indexOf(y) >= 0; }) && (t !== 'Cases' || sub.Cases === 'All cases' || !x.Outcome); }), g = {};
+      hold.textContent = '';
+      L.sort(function (a, b) { return t === 'Cases' ? (a.Date < b.Date ? 1 : -1) : a.Name.localeCompare(b.Name); }).forEach(function (x) { var k = t === 'Cases' ? MON[Number(x.Date.slice(5, 7)) - 1] + ' ' + x.Date.slice(0, 4) : sub.Medicines === 'A to Z' ? x.Name.charAt(0).toUpperCase() : x.Company || 'No company yet'; (g[k] = g[k] || []).push(x); });
+      (t === 'Cases' ? Object.keys(g) : Object.keys(g).sort()).forEach(function (k) { hold.appendChild(el('section', '', [el('h2', '', k)].concat(g[k].map(function (x) { return el('button', 'item', el('div', '', [el('b', '', x[D.title]), el('small', '', D.sub(x))]), function () { open = x.ID; draw(); scrollTo(0, 0); }); })))); });
+      if (!L.length) { hold.appendChild(el('section', '', t === 'Cases' && sub.Cases === 'Follow-up' && !find ? 'Every case has its follow-up written down.' : S[t].length ? 'Nothing found for "' + find + '".' : 'No ' + (t === 'Cases' ? 'case studies' : 'medicines') + ' yet.')); }
+    }
+    q.oninput = function () { find = q.value; fillList(); }; fillList();
+    return [el('section', '', [el('div', 'rowx', [voiced(q), el('div', 'fit', el('button', 'go', 'Add', function () { form = { t: t, r: t === 'Cases' ? { Date: S.today } : {} }; draw(); }))]), t === 'Cases' ? el('p', 'soft', 'No names, phone numbers or other personal details.') : null]), hold];
+  }
+  function editor(t) {
+    var D = F[t], r = form.r, bad = el('p', 'bad', '');
+    return el('section', '', [el('h2', '', (r.ID ? 'Edit ' : 'New ') + D.one), t === 'Cases' ? el('div', 'note', 'Leave out names, phone numbers and anything that shows who the person is.') : null].concat(D.f.map(function (f) {
+      var c; if (Array.isArray(f[2])) { c = el('select', '', f[2].map(function (o) { var x = el('option', '', o || 'Not noted'); x.value = o; return x; })); c.value = r[f[0]] || ''; } else { c = box(r[f[0]], f[2], f[3]); }
+      c.oninput = c.onchange = function () { r[f[0]] = c.value; }; return field(f[1], Array.isArray(f[2]) || f[2] === 'date' ? c : voiced(c));
+    }), [bad, el('div', 'btns', [el('button', 'go', 'Save', function () { if (!String(r[D.title] || '').trim()) { bad.textContent = 'Fill in: ' + D.f.filter(function (f) { return f[0] === D.title; })[0][1] + '.'; return; } r.ID = r.ID || id(); send([{ o: 'set', t: t, r: r }], function () { open = r.ID; form = null; say('Saved.'); }); }), el('button', '', 'Cancel', function () { form = null; draw(); })])]));
+  }
+
+  /* ---------- Alternatives: her own list first, then a ready Google search. She decides. ---------- */
+  function parts(s) { return String(s || '').toLowerCase().split(/[,;\n]+/).map(function (x) { return x.replace(/\(.*?\)/g, '').replace(/\b\d+(\.\d+)?\s*(mg|g|gm|ml|%)\b/g, '').trim(); }).filter(Boolean); }
+  function altTab() {
+    if (sub.Alternatives === 'Asked for') { return [missBox()]; }
+    var q = box(alt, 'search', 'Medicine that is not available'), hold = el('div'), n;
+    function g(words, label) { var a = el('a', '', label); a.href = 'https://www.google.com/search?q=' + encodeURIComponent(words); a.target = '_blank'; a.rel = 'noopener'; a.style.cssText = 'display:block;padding:12px 0;border-bottom:1px solid var(--line);color:var(--green);font-weight:600'; return a; }
+    function show() {
+      hold.textContent = ''; n = alt.trim(); if (!n) { return; }
+      var me = S.Medicines.filter(function (m) { return same(m.Name, n); })[0], mine = me ? parts(me.Ingredients) : [], said = me ? parts(me.Alternatives) : [];
+      var L = S.Medicines.filter(function (m) { return !me || m.ID !== me.ID; }).map(function (m) { var p = parts(m.Ingredients), both = mine.filter(function (x) { return p.indexOf(x) >= 0; }); return { m: m, both: both, noted: said.indexOf(m.Name.toLowerCase()) >= 0 || parts(m.Alternatives).indexOf(n.toLowerCase()) >= 0 }; }).filter(function (x) { return x.noted || x.both.length; }).sort(function (a, b) { return b.noted - a.noted || b.both.length - a.both.length; }).slice(0, 12);
+      hold.appendChild(el('section', '', [el('h2', '', 'From my medicines')].concat(L.length ? L.map(function (x) { return el('button', 'item', el('div', '', [el('b', '', x.m.Name + (x.m.Company ? ', ' + x.m.Company : '')), el('small', '', (x.noted ? 'I noted this as an alternative. ' : '') + (x.both.length ? 'Shares ' + x.both.length + ' of ' + mine.length + ': ' + x.both.join(', ') : ''))]), function () { open = x.m.ID; go('Medicines', true); }); }) : [el('p', '', me ? (mine.length ? 'No other medicine in my list shares its ingredients.' : 'Add the ingredients of ' + me.Name + ' to compare it with the others.') : n + ' is not in my list yet. Add it with its ingredients to compare.'), el('button', '', me ? 'Add the ingredients' : 'Add ' + n, function () { form = { t: 'Medicines', r: me ? Object.assign({}, me) : { Name: n } }; go('Medicines', true); })])));
+      hold.appendChild(el('section', '', [el('h2', '', 'Search Google'), g(n + ' ayurvedic medicine ingredients composition', 'What does ' + n + ' contain?'), g('alternative to ' + n + ' ayurvedic medicine same ingredients', 'Alternatives to ' + n), g(n + ' ayurvedic medicine side effects contraindications interactions', 'Cautions for ' + n), el('p', 'soft', 'Then save what you find under Medicines, so next time it shows here.')]));
+      hold.appendChild(el('div', 'note', 'Similar ingredients do not mean it is the same medicine. Check the label, strength, dose, allergies and other medicines before suggesting it.'));
+    }
+    q.oninput = function () { alt = q.value; show(); }; show();
+    return [el('section', '', [el('h2', '', 'Find an alternative'), voiced(q)]), hold];
+  }
+  /* ---------- Home ---------- Original drawing: a brass mortar with leaves. */
+  function pic(s, box) { var d = document.createElement('div'); d.innerHTML = '<svg viewBox="0 0 ' + (box || '100 100') + '" aria-hidden="true">' + s + '</svg>'; return d.firstChild; }
+  var LEAFY = function (x, y, a, n, c) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + n + ')"><path d="M0 0C-13-12-12-32 0-46C12-32 13-12 0 0z" fill="' + c + '"/><path d="M0 0V-40M0-12L-6-19M0-12L6-19M0-22L-6-29M0-22L6-29" fill="none" stroke="#1f3a26" stroke-width="1.4" stroke-linecap="round"/></g>'; };
+  var DRAW = {
+    Sales: '<path d="M50 14V84M34 86H66" stroke="#d9a441" stroke-width="5" stroke-linecap="round"/><path d="M18 30H82" stroke="#d9a441" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="14" r="6" fill="#f0c566"/><path d="M18 30L8 56H28zM82 30L72 56H92z" fill="none" stroke="#b98429" stroke-width="2"/><path d="M5 56H31C30 68 6 68 5 56zM69 56H95C94 68 70 68 69 56z" fill="#d9a441"/>' + LEAFY(18, 57, -20, 0.4, '#5f8a4c') + LEAFY(20, 57, 25, 0.4, '#7ba65f') + '<circle cx="78" cy="53" r="4" fill="#f0c566"/><circle cx="86" cy="53" r="4" fill="#e0b050"/>',
+    Medicines: '<path d="M50 94C50 70 49 46 52 14" fill="none" stroke="#5f7a3c" stroke-width="3" stroke-linecap="round"/>' + LEAFY(50, 82, -62, 0.8, '#6f9a5b') + LEAFY(50, 74, 60, 0.8, '#5f8a4c') + LEAFY(50, 56, -52, 0.76, '#7ba65f') + LEAFY(50, 48, 52, 0.76, '#6f9a5b') + LEAFY(52, 26, 4, 0.5, '#8db574') + '<g fill="#b8402a"><circle cx="43" cy="66" r="4.5"/><circle cx="58" cy="62" r="4.5"/><circle cx="45" cy="38" r="4"/></g>',
+    Cases: '<g><path d="M8 62L88 50 92 60 12 73z" fill="#b98a45"/><path d="M8 54L88 42 92 52 12 65z" fill="#dcbd7c"/><path d="M8 46L88 34 92 44 12 57z" fill="#efdcab"/><path d="M20 50L80 41M21 54L74 46" stroke="#5a3a1c" stroke-width="1.6"/><path d="M34 42L38 70M66 37L70 65" stroke="#8f2a17" stroke-width="3"/></g><path d="M92 8L58 36 54 43 62 40 96 13z" fill="#d9a441"/><path d="M54 43L58 36 62 40z" fill="#4a3522"/>',
+    Alternatives: LEAFY(32, 88, -14, 1.45, '#6f9a5b') + LEAFY(68, 88, 14, 1.45, '#8db574') + '<path d="M36 10C46 3 56 3 65 9M65 9L57 9M65 9L62 2" fill="none" stroke="#d9a441" stroke-width="3" stroke-linecap="round"/>'
+  };
+  /* The cover drawing: a brass mortar inside a ring of leaves. */
+  function coverArt() {
+    var s = '<circle cx="150" cy="150" r="146" fill="none" stroke="#d9a441" stroke-width="2"/><circle cx="150" cy="150" r="96" fill="#7a3420" stroke="#d9a441" stroke-width="2"/>', i, a;
+    for (i = 0; i < 20; i++) { a = i * 18; s += '<g transform="rotate(' + a + ' 150 150)">' + LEAFY(150, 54, 0, 0.88, i % 2 ? '#6f9a5b' : '#8db574') + '</g>'; }
+    return pic(s + LEAFY(138, 142, -34, 1.15, '#6f9a5b') + LEAFY(148, 142, -6, 1.3, '#8db574') + '<path d="M186 84l12 7-31 57-13-7z" fill="#e6b455"/><circle cx="194" cy="84" r="10" fill="#f0c566"/><path d="M98 146h104c0 36-16 52-31 58v8h16c4 0 6 4 6 9H107c0-5 2-9 6-9h16v-8c-15-6-31-22-31-58z" fill="#d69a35"/><rect x="92" y="140" width="116" height="12" rx="6" fill="#f0c566"/><path d="M113 162c3 15 9 25 17 31" fill="none" stroke="#f0c566" stroke-width="5" stroke-linecap="round"/>', '300 300');
+  }
+  var BOOK = ['Home', 'Sales', 'Medicines', 'Cases', 'Alternatives'], NAME = { Home: 'Contents', Sales: 'Daily Ledger', Medicines: 'Medicines', Cases: 'Case Book', Alternatives: 'Alternatives' };
+  var ABOUT = { Sales: 'What was sold, and how it grows', Medicines: 'My notes on each medicine', Cases: 'The case, the remedy, the result', Alternatives: 'When a medicine is not there' };
+  var SUBS = { Sales: ['Sell', 'Week', 'Month', 'Shop'], Medicines: ['By company', 'A to Z'], Cases: ['All cases', 'Follow-up'], Alternatives: ['Find', 'Asked for'] }, sub = { Sales: 'Sell', Medicines: 'By company', Cases: 'All cases', Alternatives: 'Find' };
+  function homeTab() {
+    var t = S.today, T = S.Sales.filter(function (x) { return x.Date === t; }), w = monday(t), W = S.Sales.filter(function (x) { return x.Date >= w; }), h = new Date().getHours(), b, due = S.Cases.filter(function (x) { return !x.Outcome && add(x.Date, 7) <= S.today; }).slice(0, 5);
+    b = el('button', 'speak', [icon(), 'Say a sale'], function () { hear(b, function (x) { var u = sales(x, t); draft = { text: x, date: u.date }; if (u.list.length) { draft.list = u.list.map(function (y) { return { med: known(y.med), qty: y.qty, amount: y.amount }; }); draft.unsure = u.unsure; } sub.Sales = 'Sell'; go('Sales'); if (!u.list.length) { say('No amount heard. Please add it.'); } }); });
+    return [el('section', '', [el('h2', '', h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'), el('p', 'soft', nice(t)), el('div', 'big', money(total(T))), el('p', 'soft', (T.length ? T.length + (T.length === 1 ? ' sale today' : ' sales today') : 'No sales yet today') + '. This week: ' + money(total(W))), b])].concat(BOOK.slice(1).map(function (c) {
+      return el('section', 'toc', [pic(DRAW[c]), el('div', '', [el('button', 'name', NAME[c], function () { go(c); }), el('div', 'soft', c === 'Cases' && due.length ? due.length + (due.length === 1 ? ' case needs' : ' cases need') + ' a follow-up' : ABOUT[c]), el('div', 'btns', SUBS[c].map(function (x) { return el('button', '', x, function () { sub[c] = x; go(c); }); }))])]);
+    }), [el('section', '', [el('h2', '', 'Send a report on WhatsApp'), el('div', 'btns', [wa('Today', t, t), wa('This week', w, add(w, 6)), wa('This month', t.slice(0, 8) + '01', t)])])]);
+  }
+  function go(t, keep) {
+    var m = $('m'), back = BOOK.indexOf(t) < BOOK.indexOf(tab); tab = t; if (!keep) { open = ''; form = null; } find = ''; draw(); scrollTo(0, 0);
+    m.style.setProperty('--d', back ? '-26px' : '26px'); m.classList.remove('turn'); void m.offsetWidth; m.classList.add('turn');
+  }
+  function draw() {
+    if (!S) { return; } var m = $('m'), n = $('nav'), at = BOOK.indexOf(tab), was = BOOK[at - 1], next = BOOK[at + 1]; m.textContent = ''; n.textContent = '';
+    function turn(t, words, c) { var b = el('button', c, [words, el('b', '', t ? NAME[t] : 'Cover')], function () { if (t) { go(t); } else { cover(true); } }); n.appendChild(b); }
+    turn(was, 'Back to', ''); if (at > 1 && next) { turn('Home', 'All parts', 'mid'); } turn(next || 'Home', next ? 'Next' : 'Back to', 'next');
+    if (tab !== 'Home') {
+      m.appendChild(el('section', 'chap', [pic(DRAW[tab]), el('div', '', [el('h2', '', NAME[tab]), el('p', '', ABOUT[tab])])]));
+      if (!form && !open) { m.appendChild(el('div', 'subs', SUBS[tab].map(function (x) { var b = el('button', sub[tab] === x ? 'on' : '', x, function () { if (tab === 'Sales' && draft && draft.list) { say('Save or cancel this first.'); return; } sub[tab] = x; draw(); }); if (sub[tab] === x) { b.setAttribute('aria-current', 'true'); } return b; }))); }
+    }
+    (tab === 'Home' ? homeTab() : tab === 'Sales' ? salesTab() : tab === 'Alternatives' ? altTab() : listTab(tab)).forEach(function (x) { m.appendChild(x); });
+  }
+  /* The cover shows on the first opening of the day, or when she turns back to it. */
+  function cover(show) {
+    var c = $('cover'), day = new Date().toDateString(), seen = ''; try { seen = localStorage.getItem('ph_seen') || ''; } catch (e) { seen = ''; }
+    if (!show && seen === day) { return; }
+    c.textContent = ''; c.className = ''; c.hidden = false;
+    c.appendChild(el('span', 'in', [el('span', '', [el('span', 't', 'Vaidya Desk'), el('small', 'ml', '\u0d35\u0d48\u0d26\u0d4d\u0d2f')]), coverArt(), el('span', 'q', ['\u0938\u094d\u0935\u0938\u094d\u0925\u0938\u094d\u092f \u0938\u094d\u0935\u093e\u0938\u094d\u0925\u094d\u092f\u0930\u0915\u094d\u0937\u0923\u092e\u094d', el('small', '', 'Protect the health of the healthy. Charaka Samhita')]), el('span', 'tap', 'Tap to open')]));
+    c.onclick = function () { if (c.className) { return; } c.className = 'open'; try { localStorage.setItem('ph_seen', day); } catch (e) { seen = day; } setTimeout(function () { c.hidden = true; }, 740); if (tab !== 'Home') { go('Home'); } };
+  }
+  /* Swipe left for the next part, right for the one before. */
+  (function () {
+    var x = 0, y = 0, ok = false;
+    document.addEventListener('touchstart', function (e) { var q = e.target.closest ? e.target.closest('input,textarea,select,.subs,#cover') : null; ok = !q && e.touches.length === 1 && !!S && !form && !(draft && draft.list); x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', function (e) { if (!ok || x < 24) { return; } var dx = e.changedTouches[0].clientX - x, dy = Math.abs(e.changedTouches[0].clientY - y), to = BOOK[BOOK.indexOf(tab) + (dx < 0 ? 1 : -1)]; if (Math.abs(dx) > 80 && dy < 50 && to) { go(to); } }, { passive: true });
+  }());
+  if (!CFG.key && !CFG.demo) { $('m').textContent = ''; $('m').appendChild(el('section', '', [el('h2', '', 'Vaidya Desk'), el('p', '', 'Open this page with your private link.')])); return; }
+  cover(false); send([]);
+}());
+</script></body></html>
