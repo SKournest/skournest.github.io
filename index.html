@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Our Nest</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="icon.png">
@@ -87,21 +87,6 @@ form { margin: 0; }
 .khead svg { position: absolute; left: 0; top: 2px; } .khead .who { display: block; padding: 6px 0 0 98px; } .khead .who > * { display: block; }
 .khead b { font-size: 23px; line-height: 1.15; } .khead .star { font-size: 22px; line-height: 1.2; }
 .legend { font-size: 14px; } .legend span { margin-right: 14px; } .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; }
-.head { background: #ff8a3d; background: -webkit-linear-gradient(left, #ffb03a, #ff7f6b 55%, #e55fa8); background: linear-gradient(to right, #ffb03a, #ff7f6b 55%, #e55fa8); border-radius: 16px; padding: 6px 16px; color: #2a1238; }
-.t .head { height: 100%; margin: 0; }
-.cells { display: table; width: 100%; table-layout: fixed; } .cells > div { display: table-cell; vertical-align: middle; font-size: 15px; line-height: 1.25; }
-.cells .mid { text-align: center; } .cells .sky { text-align: right; }
-.brand svg { vertical-align: middle; } .brand .nm { display: inline-block; vertical-align: middle; font: bold 31px/1.05 "Arial Rounded MT Bold", "ArialRoundedMTBold", Futura, "Trebuchet MS", sans-serif; margin-left: 8px; }
-.head .clock { font-size: 54px; } .head .date { font-size: 17px; font-weight: bold; } .head .temp { font-size: 32px; }
-.head .date { line-height: 1.2; }
-.meal { width: 86px; min-width: 86px; } .menu .row .main { padding: 7px 0; }
-.t .head { padding: 5px 14px; } .t .head .clock { font-size: 40px; } .t .head .temp { font-size: 25px; line-height: 1; } .t .cells > div { font-size: 14px; line-height: 1.2; }
-.short .t .head { padding: 3px 14px; } .short .brand svg { width: 42px; height: 42px; } .short .t .head .clock { font-size: 30px; } .short .t .head .temp { font-size: 24px; line-height: 1; } .short .t .head .date { font-size: 15px; } .short .t .cells > div { font-size: 13px; line-height: 1.15; }
-.short .t .news { line-height: 22px; height: 24px; font-size: 15px; } .short .word { font-size: 15px; line-height: 1.2; } .short .word .soft { font-size: 13px; } .short .word .w { font-size: 21px; } .short .word .th { margin-top: 3px; }
-.short .t .menu .row .main { padding: 3px 0; }
-.tight .soft { font-size: 12px; line-height: 1.1; } .tight .w { font-size: 20px; } .tight .th { margin-top: 2px; }
-.news { background: #fff; border-radius: 9px; padding: 2px 12px; font-size: 16px; line-height: 26px; height: 30px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-top: 2px; }
-
 /* Kids' iPad. kid0 is a neon concert, kid1 a sunny garden. */
 .kid h2, .kid .name, .kid .num, .kid #tabs button, .kid .views button { font-family: "Arial Rounded MT Bold", "ArialRoundedMTBold", "Nunito", "Helvetica Neue", Arial, sans-serif; }
 .kid0 { background: #170b33 -webkit-linear-gradient(top, #4a1590, #170b33) no-repeat; background: #170b33 linear-gradient(#4a1590, #170b33) no-repeat; background-size: 100% 600px; color: #fbf4ff; } .kid1 { background: #dff3c8 -webkit-linear-gradient(top, #a9dbfa, #dff3c8) no-repeat; background: #dff3c8 linear-gradient(#a9dbfa, #dff3c8) no-repeat; background-size: 100% 600px; color: #14304a; }
@@ -149,15 +134,6 @@ form { margin: 0; }
 .kid .cell.won { background: #ffd45c; border: 2px solid #ff4fc3; color: #3a1500; } .kid1 .cell.won { border-color: #1c74c9; }
 .cell b { display: block; font-size: 22px; line-height: 26px; } .cell small { display: block; font-size: 13px; line-height: 16px; }
 #net { background: #fdf0cc; color: #1c2b2a; text-align: center; font-size: 16px; padding: 6px; display: none; }
-/* Colours of the day: dawn, day, dusk, night */
-.head { position: relative; } .cells, .news { position: relative; } .news { color: #2a1238; }
-.art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.fam.tabToday.p-dawn { background: #ffe9d6; } .fam.tabToday.p-day { background: #e4f4ff; } .fam.tabToday.p-dusk { background: #fbdcd0; } .fam.tabToday.p-night { background: #1b1642; }
-.p-day .head { background: #5ab8f5; background: -webkit-linear-gradient(left, #8fd3ff, #ffd98a); background: linear-gradient(to right, #8fd3ff, #ffd98a); color: #14304a; }
-.p-dusk .head { background: #ff8a5c; background: -webkit-linear-gradient(left, #ffb36b, #ff8f86 55%, #d58ae0); background: linear-gradient(to right, #ffb36b, #ff8f86 55%, #d58ae0); }
-.p-night .head { background: #2b2266; background: -webkit-linear-gradient(left, #2b2266, #17123c); background: linear-gradient(to right, #2b2266, #17123c); color: #fff; }
-/* The picture at the top of Today */
-.head { min-height: 230px; } .t .head { min-height: 0; } .fam .head.deep { background: #1d1a55; color: #fff; } .fam .head.pond { background: #2c4a94; }
 .key { width: 30%; height: 54px; margin: 1%; padding: 0; font-size: 26px; font-weight: bold; border-radius: 12px; background: #fff0b8; color: #14304a; } .key.go { background: #1c74c9; color: #fff; } .kid0 .key { background: #47307f; color: #fbf4ff; } .kid0 .key.go { background: #ff4fc3; color: #21083d; }
 .typed { font-size: 34px; font-weight: bold; min-height: 48px; border-bottom: 3px dashed #a78be0; margin: 6px 0 10px; text-align: center; } .opt { display: block; width: 100%; text-align: left; margin: 8px 0; font-size: 20px; }
 .heard { margin-top: 10px; font-weight: bold; } .code { width: 100%; font-size: 14px; }
@@ -190,9 +166,59 @@ form { margin: 0; }
   .half { width: 100%; padding-right: 0; }
   .face { width: 52px; font-size: 40px; } .count { width: 110px; } .num { font-size: 28px; }
 }
+
+/* ---- The new look, December 2026 ---- */
+.fam { background: #f4f1ec; color: #20242e; }
+.fam.tabKids, .fam.tabShopping, .fam.tabPlan, .fam.tabMoney, .fam.tabMore { background: #f4f1ec; }
+.fam h2 { color: #20242e; font-size: 21px; } .fam .soft { color: #5c6270; }
+.fam .go { background: #5b3cc4; border-radius: 12px; } .fam .alt { background: #ebe6f8; color: #3b2a7a; border-radius: 12px; }
+.fam .box, .fam .tile { background: #fff; border-radius: 18px; border: 0; -webkit-box-shadow: 0 1px 3px rgba(40,30,80,.10); box-shadow: 0 1px 3px rgba(40,30,80,.10); }
+.fam .row { border-bottom-color: #eeebf3; } .fam input, .fam select { border-color: #a9a3ba; border-radius: 12px; background: #fff; }
+.fam .note { border-radius: 12px; }
+.fam #tabs { background: #fff; -webkit-box-shadow: 0 1px 4px rgba(40,30,80,.16); box-shadow: 0 1px 4px rgba(40,30,80,.16); }
+.fam #tabs button { height: 60px; color: #666b7a; border-bottom: 3px solid #fff; font-size: 14px; font-weight: normal; padding: 4px 0 0; }
+.fam #tabs button.on { color: #5b3cc4; border-bottom-color: #5b3cc4; font-weight: bold; }
+.fam #tabs svg { display: block; margin: 0 auto 1px; }
+.ic { vertical-align: middle; } .tile .top { font-size: 17px; min-height: 30px; padding: 2px 0; } .tile .top .ic { margin-right: 7px; } .tile .top b { vertical-align: middle; }
+.tile .row:last-child { border-bottom: 0; }
+.kids2 { padding: 8px 4px; } .kc { float: left; width: 50%; padding: 2px 4px; text-align: center; } .kc svg { display: block; margin: 0 auto 4px; } .kc b { display: block; font-size: 18px; line-height: 1.2; } .kc .star { font-size: 16px; }
+.word .w { font-size: 24px; font-weight: bold; color: #3b2a7a; line-height: 1.2; } .thought .th { font-style: italic; }
+.news.below { position: static; margin: 0 0 14px; } .dubai .main > div { font-weight: bold; } .fam .dubai .main .soft { font-weight: normal; font-size: 14px; } .fam .line .alt { margin: 0; }
+.meal { width: 86px; min-width: 86px; } .short .chip { margin-top: 3px; } .short .t .news { top: 72px; height: 25px; line-height: 25px; }
+.peek { float: right; background: #ebe6f8; border-radius: 14px; padding: 2px 14px !important; color: #5b3cc4; font-weight: bold; padding: 2px 0; min-height: 30px; font-size: 15px; }
+.head { position: relative; overflow: hidden; border-radius: 18px; color: #17324a; margin: 0 0 14px; } .head.deep { color: #fff; }
+.art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.cells { position: relative; display: table; width: 100%; table-layout: fixed; } .cells > div { display: table-cell; vertical-align: top; font-size: 14px; line-height: 1.3; } .cells .mid { text-align: center; } .cells .sky { text-align: right; }
+.head .date { font-size: 17px; line-height: 1.3; } .head .clock { font: 200 70px/1 "HelveticaNeue-UltraLight", "HelveticaNeue-Light", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -2px; } .head .temp { font: 200 54px/1 "HelveticaNeue-Light", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.brand .nm { font-size: 20px; font-weight: bold; vertical-align: middle; margin-left: 7px; } .brand svg { vertical-align: middle; }
+.chip { display: inline-block; margin-top: 8px; padding: 4px 13px; border-radius: 16px; font-size: 15px; font-weight: bold; background: #fff; color: #3b2a7a; }
+.news { position: absolute; left: 14px; right: 14px; bottom: 8px; height: 28px; line-height: 28px; padding: 0 14px; border-radius: 14px; background: #fff; background: rgba(255,255,255,.92); color: #2a1238; font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* The wall screen */
+.dash { margin: 0; padding: 0; } .t .head { height: 100%; margin: 0; padding: 12px 18px; } .t { padding: 5px; } .t .tile { padding: 6px 14px; }
+.t .news { left: 34%; right: 34%; top: 92px; bottom: auto; text-align: center; }
+.wall #tabs { position: fixed; left: 0; top: 0; right: 0; z-index: 25; -webkit-transform: translate3d(0,-80px,0); transform: translate3d(0,-80px,0); -webkit-transition: -webkit-transform .3s ease-out; transition: transform .3s ease-out; }
+.wall #tabs.in { -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0); }
+.wall.p-night { background: #1b1642; } .wall.p-dusk { background: #f3dcd2; } .wall.p-day { background: #dfeefb; } .wall.p-dawn { background: #fbe6d8; }
+.t .tile .row .main { padding: 2px 0; } .t .menu .row .main { padding: 5px 0; } .short .t .menu .row .main { padding: 2px 0; }
+.t .tile .item .soft { display: none; }
+.short .head .clock { font-size: 58px; } .short .head .temp { font-size: 44px; } .short .t .tile { font-size: 16px; padding: 4px 14px; } .short .kc svg { width: 74px; height: 74px; margin-bottom: 0; } .short .tile .top { min-height: 26px; }
+/* Phones */
+.ph { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; padding-bottom: 84px; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+.ph h2, .ph .hi, .ph .kc b, .ph .temp, .ph .tile .top b { font-family: ui-rounded, "SF Pro Rounded", -apple-system, "Helvetica Neue", sans-serif; }
+.ph #page { padding: 14px; } .ph .box, .ph .tile { border-radius: 20px; padding: 16px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(50,35,100,.07); }
+.ph .kids2 { padding: 16px 4px 14px; }
+.ph #tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 0 4px; padding-bottom: env(safe-area-inset-bottom); background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 -1px 0 #e6e1ee; overflow: visible; }
+.ph #tabs button { width: 20%; height: 60px; font-size: 12px; border: 0; padding: 0; transition: color .2s; } .ph #tabs button.on svg { background: #ebe4ff; border-radius: 16px; width: 52px; padding: 3px 0; height: 30px; } .ph #tabs button svg { height: 30px; padding: 3px 0; }
+.ph .head { margin: -14px -14px 14px; border-radius: 0 0 26px 26px; height: 190px; height: calc(190px + env(safe-area-inset-top)); padding: 16px 18px; padding-top: calc(16px + env(safe-area-inset-top)); }
+.ph .hi { font-size: 25px; font-weight: bold; line-height: 1.2; } .ph .head .date { font-size: 15px; } .ph .cells > div:first-child { width: 68%; } .ph .cells > div { font-size: 13px; } .ph .head .temp { font-size: 38px; }
+.ph .tile .top { font-size: 18px; min-height: 36px; } .ph .chip { font-size: 14px; }
+.ph .go, .ph .alt { transition: transform .12s; } .ph .go:active, .ph .alt:active, .ph .kc:active { transform: scale(.96); }
+.ph #msg { bottom: 78px; bottom: calc(70px + env(safe-area-inset-bottom)); left: 14px; right: 14px; border-radius: 14px; z-index: 21; }
+.link { display: block; width: 100%; text-align: left; font-size: 18px; } .link .ic { margin-right: 10px; } .link b { vertical-align: middle; }
+@media (prefers-reduced-motion: reduce) { .fam * { transition: none !important; } }
 </style>
 </head>
-<body>
+<body onclick="">
 <div id="tabs"></div>
 <div id="net"></div>
 <div id="page"></div>
@@ -644,20 +670,25 @@ form { margin: 0; }
     return c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Cloudy' : c <= 48 ? 'Fog' : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' :
       c <= 77 ? 'Snow' : c <= 82 ? 'Showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
   }
-  /* Where each tile sits on the Today screen, as [left, top, width, height] in percent. */
-  var LAND = { kid0: [0, 28, 34, 36], kid1: [0, 64, 34, 36], menu: [34, 28, 33, 32], classes: [34, 60, 33, 18], buy: [34, 78, 33, 22], stars: [67, 28, 33, 30], coming: [67, 58, 33, 17], word: [67, 75, 33, 25] };
-  var PORT = { kid0: [0, 21, 50, 28], kid1: [50, 21, 50, 28], menu: [0, 49, 50, 20], stars: [50, 49, 50, 20], classes: [0, 69, 50, 15], coming: [50, 69, 50, 15], buy: [0, 84, 50, 16], word: [50, 84, 50, 16] };
+  /* Where each tile sits on the wall screen, as [left, top, width, height] in percent. */
+  var LAND = { kids2: [0, 30, 34, 22], stars: [0, 52, 34, 22], menu: [34, 30, 33, 25], classes: [34, 55, 33, 19], coming: [67, 30, 33, 22], buy: [67, 52, 33, 22], word: [0, 74, 34, 26], dubai: [34, 74, 33, 26], thought: [67, 74, 33, 12], puzzle: [67, 86, 33, 14] };
+  var PORT = { kids2: [0, 24, 50, 16], stars: [50, 24, 50, 16], menu: [0, 40, 50, 19], coming: [50, 40, 50, 19], classes: [0, 59, 50, 14], buy: [50, 59, 50, 14], word: [0, 73, 50, 15], dubai: [50, 73, 50, 15], thought: [0, 88, 50, 12], puzzle: [50, 88, 50, 12] };
   function oneScreen() { return window.innerWidth >= 700 && window.innerHeight >= 560; }
   function place(e, p) { e.style.left = p[0] + '%'; e.style.top = p[1] + '%'; e.style.width = p[2] + '%'; e.style.height = p[3] + '%'; return e; }
+  var LOOK = { menu: ['food', '#c25a00'], classes: ['clock', '#1a6fb5'], buy: ['Shopping', '#1f7f49'], stars: ['graph', '#6a46d0'], coming: ['Plan', '#c02f72'], word: ['word', '#6a46d0'], thought: ['quote', '#946200'], dubai: ['city', '#0b7a75'], puzzle: ['puzzle', '#c25a00'] };
+  function heading(cls, title, click) {
+    var k = LOOK[cls], b = el('b', '', title), kids = [el('span', 'more', ''), icon(k[0], k[1]), b]; b.style.color = k[1];
+    return click ? el('button', 'top', kids, click) : el('div', 'top', kids);
+  }
   function tile(cls, title, kids, page) {
-    return el('div', 'tile ' + cls, [el('button', 'top', [el('span', 'more', ''), el('b', '', title)], function () { go(page); })].concat(kids));
+    return el('div', 'tile ' + cls, [heading(cls, title, page ? function () { go(page); } : null)].concat(kids));
   }
   /* If a tile is too full, take rows off the end and say how many are hidden. */
   function fit() {
     var T = document.querySelectorAll('.dash .tile'), i, rows, n, m;
     for (i = 0; i < T.length; i++) {
-      m = T[i].querySelector('.chart svg'); if (m) { m.setAttribute('height', Math.max(70, T[i].clientHeight - 54)); }
-      if (/word/.test(T[i].className)) { for (n = 17; n > 10 && T[i].scrollHeight > T[i].clientHeight + 1; n--) { T[i].className = 'tile word tight'; T[i].style.fontSize = n + 'px'; } }
+      m = T[i].querySelector('.chart svg'); if (m) { m.setAttribute('height', Math.max(70, T[i].clientHeight - 48)); }
+      if (/word|thought|puzzle/.test(T[i].className)) { for (n = 17; n > 13 && T[i].scrollHeight > T[i].clientHeight + 1; n--) { T[i].style.fontSize = n + 'px'; } }
       n = 0; rows = T[i].querySelectorAll('.row');
       while (T[i].scrollHeight > T[i].clientHeight + 1 && n < rows.length) { n++; rows[rows.length - n].style.display = 'none'; }
       m = T[i].querySelector('.more'); if (m && n) { m.textContent = '+' + n + ' more'; }
@@ -680,7 +711,7 @@ form { margin: 0; }
     return svg('svg', { width: 84, height: 84, viewBox: '0 0 84 84' }, [
       svg('circle', { cx: 42, cy: 42, r: 34, fill: 'none', stroke: '#e6e3ee', 'stroke-width': 10 }),
       on ? svg('circle', { cx: 42, cy: 42, r: 34, fill: 'none', stroke: color, 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-dasharray': on + ' ' + c, transform: 'rotate(-90 42 42)' }) : null,
-      svgText(done + '/' + all, 42, 48, 19, '#1c2b2a', 'middle', 'bold')]);
+      all && done >= all ? shape('M29 43l9 9 18-19', 'none', { stroke: color, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) : svgText(Math.round(all ? done / all * 100 : 0) + '%', 42, 48, 18, '#1c2b2a', 'middle', 'bold')]);
   }
   /* Bars with rounded tops, standing on the baseline. */
   function column(x, base, w, h, color, tip) {
@@ -736,12 +767,12 @@ form { margin: 0; }
   function streak(c) { return ((S.streak || {})[c] || 0) + (goodToday(c) ? 1 : 0); }
   function crown(c) { return streak(c) >= 7 ? ' \ud83d\udc51' : ''; }
   function rowText(n) { return n === 1 ? '1 day' : n + ' days'; }
-  function kidTile(n) {
-    var c = S.kids[n]; if (!c) { return null; }
-    var L = tasksFor(c), left = L.filter(function (t) { return !starOf(t, now()); });
-    var head = el('button', 'khead', [el('span', 'more', ''), ring(L.length - left.length, L.length, COLORS[n]),
-      el('span', 'who', [el('b', '', c + crown(c)), el('span', 'star', stars(c)), el('span', 'soft', !left.length ? 'All done today!' : streak(c) > 1 ? '\ud83d\udd25 ' + rowText(streak(c)) + ' in a row' : 'Next tasks')])], function () { go('Kids'); });
-    return el('div', 'tile k' + n, [head].concat((oneScreen() ? left : left.slice(0, 5)).map(taskRow)));
+  /* Only a circle and the stars. The tasks themselves are on the Kids page. */
+  function kidsTile() {
+    return el('div', 'tile kids2', S.kids.slice(0, 2).map(function (c, n) {
+      var L = tasksFor(c), did = L.filter(function (t) { return starOf(t, now()); }).length;
+      return el('button', 'kc', [ring(did, L.length, COLORS[n]), el('b', '', c + crown(c)), el('span', 'star', stars(c))], function () { go('Kids'); });
+    }));
   }
   /* Messages, reward requests and jobs take turns in the header. */
   function news() {
@@ -755,10 +786,17 @@ form { margin: 0; }
   }
   function newsNow() { var L = news(); return L.length ? L[Math.floor(new Date().getTime() / 10000) % L.length] : ''; }
   function logo() {
-    return svg('svg', { width: 56, height: 56, viewBox: '0 0 100 100' }, [
+    return svg('svg', { width: 34, height: 34, viewBox: '0 0 100 100' }, [
       svg('path', { d: 'M50 8L94 46H84V90H16V46H6zM70 12h10v20h-10z', fill: '#5b3cc4' }),
       svg('path', { d: 'M50 82C22 62 26 44 38 44c7 0 12 7 12 10 0-3 5-10 12-10 12 0 16 18-12 38z', fill: '#ffd45c' })]);
   }
+  var ICONS = {
+    Today: 'M3 11.5L12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6', Kids: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9L3.500 9.700l5.900-.800z',
+    Shopping: 'M3 4h2.500l2.300 11h10.400l2.300-8H6.300M9 20.200v-.1M17 20.200v-.1', Plan: 'M4 6h16v14H4zM4 10.500h16M8.500 3.500v4M15.500 3.500v4', Money: 'M3 7h18v12H3zM3 10.500h18M15 15h3', More: 'M4 7h16M4 12h16M4 17h16',
+    food: 'M7 3v18M4 3v5q0 3 3 3t3-3V3M17 21v-7M17 3q-3.500 3-3.500 7 0 3 3.500 4z', graph: 'M5 20v-7M12 20V5M19 20v-11', clock: 'M12 7.500V12l3 2M12 3.500a8.500 8.500 0 1 0 .1 0z', word: 'M4 5q4-1.500 8 1 4-2.500 8-1v13q-4-1.500-8 1-4-2.500-8-1zM12 6v13',
+    quote: 'M9.500 7Q5 8.500 5 13v4h5v-5H7M18.500 7Q14 8.500 14 13v4h5v-5h-3', city: 'M12 21s-6.500-6.200-6.500-11a6.500 6.500 0 0 1 13 0C18.500 14.800 12 21 12 21zM12 8a2 2 0 1 0 .1 0z', puzzle: 'M9 9.500q0-3.500 3.200-3.500t3.200 3q0 2-3.200 3.500V14.500M12.200 18.200v.1'
+  };
+  function icon(n, color, size) { return svg('svg', { width: size || 22, height: size || 22, viewBox: '0 0 24 24', 'class': 'ic' }, [svg('path', { d: ICONS[n], fill: 'none', stroke: color || '#5b3cc4', 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })]); }
   function phase() { var h = new Date().getHours(); return h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 19 ? 'dusk' : 'night'; }
   /* The picture behind the clock. Original artwork. One flower, lotus, star or tree for each task of the day; it opens or lights up when the task is done. */
   var VIEWS = [['auto', 'Changes with the day'], ['garden', 'Garden'], ['pond', 'Lotus pond'], ['stars', 'Night sky'], ['snow', 'Winter village']];
@@ -769,54 +807,76 @@ form { margin: 0; }
   }
   function shape(d, fill, more) { var a = more || {}; a.d = d; a.fill = fill; return svg('path', a); }
   function dot(x, y, r, fill, o) { return svg('circle', { cx: x, cy: y, r: r, fill: fill, 'fill-opacity': o || 1 }); }
+  /* Smooth colours, from top to bottom. [name, colour, colour, ...] */
+  function shades(list) {
+    return svg('defs', {}, list.map(function (g) { return svg('linearGradient', { id: 'g' + g[0], x1: 0, y1: 0, x2: 0, y2: 1 }, g.slice(1).map(function (c, i, L) { return svg('stop', { offset: i / (L.length - 1), 'stop-color': c }); })); }));
+  }
+  function glow(x, y, r, c, o) { var id = 'r' + c.substr(1) + Math.round((o || 0.12) * 100); return svg('g', {}, [svg('defs', {}, [svg('radialGradient', { id: id }, [svg('stop', { offset: 0, 'stop-color': c, 'stop-opacity': Math.min(0.85, (o || 0.12) * 5) }), svg('stop', { offset: 0.4, 'stop-color': c, 'stop-opacity': (o || 0.12) * 1.8 }), svg('stop', { offset: 1, 'stop-color': c, 'stop-opacity': 0 })])]), dot(x, y, r, 'url(#' + id + ')')]); }
+  function tier(top, bottom, w, fill) { var m = top + (bottom - top) * 0.62; return shape('M0 ' + top + 'C' + w * 0.22 + ' ' + m + ' ' + w * 0.62 + ' ' + (bottom - 3) + ' ' + w + ' ' + (bottom - 1) + 'Q0 ' + (bottom + 4) + ' ' + (-w) + ' ' + (bottom - 1) + 'C' + (-w * 0.62) + ' ' + (bottom - 3) + ' ' + (-w * 0.22) + ' ' + m + ' 0 ' + top + 'z', fill); }
   /* One marker, drawn upwards from 0,0. k: which girl. */
   function marker(v, k, done) {
-    var i, a, L = [];
+    var i, L = [], f;
     if (v === 'garden') {
-      L = [shape('M-1 0V' + (done ? -20 : -11) + 'H1V0zM0-2C-8-3-9-9-9-11C-3-10 0-7 0-2C0-7 3-10 9-11C9-9 8-3 0-2z', '#2c7a3d')];
-      if (!done) { return L.concat([shape('M0-17C-4-14-3-10 0-10S4-14 0-17z', '#9bd48c')]); }
-      if (!k) { return L.concat([shape('M-7-30C-9-21-5-17 0-17S9-21 7-30L3.5-25 0-32-3.5-25z', '#f0559f'), shape('M0-32C-3-26-3-20 0-17C3-20 3-26 0-32z', '#ff9cc8')]); }
-      for (i = 0; i < 6; i++) { a = i * Math.PI / 3; L.push(dot(5.4 * Math.cos(a), -24 + 5.4 * Math.sin(a), 3.7, '#3f7fe0')); }
-      return L.concat([dot(0, -24, 3.6, '#ffd54a')]);
+      L = [shape('M0 0C-1-8 1-14 0-' + (done ? 20 : 13), 'none', { stroke: '#3f9a57', 'stroke-width': 1.8, 'stroke-linecap': 'round' }), shape('M0-3C-5-4-8-7-9-12C-4-11-1-8 0-3zM0-5C4-6 7-8 8-12C4-11 1-9 0-5z', '#58b56c')];
+      if (!done) { return L.concat([shape('M0-21C-4-18-4-13 0-12C4-13 4-18 0-21z', '#a9dca0')]); }
+      if (!k) { return L.concat([shape('M0-33C-3-30-9-31-8-25C-7.500-20-4-18 0-18S7.500-20 8-25C9-31 3-30 0-33z', 'url(#gpink)'), shape('M0-32C-4-28-4-22 0-18.500C4-22 4-28 0-32z', '#ffc2de')]); }
+      for (i = 0; i < 8; i++) { L.push(svg('ellipse', { cx: 0, cy: -31, rx: 2.300, ry: 4.600, fill: i % 2 ? '#ffffff' : '#e3efff', transform: 'rotate(' + i * 45 + ' 0 -25)' })); }
+      return L.concat([dot(0, -25, 3.100, '#ffc83d')]);
     }
     if (v === 'pond') {
-      L = [shape('M0-5L11-8A12 6.5 0 1 1 5-11z', done ? '#4fae63' : '#3b8a5c')];
-      if (done) { L.push(shape('M0-6C-10-7-12-12-12-15C-8-15-5-13-4-12C-5-17-2-21 0-23C2-21 5-17 4-12C5-13 8-15 12-15C12-12 10-7 0-6z', k ? '#c9d8ff' : '#ff9fcb'), shape('M0-6C-5-9-4-15 0-19C4-15 5-9 0-6z', '#fff'), dot(0, -9, 1.8, '#ffd54a')); }
+      L = [svg('ellipse', { cx: 0, cy: -2, rx: 13, ry: 4.600, fill: 'url(#gpad)', 'fill-opacity': done ? 1 : 0.75 })];
+      if (done) {
+        f = k ? 'url(#gblue)' : 'url(#gpink)';
+        [-62, -36, 36, 62, -14, 14].forEach(function (a) { L.push(shape('M0 0C-5-5-4-13 0-17C4-13 5-5 0 0z', f, { transform: 'translate(0 -4) rotate(' + a + ')' })); });
+        L.push(shape('M0-4C-4-8-3.500-15 0-19C3.500-15 4-8 0-4z', '#fff', { 'fill-opacity': 0.9 }));
+      }
       return L;
     }
     if (v === 'stars') {
-      return done ? [dot(0, -10, 11, k ? '#8fc4ff' : '#ff9fd0', 0.28), shape('M0-23C1-13 3-11 13-10C3-9 1-7 0 3C-1-7-3-9-13-10C-3-11-1-13 0-23z', k ? '#d5e9ff' : '#ffd9ec')] : [dot(0, -10, 2.2, '#fff', 0.45)];
+      return done ? [glow(0, -10, 15, k ? '#8fc4ff' : '#ffb0da', 0.13), shape('M0-23C1-13 3-11 13-10C3-9 1-7 0 3C-1-7-3-9-13-10C-3-11-1-13 0-23z', k ? '#e2f0ff' : '#ffe6f3')] : [dot(0, -10, 1.900, '#fff', 0.5)];
     }
-    L = [shape('M-1.5 0V-5H1.5V0z', '#6b4630'), shape('M0-28L7-18H4L9-11H5L11-4H-11L-5-11H-9L-4-18H-7z', done ? '#2f9a5b' : '#33586b')];
-    if (done) { L.push(shape('M0-34L1.6-30 6-29.6 2.6-27 3.8-23 0-25.4-3.8-23-2.6-27-6-29.6-1.6-30z', '#ffd54a'), dot(-3, -14, 1.9, k ? '#7cc4ff' : '#ff7fb5'), dot(3.5, -16, 1.7, '#ffd54a'), dot(5, -7, 2, k ? '#7cc4ff' : '#ff7fb5'), dot(-5, -7, 1.8, '#fff')); }
+    f = done ? 'url(#gtree)' : 'url(#gcold)';
+    L = [done ? glow(0, -20, 22, '#ffe6a0', 0.07) : null, svg('ellipse', { cx: 0, cy: 0, rx: 11, ry: 2, fill: '#8fa3d8', 'fill-opacity': 0.4 }), shape('M-1.600 0V-5H1.600V0z', '#7a5a4a'), tier(-20, -3, 11.500, f), tier(-28, -12, 9, f), tier(-36, -21, 6.500, f),
+      shape('M0-36C1.300-31 3-28 4.600-25.500Q2-26.500 0-24.500T-4.400-25.500C-3-28-1.300-31 0-36z', '#fff', { 'fill-opacity': done ? 0.9 : 0.6 })];
+    if (done) { L.push(dot(0, -37, 2.600, '#ffd968'), glow(0, -37, 7, '#ffe6a0', 0.18), dot(-4, -15, 1.500, '#ffd968'), dot(3.500, -18, 1.400, k ? '#a9d6ff' : '#ff9fc8'), dot(5.500, -7, 1.600, '#ffd968'), dot(-5.500, -6.500, 1.500, k ? '#a9d6ff' : '#ff9fc8'), dot(0, -9.500, 1.500, '#fff')); }
     return L;
   }
-  function cloud(x, y, n) { return shape('M' + x + ' ' + y + 'a' + 11 * n + ' ' + 11 * n + ' 0 0 1 ' + 20 * n + '-' + 6 * n + 'a' + 14 * n + ' ' + 14 * n + ' 0 0 1 ' + 25 * n + ' ' + 3 * n + 'a' + 10 * n + ' ' + 10 * n + ' 0 0 1 ' + 3 * n + ' ' + 18 * n + 'h-' + 46 * n + 'a' + 8 * n + ' ' + 8 * n + ' 0 0 1-' + 2 * n + '-' + 15 * n + 'z', '#fff', { 'fill-opacity': 0.6 }); }
-  function house(x, y, n, wall, roof, lit) {
-    return svg('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + n + ')' }, [shape('M-16 0V-18H16V0z', wall), shape('M-21-16L0-34 21-16z', roof), shape('M8-26V-36H13V-22z', roof), shape('M-4 0V-11H4V0z', '#7a4a2c'), shape('M-13-14H-7V-8H-13zM7-14H13V-8H7z', lit)]);
+  function cloud(x, y, n, o) {
+    return svg('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + n + ')', 'fill-opacity': o || 0.85 }, [shape('M-34 8C-46 8-46-6-34-7C-34-20-16-24-9-14C-2-26 20-22 20-8C32-10 38 8 24 8z', '#fff')]);
   }
-  function hill(w, h, top, sway, fill) { return shape('M0 ' + top + 'Q' + w * 0.22 + ' ' + (top - sway) + ' ' + w * 0.5 + ' ' + top + 'T' + w + ' ' + (top - sway * 0.3) + 'V' + h + 'H0z', fill); }
-  function fish(x, y, n, c) { return svg('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + n + ')' }, [shape('M-16 0C-10-8 6-8 14 0C6 8-10 8-16 0zM-13 0L-25-7C-22-2-22 2-25 7z', c), shape('M-4-5.6C2-6.5 4-5 5-4C2 0-2 1-6 0z', '#fff'), dot(9, -1.5, 1.2, '#1c2b2a')]); }
+  function house(x, y, n, wall, roof, lit, snow) {
+    return svg('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + n + ')' }, [lit ? glow(0, -9, 32, '#ffd98a', 0.07) : null, shape('M10-24V-36Q10-37 11-37H14Q15-37 15-36V-18z', roof), shape('M-16 0V-18L0-31 16-18V0z', wall), shape('M-21.500-15.500Q-23-17-21-18.500L-2-33.500Q0-35 2-33.500L21-18.500Q23-17 21.500-15.500Q20-14 18-15.500L0-29.500-18-15.500Q-20-14-21.500-15.500z', snow ? '#fff' : roof),
+      shape('M-3.500 0V-8A3.500 3.500 0 0 1 3.500-8V0z', '#8a5a44'), svg('rect', { x: -12.500, y: -14, width: 6, height: 7, rx: 1.500, fill: lit || '#cfeaff' }), svg('rect', { x: 6.500, y: -14, width: 6, height: 7, rx: 1.500, fill: lit || '#cfeaff' })]);
+  }
+  function hill(w, h, top, sway, fill) { return shape('M0 ' + top + 'C' + w * 0.18 + ' ' + (top - sway) + ' ' + w * 0.34 + ' ' + (top - sway) + ' ' + w * 0.52 + ' ' + top + 'S' + w * 0.84 + ' ' + (top - sway * 0.7) + ' ' + w + ' ' + (top - sway * 0.25) + 'V' + h + 'H0z', fill); }
+  function bush(x, y, n, f) { return svg('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + n + ')' }, [shape('M-1.800 0L-1-14H1L1.800 0z', '#8a6a4f'), shape('M0-40C12-40 17-30 14-21C12-13 5-10 0-10S-12-13-14-21C-17-30-12-40 0-40z', f)]); }
+  function fish(x, y, n, c) { return svg('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + n + ')', 'fill-opacity': 0.9 }, [shape('M-15 0C-9-7 6-7 14 0C6 7-9 7-15 0zM-12 0C-17-3-21-6-25-6C-22-2-22 2-25 6C-21 6-17 3-12 0z', c), shape('M-3-4.800C1-5.200 4-4.500 5-3C2 0-2 1-6 0z', '#fff', { 'fill-opacity': 0.8 })]); }
   function topPicture(w, h) {
-    var v = viewNow(), p = phase(), a = [], dark = p === 'night', g = h - 58, i, names = [];
+    var v = viewNow(), p = phase(), dark = p === 'night', g = h - 58, i, names = [], y, C = {
+      garden: dark ? [['sky', '#1d2a63', '#4a5fa8', '#9fa9d8'], ['far', '#4d6b8c', '#3d5a78'], ['near', '#3b7a5c', '#2a5c48'], ['leaf', '#3f8560', '#2d6a4b']] : p === 'dusk' ? [['sky', '#ff9e7a', '#ffc9a0', '#ffe9cf'], ['far', '#c79bb0', '#a98aa8'], ['near', '#86b878', '#5f9a62'], ['leaf', '#8dbb6e', '#5f9a5c']] : [['sky', '#7cc8fb', '#bfe5ff', '#f3fbff'], ['far', '#b9e3cf', '#98d1b0'], ['near', '#93d58a', '#62b96c'], ['leaf', '#86cf7e', '#4fa964']],
+      pond: [['sky', '#23407f', '#3f69ad', '#6fa3c9'], ['pad', '#7fd08a', '#3f9a68'], ['blue', '#f2f6ff', '#a9c4ff']],
+      stars: [['sky', '#0f1238', '#2a2f78', '#6a5fae'], ['far', '#3c3f8c', '#2b2e6e'], ['near', '#242658', '#14153a'], ['tent', '#ffb46b', '#f0803f']],
+      snow: [['sky', '#1e2a62', '#5a68b4', '#e6b7c9'], ['peak', '#d9e2fa', '#8f9fd6'], ['far', '#c9d5f6', '#aebfec'], ['near', '#ffffff', '#d5e0fa'], ['tree', '#4fb37c', '#2a7f5a'], ['cold', '#a9bfe0', '#7f9cc9']]
+    }[v].concat([['pink', '#ff9cc8', '#f0559f']]), a = [shades(C), svg('rect', { width: w, height: h, fill: 'url(#gsky)' })];
     if (v === 'garden') {
-      a.push(dot(w * 0.3, p === 'day' ? h * (w < 600 ? 0.52 : 0.3) : g - 14, p === 'day' ? 22 : 34, dark ? '#ffe9a8' : '#fff3b0', 0.95), cloud(w * 0.08, h * 0.5, 0.9), cloud(w * 0.68, h * 0.46, 1.1));
-      a.push(hill(w, h, g - 8, 34, dark ? '#2b4a5c' : '#9fd3a8'), shape('M' + w * 0.36 + ' ' + (g + 4) + 'Q' + w * 0.5 + ' ' + (g - 20) + ' ' + w * 0.64 + ' ' + (g + 4) + 'z', dark ? '#3f62a8' : '#bfe6ff'));
-      a.push(shape('M' + (w * 0.46 - 9) + ' ' + (g - 5) + 'h18l-4 5h-10zM' + w * 0.46 + ' ' + (g - 7) + 'v-15l9 13z', '#fff'));
-      a.push(hill(w, h, g + 6, 10, dark ? '#2f6b46' : '#6cbf6a'), house(w * 0.56, g + 2, 1, '#fff4e0', '#5b3cc4', dark ? '#ffd54a' : '#8fd3ff'));
+      y = p === 'day' ? h * (w < 600 ? 0.3 : 0.26) : g - 16;
+      a.push(glow(w * 0.6, y, 60, dark ? '#fff0c0' : '#fff6cc', 0.16), dot(w * 0.6, y, 20, dark ? '#fff0c0' : '#ffe07a'), cloud(w * 0.34, h * 0.36, 0.9), cloud(w * 0.76, h * 0.56, 0.7, 0.6), cloud(w * 0.08, h * 0.62, 0.6, 0.5));
+      a.push(hill(w, h, g - 6, 34, 'url(#gfar)'), hill(w, h, g + 8, 12, 'url(#gnear)'), bush(w * 0.36, g + 6, 1, 'url(#gleaf)'), bush(w * 0.41, g + 8, 0.75, 'url(#gleaf)'), house(w * 0.5, g + 8, 1.050, '#fff7ea', '#e58a6a', dark ? '#ffe08a' : ''), bush(w * 0.6, g + 9, 0.9, 'url(#gleaf)'));
     } else if (v === 'pond') {
-      for (i = 0; i < 12; i++) { a.push(svg('ellipse', { cx: (i * 0.29 + 0.05) % 1 * w, cy: h * 0.42 + (i * 37) % (h * 0.55), rx: 34 + i % 4 * 12, ry: 7, fill: i % 2 ? '#4a6fc4' : '#223b7c', 'fill-opacity': 0.5 })); }
-      a.push(fish(w * 0.2, h * 0.6, 1, '#ff8a3d'), fish(w * 0.52, h * 0.7, 1.15, '#ffb03a'), svg('g', { transform: 'translate(' + w * 1.6 + ' 0) scale(-1 1)' }, [fish(w * 0.8, h * 0.56, 0.9, '#ff6b4a')]));
+      a.push(glow(w * 0.6, h * 0.3, 46, '#fff3cf', 0.13), dot(w * 0.6, h * 0.3, 15, '#fff6dc'));
+      for (i = 0; i < 9; i++) { a.push(svg('ellipse', { cx: w * 0.6 + (i % 2 ? 5 : -5), cy: h * 0.52 + i * h * 0.05, rx: 26 - i * 2, ry: 1.600, fill: '#fff6dc', 'fill-opacity': 0.4 - i * 0.03 })); }
+      for (i = 0; i < 10; i++) { a.push(svg('ellipse', { cx: (i * 0.29 + 0.05) % 1 * w, cy: h * 0.5 + (i * 37) % (h * 0.45), rx: 30 + i % 4 * 14, ry: 1.400, fill: '#fff', 'fill-opacity': 0.13 })); }
+      a.push(fish(w * 0.2, h * 0.62, 0.9, '#ff9d5c'), fish(w * 0.45, h * 0.7, 1, '#ffb866'), svg('g', { transform: 'translate(' + w * 1.6 + ' 0) scale(-1 1)' }, [fish(w * 0.78, h * 0.6, 0.8, '#ff8466')]));
     } else {
-      for (i = 0; i < 46; i++) { a.push(dot((i * 173) % 997 / 997 * w, (i * 47) % 101 / 101 * (g - 6), 0.8 + i % 3 * 0.4, '#fff', 0.3 + i % 4 * 0.12)); }
+      for (i = 0; i < 40; i++) { a.push(dot((i * 173) % 997 / 997 * w, (i * 47) % 101 / 101 * (g - 20), 0.6 + i % 3 * 0.35, '#fff', 0.25 + i % 4 * 0.12)); }
+      y = h * (w < 600 ? 0.3 : 0.24);
       if (v === 'stars') {
-        a.push(shape('M' + w * 0.3 + ' ' + h * (w < 600 ? 0.4 : 0.12) + 'a20 20 0 1 0 17 31a16 16 0 1 1-17-31z', '#ffe9a8'), hill(w, h, h - 26, 26, '#2a2f78'), hill(w, h, h - 10, 10, '#141440'));
-        a.push(shape('M' + (w * 0.5 - 15) + ' ' + (h - 6) + 'l15-22 15 22z', '#ff9a4a'), shape('M' + (w * 0.5 - 5) + ' ' + (h - 6) + 'l5-13 5 13z', '#ffe08a'));
+        a.push(glow(w * 0.6, y, 50, '#fff0c0', 0.09), shape('M' + (w * 0.6 + 4) + ' ' + (y - 17) + 'a17 17 0 1 0 13 26a14 14 0 1 1-13-26z', '#fff0c0'), hill(w, h, h - 24, 30, 'url(#gfar)'), hill(w, h, h - 10, 10, 'url(#gnear)'));
+        a.push(glow(w * 0.5, h - 14, 36, '#ffc27a', 0.1), shape('M' + (w * 0.5 - 17) + ' ' + (h - 6) + 'Q' + (w * 0.5 - 4) + ' ' + (h - 18) + ' ' + w * 0.5 + ' ' + (h - 31) + 'Q' + (w * 0.5 + 4) + ' ' + (h - 18) + ' ' + (w * 0.5 + 17) + ' ' + (h - 6) + 'z', 'url(#gtent)'), shape('M' + (w * 0.5 - 5) + ' ' + (h - 6) + 'Q' + (w * 0.5 - 1) + ' ' + (h - 13) + ' ' + w * 0.5 + ' ' + (h - 21) + 'Q' + (w * 0.5 + 1) + ' ' + (h - 13) + ' ' + (w * 0.5 + 5) + ' ' + (h - 6) + 'z', '#ffe6a8'));
       } else {
-        a.push(hill(w, h, g - 6, 30, '#5a5fae'), hill(w, h, g + 8, 10, '#e8eefc'));
-        a.push(house(w * 0.4, g + 12, 0.85, '#ffb08a', '#8a3b5e', '#ffe08a'), house(w * 0.5, g + 14, 1.05, '#fff0dc', '#5b3cc4', '#ffd54a'), house(w * 0.6, g + 12, 0.85, '#9fd0c4', '#2f5d7c', '#ffe08a'));
-        a.push(shape('M0 1Q' + w * 0.25 + ' 12 ' + w * 0.5 + ' 2T' + w + ' 1', 'none', { stroke: '#8f8ad0', 'stroke-width': 1 }));
-        for (i = 0; i < 16; i++) { a.push(dot((i + 0.5) / 16 * w, i % 8 > 1 && i % 8 < 6 ? (i < 8 ? 9 : 3) : 5, 3, ['#ff7fb5', '#ffd54a', '#7cc4ff', '#8fe0a0'][i % 4])); }
+        a.push(glow(w * 0.6, y, 50, '#fff3d6', 0.12), dot(w * 0.6, y, 16, '#fff6e2'));
+        a.push(shape('M0 ' + (g + 6) + 'L' + w * 0.1 + ' ' + (g - 22) + 'Q' + w * 0.12 + ' ' + (g - 28) + ' ' + w * 0.14 + ' ' + (g - 22) + 'L' + w * 0.24 + ' ' + (g - 2) + 'L' + w * 0.33 + ' ' + (g - 34) + 'Q' + w * 0.35 + ' ' + (g - 40) + ' ' + w * 0.37 + ' ' + (g - 34) + 'L' + w * 0.52 + ' ' + g + 'L' + w * 0.66 + ' ' + (g - 26) + 'Q' + w * 0.68 + ' ' + (g - 31) + ' ' + w * 0.7 + ' ' + (g - 26) + 'L' + w * 0.8 + ' ' + (g - 4) + 'L' + w * 0.88 + ' ' + (g - 30) + 'Q' + w * 0.9 + ' ' + (g - 36) + ' ' + w * 0.92 + ' ' + (g - 30) + 'L' + w + ' ' + (g - 6) + 'V' + h + 'H0z', 'url(#gpeak)', { 'fill-opacity': 0.55 }));
+        a.push(hill(w, h, g + 2, 16, 'url(#gfar)'), hill(w, h, g + 14, 9, 'url(#gnear)'), house(w * 0.5 - Math.max(w * 0.08, 42), g + 15, 0.8, '#f3c6b4', '#a8607a', '#ffe39a', 1), house(w * 0.5, g + 18, 1, '#fff1e0', '#7a62c4', '#ffe39a', 1), house(w * 0.5 + Math.max(w * 0.08, 42), g + 15, 0.8, '#bcd8dc', '#4d7f9c', '#ffe39a', 1));
       }
     }
     S.kids.slice(0, 2).forEach(function (c, k) {
@@ -928,16 +988,27 @@ form { margin: 0; }
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(a).then(function () { say('Copied'); }, old); } else { old(); }
     })]);
   }
+  /* The next big day, in sleeps. In a school break it is the first day back. */
+  function nextBig() {
+    var t = now(), h = HOLIDAYS.filter(function (x) { return gap(x[0], x[1]) >= 6 && t >= x[0] && t <= x[1]; })[0], back = h ? addDays(h[1], 1) : '', e = coming(120).filter(function (x) { return x.e.Repeats !== 'Weekly' && x.e.Repeats !== 'Monthly'; })[0], n, what;
+    if (back && (!e || gap(t, back) <= e.n)) { n = gap(t, back); what = 'Back to school'; } else if (e) { n = e.n; what = e.e.Title; } else { return ''; }
+    return n ? what + ' in ' + (n === 1 ? '1 sleep' : n + ' sleeps') : what + ' today!';
+  }
   function header() {
-    var d = new Date(), w = S.weather, c = el('div', 'clock', d.getHours() + ':' + two(d.getMinutes())), t = newsNow(), nw = el('div', 'news', t); c.id = 'clock'; nw.id = 'news';
+    var d = new Date(), w = S.weather, c = el('div', 'clock', d.getHours() + ':' + two(d.getMinutes())), t = newsNow(), nw = el('div', 'news', t), big = nextBig(), date = DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; c.id = 'clock'; nw.id = 'news';
     if (!t) { nw.style.display = 'none'; }
-    var one = oneScreen(), wide = window.innerWidth > window.innerHeight, v = viewNow();
-    var ph = one ? Math.round((window.innerHeight - 60) * (wide ? 0.28 : 0.21)) - 10 : 230;
-    return el('div', 'head' + (v === 'garden' ? '' : ' deep') + (v === 'pond' ? ' pond' : ''), [topPicture(window.innerWidth - (one ? 20 : 24), ph), el('div', 'cells', [
-      el('div', 'brand', [logo(), el('div', 'nm', S.name || 'Our Nest'), el('div', 'hi', greeting())]),
-      el('div', 'mid', [c, el('div', 'date', DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()])]),
-      el('div', 'sky', w ? [el('div', 'temp', w.now + '\u00b0C'), el('div', '', sky(w.code) + ', ' + w.min + '\u00b0 to ' + w.max + '\u00b0'),
-        el('div', '', 'Tomorrow ' + w.tmax + '\u00b0, ' + sky(w.tcode).toLowerCase())] : [])]), nw]);
+    var one = oneScreen(), wide = window.innerWidth > window.innerHeight, v = viewNow(), deep = v === 'garden' && phase() !== 'night' ? '' : ' deep';
+    var ph = one ? Math.round(window.innerHeight * (wide ? 0.3 : 0.24)) - 10 : 190, chip = big ? el('div', 'chip', big) : null;
+    if (one) {
+      return el('div', 'head' + deep, [topPicture(window.innerWidth - 20, ph), el('div', 'cells', [
+        el('div', '', [c, el('div', 'date', date)]),
+        el('div', 'mid', [el('div', 'brand', [logo(), el('span', 'nm', S.name || 'Our Nest')]), chip]),
+        el('div', 'sky', w ? [el('div', 'temp', w.now + '\u00b0'), el('div', 'date', sky(w.code) + ', ' + w.min + '\u00b0 to ' + w.max + '\u00b0'), el('div', '', 'Tomorrow ' + w.tmax + '\u00b0, ' + sky(w.tcode).toLowerCase())] : [])]), nw]);
+    }
+    nw.className = 'news below';
+    return el('div', '', [el('div', 'head' + deep, [topPicture(window.innerWidth, ph), el('div', 'cells', [
+      el('div', '', [el('div', 'hi', greeting()), el('div', 'date', date), chip]),
+      el('div', 'sky', w ? [el('div', 'temp', w.now + '\u00b0'), el('div', '', sky(w.code)), el('div', '', w.min + '\u00b0 to ' + w.max + '\u00b0')] : [])])]), nw]);
   }
   function pinBox(why) {
     var p = input('password', 'PIN'), bad = el('p', '', ''); p.pattern = '[0-9]*'; p.setAttribute('inputmode', 'numeric'); p.setAttribute('autocomplete', 'off');
@@ -953,23 +1024,25 @@ form { margin: 0; }
   /* ---------- Pages ---------- */
   var views = {
     Today: function () {
-      var m = menuRows(), ev = comingRows(120), buy = S.Groceries.filter(function (g) { return !g.Bought; }), cl = classes('', dayName(now()));
+      var wall = ROLE === 'family' && oneScreen(), m = menuRows(), ev = comingRows(120), buy = S.Groceries.filter(function (g) { return !g.Bought; });
+      /* From 4 PM, tomorrow's classes, so the bags are packed the evening before. */
+      var next = new Date().getHours() >= 16, day = next ? addDays(now(), 1) : now(), cl = classes('', dayName(day));
       var P = {
-        kid0: kidTile(0), kid1: kidTile(1),
+        kids2: kidsTile(),
         menu: tile('menu', "Today's menu", m.length ? m : none('Not planned yet.'), 'Plan'),
-        classes: tile('classes', 'Classes today', some(cl.map(function (x) { return item(x.Child + ': ' + x.What, '', clock12(x.Start)); }), 'No classes today.'), 'Plan'),
-        buy: tile('buy', 'To buy', some(buy.map(function (g) { return check(g.Item, false, function () { set('Groceries', { ID: g.ID, Bought: 'Yes' }); }); }), 'The list is empty.'), 'Shopping'),
-        stars: tile('stars', 'Stars graph', [starChart()], 'Kids'),
+        classes: tile('classes', next ? 'Classes tomorrow' : 'Classes today', some(cl.map(function (x) { return item(x.Child + ': ' + x.What, x.Place || '', clock12(x.Start)); }), next ? 'No classes tomorrow.' : 'No classes today.'), 'Plan'),
+        buy: tile('buy', 'To buy', some(buy.map(function (g) { return wall ? item(g.Item) : check(g.Item, false, function () { set('Groceries', { ID: g.ID, Bought: 'Yes' }); }); }), 'The list is empty.'), 'Shopping'),
+        stars: tile('stars', 'Stars this week', [starChart()], 'Kids'),
         coming: tile('coming', 'Coming up', some(ev, 'Nothing soon.'), 'Plan'),
-        word: wordTile()
+        word: wordTile(), thought: thoughtTile(), dubai: dubaiTile(), puzzle: puzzleTile()
       };
       var wide = window.innerWidth > window.innerHeight, at = wide ? LAND : PORT;
       if (!oneScreen()) {
-        return [header(), sayBox()].concat(['kid0', 'kid1', 'stars', 'menu', 'classes', 'coming', 'buy', 'word'].map(function (k) { return P[k]; }));
+        return [header(), P.kids2, sayBox()].concat(['menu', 'classes', 'coming', 'buy', 'stars', 'dubai', 'word', 'thought', 'puzzle'].map(function (k) { return P[k]; }));
       }
       var d = el('div', 'dash', [el('div', 't', [header()])].concat(Object.keys(at).map(function (k) { return P[k] ? place(el('div', 't', [P[k]]), at[k]) : null; })));
-      place(d.firstChild, [0, 0, 100, wide ? 28 : 21]);
-      d.style.height = (window.innerHeight - byId('tabs').offsetHeight - byId('net').offsetHeight) + 'px';
+      place(d.firstChild, [0, 0, 100, wide ? 30 : 24]);
+      d.style.height = (window.innerHeight - (wall ? 0 : byId('tabs').offsetHeight) - byId('net').offsetHeight) + 'px';
       return [d];
     },
 
@@ -1081,7 +1154,7 @@ form { margin: 0; }
     More: function () {
       var who = pick(S.parents.concat(['Anyone']), 'Who'), nf = pick(['Everyone'].concat(S.kids), 'For');
       return [el('div', 'cols', [
-        el('div', 'col', [box('Family to-do list', [addLine('Add a job', function (v) { set('Todos', { ID: uid(), Task: v, Who: who.value, Done: '' }); }), labelled('For', who)].concat(S.Todos.map(todoRow)))]),
+        el('div', 'col', [PHONE() ? el('button', 'box link', [icon('Money', '#1f7f49'), el('b', '', 'Money and budget')], function () { go('Money'); }) : null, box('Family to-do list', [addLine('Add a job', function (v) { set('Todos', { ID: uid(), Task: v, Who: who.value, Done: '' }); }), labelled('For', who)].concat(S.Todos.map(todoRow)))]),
         el('div', 'col', [box('Messages', [addLine('Write a message', function (v) { set('Notices', { ID: uid(), For: nf.value, Message: v }); }), labelled('For', nf)].concat(S.Notices.map(function (x) {
           return item(x.Message, 'For ' + x.For, '', xBtn('message', function () { del('Notices', x.ID); }));
         }))), siriBox(), pictureBox()])]), GAS ? null : smartHome()];
@@ -1212,12 +1285,43 @@ form { margin: 0; }
   /* The family screen shows the three languages in turn. */
   function wordTile() {
     var turn = Math.floor(new Date().getTime() / 2e4) % 6, n = turn % 3, k = turn > 2 ? 1 : 0, w = wordOn(n, k, now());
-    var main = [el('div', 'soft', (S.kids[k] ? S.kids[k] + "'s " : '') + LANGS[n][0] + ' word'), el('div', 'w', w[0] + (w[1] ? '  (' + w[1] + ')' : '')), el('div', '', w[2]), n ? el('div', n === 2 ? 'rtl' : '', w[3]) : null];
-    return el('div', 'tile word', [el('div', '', main), S.thought ? el('div', 'th', [el('div', 'soft', 'Thought of the day'), el('div', '', S.thought)]) : null]);
+    return tile('word', 'Word of the day', [el('div', 'soft', (S.kids[k] ? S.kids[k] + "'s " : '') + LANGS[n][0] + ' word'), el('div', 'w', w[0] + (w[1] ? '  (' + w[1] + ')' : '')), el('div', '', w[2]), n ? el('div', n === 2 ? 'rtl' : '', w[3]) : null]);
+  }
+  function thoughtTile() { return S.thought ? tile('thought', 'Thought of the day', [el('div', 'th', S.thought)]) : null; }
+  /* What is on in Dubai. The list is a small public file on the same site. */
+  var dubai = [], dubaiDay = '';
+  window.nestDubai = function (L) { dubai = L; if (S && tab === 'Today' && !KIDS && !dirty) { draw(); } };
+  function loadDubai() {
+    if (!HOSTED || KIDS || dubaiDay === now()) { return; }
+    dubaiDay = now(); var s1 = document.createElement('script');
+    s1.src = 'dubai.js?d=' + dubaiDay; s1.onerror = function () { dubaiDay = ''; }; s1.onload = function () { if (s1.parentNode) { s1.parentNode.removeChild(s1); } }; document.body.appendChild(s1);
+  }
+  function dubaiTile() {
+    var t = now(), L = dubai.filter(function (x) { return x[1] >= t && gap(t, x[0]) <= 30; }).sort(function (a, b) { var p = Math.max(gap(t, a[0]), 0), q = Math.max(gap(t, b[0]), 0); return p - q || gap(t, a[1]) - gap(t, b[1]); });
+    /* Soonest first; the ones that run for months come last. */
+    L = L.filter(function (x) { return gap(x[0], x[1]) < 90; }).concat(L.filter(function (x) { return gap(x[0], x[1]) >= 90; }));
+    if (!L.length) { return oneScreen() ? tile('dubai', "What's on in Dubai", none('Nothing on the list just now.')) : null; }
+    return tile('dubai', "What's on in Dubai", L.slice(0, 5).map(function (x) { return item(x[2], x[3] + ', ' + (x[0] === x[1] ? nice(x[0]) : x[0] <= t ? 'until ' + nice(x[1]) : nice(x[0]) + ' to ' + nice(x[1]))); }));
+  }
+  var PUZZLES = ['What comes next? 2, 4, 8, 16, ...|32. Each number doubles.', 'What has hands but cannot clap?|A clock.', 'I am an odd number. Take away one letter and I become even. What am I?|Seven. Take away the S.', 'What comes next? 1, 4, 9, 16, ...|25. They are 1\u00d71, 2\u00d72, 3\u00d73, 4\u00d74, 5\u00d75.',
+    'What gets wetter the more it dries?|A towel.', 'A farmer has 17 sheep. All but 9 run away. How many are left?|9.', 'Which word becomes shorter when you add two letters to it?|Short. Add E and R.', 'Two mothers and two daughters share 3 dosas. Each gets a whole one. How?|They are three people: grandmother, mother and daughter.',
+    'What has keys but opens no door?|A piano.', 'Use 2, 3 and 4 once each to make 10.|2 \u00d7 3 + 4 = 10.', 'What comes next? 1, 1, 2, 3, 5, 8, ...|13. Add the last two numbers.', 'What has many teeth but cannot bite?|A comb.', 'A snail climbs 3 metres each day and slips 1 metre each night. The wall is 5 metres. On which day does it reach the top?|Day 2. After one day and night it is at 2 metres, and 2 + 3 = 5.',
+    'What can you catch but never throw?|A cold.', 'What comes next? J, F, M, A, M, ...|J, for June. They are the months.', 'I have cities but no houses, and rivers but no water. What am I?|A map.', 'How many legs do 3 cats and 2 birds have together?|16. That is 12 + 4.', 'What goes up but never comes down?|Your age.',
+    'A bat and a ball cost 11 dirhams. The bat costs 10 more than the ball. How much is the ball?|Half a dirham. The bat is 10 and a half.', 'What is full of holes but still holds water?|A sponge.', 'What comes next? O, T, T, F, F, S, S, ...|E, for eight. One, two, three, four...', 'Rearrange the letters of LISTEN to make a word that means quiet.|SILENT.',
+    'If yesterday was two days before Friday, what day is today?|Thursday.', 'What has a neck but no head?|A bottle.', 'How many squares are there in a 2 by 2 grid?|5. Four small ones and the big one.', 'The more you take, the more you leave behind. What are they?|Footsteps.', 'What comes next? 3, 6, 12, 24, ...|48. Each number doubles.',
+    'Which month has 28 days?|All of them!', 'I am tall when I am young and short when I am old. What am I?|A candle.', 'What number is the same as the number of letters in its name?|Four.', 'What word reads the same forwards and backwards and means the middle of the day?|Noon.'];
+  var solved = '';
+  function puzzleBox() {
+    var p = PUZZLES[gap('2026-01-01', now()) % PUZZLES.length].split('|'), show = solved === now();
+    return box("Today's puzzle", [el('div', 'say2', p[0]), show ? el('div', 'note', p[1]) : el('button', 'alt', 'Show the answer', function () { solved = now(); draw(); })]);
+  }
+  function puzzleTile() {
+    var p = PUZZLES[gap('2026-01-01', now()) % PUZZLES.length].split('|'), show = solved === now();
+    return el('div', 'tile puzzle', [el('button', 'peek', show ? 'Puzzle' : 'Answer', function () { solved = show ? '' : now(); draw(); }), heading('puzzle', "Today's puzzle"), el('div', 'th', show ? p[1] : p[0])]);
   }
   function turnWord() {
     var old = document.querySelector('.tile.word');
-    if (old && tab === 'Today' && !KIDS) { old.parentNode.replaceChild(wordTile(), old); fit(); }
+    if (old && tab === 'Today' && !KIDS && !dirty) { old.parentNode.replaceChild(wordTile(), old); fit(); }
   }
   function taskLike(re) { return tasksFor(child).filter(function (t) { return re.test(t.Task) && !starOf(t, now()); })[0]; }
   /* Spelling: tap the mixed-up letters in the right order. Five words a round. */
@@ -1400,7 +1504,7 @@ form { margin: 0; }
   function learnPage() {
     var n = Math.min(3, doneList().length), t = tasksFor(child).filter(function (x) { return /^learning time/i.test(x.Task); })[0];
     return [t ? el('div', 'note', starOf(t, now()) ? 'Learning time is done today ' + STAR : 'Learning time: ' + n + ' of 3 done. Pick any three things below.') : null, quizBox(), storyBox(),
-      el('div', 'cols', [el('div', 'col', [mathsBox(), spellBox(), twistBox(), breathBox()]), el('div', 'col', [readBox(0), readBox(1), readBox(2)])])];
+      el('div', 'cols', [el('div', 'col', [mathsBox(), spellBox(), twistBox(), breathBox()]), el('div', 'col', [puzzleBox(), readBox(0), readBox(1), readBox(2)])])];
   }
   function readBox(n) {
     var L = LANGS[n], w = dayWord(n), rtl = n === 2 ? ' rtl' : '', t = taskLike([/english/i, /hindi/i, /arabic/i][n]), id = 'read' + n;
@@ -1581,6 +1685,16 @@ form { margin: 0; }
     var h = byId(id); while (h.firstChild) { h.removeChild(h.firstChild); }
     nodes.forEach(function (n) { if (n) { h.appendChild(n); } });
   }
+  /* Phones get the menu at the bottom. */
+  function PHONE() { return !KIDS && window.innerWidth < 700; }
+  /* On the wall screen the menu stays hidden. A touch brings it in for eight seconds. */
+  var menuTimer;
+  function hideMenu() { clearTimeout(menuTimer); byId('tabs').className = byId('tabs').className.replace(' in', ''); }
+  function showMenu() { if (!/ wall/.test(document.body.className)) { return; } hideMenu(); byId('tabs').className += ' in'; menuTimer = setTimeout(hideMenu, 8000); }
+  document.addEventListener('click', function (e) {
+    var x = e.target; while (x && x !== document) { if (x.id === 'tabs' || x.id === 'night' || x.id === 'pop' || x.className === 'peek') { return; } x = x.parentNode; }
+    setTimeout(showMenu, 0);
+  }, true);
   function draw() {
     dirty = false; shownDay = now();
     if (HOSTED && !CFG.key) { fill('tabs', []); document.body.className = 'fam'; fill('page', [pairPage()]); return; }
@@ -1591,10 +1705,15 @@ form { margin: 0; }
       fill('page', kidsPage());
       fill('tabs', S.kids.map(function (c) { var b = el('button', c === child ? 'on' : '', c, function () { child = c; store(); draw(); }); b.style.width = 100 / S.kids.length + '%'; return b; }));
     } else {
-      fill('tabs', TABS.map(function (t) { return el('button', t === tab ? 'on' : '', t, function () { go(t); }); }));
+      fill('tabs', TABS.filter(function (t) { return !(PHONE() && t === 'Money'); }).map(function (t) {
+        var on = t === tab || (PHONE() && t === 'More' && tab === 'Money');
+        return el('button', on ? 'on' : '', [icon(t, 'currentColor', 25), el('span', '', t === 'Today' ? 'Home' : t)], function () { go(t); });
+      }));
       fill('page', views[tab]());
     }
-    document.body.className = KIDS ? document.body.className : 'fam tab' + tab + (tab === 'Today' && oneScreen() ? ' one' + (window.innerHeight < (window.innerWidth > window.innerHeight ? 720 : 960) ? ' short' : '') : '');
+    document.body.className = KIDS ? document.body.className : 'fam tab' + tab + (tab === 'Today' && oneScreen() ? ' one' + (window.innerHeight < (window.innerWidth > window.innerHeight ? 700 : 940) ? ' short' : '') : '');
+    if (!KIDS && ROLE === 'family' && tab === 'Today' && oneScreen()) { document.body.className += ' wall'; }
+    if (PHONE()) { document.body.className += ' ph'; }
     shownPhase = phase(); document.body.className += ' p-' + shownPhase;
     fit();
     drawn = JSON.stringify(S);
@@ -1637,11 +1756,11 @@ form { margin: 0; }
     if (token && !open()) { lock(); if (tab === 'Money' || tab === 'Kids') { draw(); } }
     if (S && (shownDay !== now() || shownPhase !== phase()) && !dirty) { draw(); }
     if (c) { c.firstChild.nodeValue = d.getHours() + ':' + two(d.getMinutes()); }
-    night(); if (Math.floor(d.getTime() / 2e4) !== wordTurn) { wordTurn = Math.floor(d.getTime() / 2e4); turnWord(); }
+    loadDubai(); night(); if (Math.floor(d.getTime() / 2e4) !== wordTurn) { wordTurn = Math.floor(d.getTime() / 2e4); turnWord(); }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
-  var BUILD = '31a2a6d7ce5f', latest = '';
+  var BUILD = 'd376839eff1a', latest = '';
   window.nestLatest = function (v) { latest = v; takeUpdate(); };
   function takeUpdate() {
     if (!latest || latest === BUILD || location.search.indexOf(latest) > 0 || dirty || queue.length || byId('pop').style.display === 'block') { return; }
@@ -1658,7 +1777,7 @@ form { margin: 0; }
     if (CFG.key && !/k=[0-9a-f]{64}/.test(location.hash)) { location.replace('#k=' + CFG.key); }
     setTimeout(lookForUpdate, 2e4); setInterval(lookForUpdate, 18e5); setInterval(takeUpdate, 6e4);
   }
-  draw(); showNet(); sync(); night();
+  draw(); showNet(); sync(); night(); loadDubai();
 }());
 </script>
 </body>
