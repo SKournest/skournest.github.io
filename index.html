@@ -281,6 +281,34 @@ form { margin: 0; }
       }), bad]);
   }
 
+  /* ---------- Approved devices ---------- */
+  /* A link alone opens nothing. Each device has a token of its own, and a parent approves it once with a code from the email. */
+  var gate = null, devTok = '';
+  function devName() { return 'nest_dev_' + String(CFG.key || '').substr(0, 8); }
+  function myDev() { if (!devTok) { try { devTok = localStorage.getItem(devName()) || ''; } catch (e) { devTok = ''; } } return devTok; }
+  function keepDev(d) { devTok = d; try { localStorage.setItem(devName(), d); } catch (e) { say('Turn off Private Browsing, or this device will be asked again'); } }
+  function whatDevice() {
+    var u = navigator.userAgent, a = /iPad/.test(u) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android phone' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows computer' : 'Other device';
+    return a + (navigator.standalone ? ', Home Screen icon' : ', browser');
+  }
+  function base() { return CFG.url + '?k=' + CFG.key + '&d=' + myDev() + '&'; }
+  function gatePage() {
+    if (gate.state === 'blocked') { return box('This device is blocked', [el('p', '', 'Too many wrong codes were typed here, and the parents have been told. A parent can remove this device from the list in the Google Sheet: Our Nest > Devices that can open this.')]); }
+    var c = input('tel', '6-digit code'), bad = el('p', '', gate.why || ''), wait = false;
+    function send(more, words) {
+      if (wait) { return; } wait = true; bad.textContent = words;
+      jsonp(base() + more + '&', {}, function (err, r) {
+        wait = false;
+        if (err) { bad.textContent = 'No connection. Check the Wi-Fi and try again.'; return; }
+        if (r.error === 'device') { if (r.dev) { keepDev(r.dev); } gate = r; dirty = false; draw(); if (r.sent) { say('A new code is on its way'); } return; }
+        gate = null; dirty = false; draw(); sync();
+      });
+    }
+    return box('This device is new here', [el('p', '', 'To keep our family information safe, a parent approves each phone and iPad once. A 6-digit code was sent to the parent\u2019s email.'),
+      form([el('div', 'line', [el('div', '', [c]), el('div', 'fit', [goBtn('Open')])])], function () { var v = c.value.replace(/\D/g, ''); if (v.length !== 6) { bad.textContent = 'The code has 6 numbers.'; return; } send('code=' + v, 'Checking...'); }), bad,
+      el('button', 'alt', 'Send a new code', function () { send('again=1', 'Sending...'); }), el('p', 'soft', 'On an iPhone, the Home Screen icon and Safari count as two devices. It is enough to approve the one you use.')]);
+  }
+
   /* ---------- Saving on this device ---------- */
   function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
   function store() {
@@ -326,7 +354,7 @@ form { margin: 0; }
       return;
     }
     if (!CFG.url) { cb('setup'); return; }
-    if (HOSTED && CFG.key) { jsonp(CFG.url + '?k=' + CFG.key + '&', q, cb); return; }
+    if (HOSTED && CFG.key) { jsonp(base() + (myDev() ? '' : 'name=' + encodeURIComponent(whatDevice()) + '&'), q, cb); return; }
     var direct = CFG.url + '?k=' + CFG.key + '&', first = via === 'relay' ? 'api?' : direct;
     jsonp(first, q, function (err, r) {
       if (!err) { via = first === direct ? 'direct' : 'relay'; cb(null, r); return; }
@@ -338,7 +366,7 @@ form { margin: 0; }
     });
   }
   function sync(pin, after) {
-    if (HOSTED && !CFG.key) { return; }
+    if (HOSTED && !CFG.key || gate) { return; }
     if (busy) { if (pin) { setTimeout(function () { sync(pin, after); }, 500); } return; }
     busy = true;
     var batch = queue.filter(function (o) { return !o.held; }).slice(0, 8), q = { ops: batch };
@@ -347,6 +375,7 @@ form { margin: 0; }
     call(q, function (err, r) {
       busy = false;
       if (HOSTED && r && r.error === 'link') { S = null; queue = []; store(); keyWas = 'The links were changed, so this iPad needs pairing again.'; keepKey(''); online = true; problem = ''; showNet(); draw(); return; }
+      if (r && r.error === 'device') { if (r.dev) { keepDev(r.dev); } gate = r; S = null; store(); online = true; problem = ''; showNet(); dirty = false; draw(); return; }
       if (err || !r || r.error) {
         online = false;
         problem = err === 'setup' ? 'Not connected yet. Start start_server.py on the computer and paste the family iPad link.'
@@ -982,7 +1011,7 @@ form { margin: 0; }
   /* The address that a Siri shortcut opens. It carries this phone's own key, so it is shown only on a parent's phone. */
   function siriBox() {
     if (ROLE !== 'parent' || !S.siri || !CFG.key || !CFG.url) { return null; }
-    var i = input('text', ''), a = CFG.url + '?k=' + CFG.key + '&say='; i.value = a; i.readOnly = true; i.className = 'code';
+    var i = input('text', ''), a = CFG.url + '?k=' + CFG.key + '&s=' + (S.siriKey || '') + '&say='; i.value = a; i.readOnly = true; i.className = 'code';
     return box('Hey Siri', [el('p', '', 'Say "Hey Siri, Our Nest" and tell it what to add. Set it up once on this phone:'), el('p', '', '1. Tap Copy below. This is your private address, so do not send it to anyone.'), el('p', '', '2. Open the Shortcuts app, tap +, and name the shortcut Our Nest.'), el('p', '', '3. Add the action Ask for Input. As the question, write: What shall I add?'), el('p', '', '4. Add the action URL Encode.'), el('p', '', '5. Add the action Get Contents of URL. Paste the address, then put URL Encoded Text straight after it, with no space.'), el('p', '', '6. Add the action Speak Text, then tap Done.'), i, el('button', 'go', 'Copy the address', function () {
       function old() { try { i.focus(); i.setSelectionRange(0, a.length); say(document.execCommand('copy') ? 'Copied' : 'Hold the address and tap Copy'); } catch (e) { say('Hold the address and tap Copy'); } }
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(a).then(function () { say('Copied'); }, old); } else { old(); }
@@ -1715,6 +1744,7 @@ form { margin: 0; }
   function draw() {
     dirty = false; shownDay = now();
     if (HOSTED && !CFG.key) { fill('tabs', []); document.body.className = 'fam'; fill('page', [pairPage()]); return; }
+    if (gate) { fill('tabs', []); document.body.className = 'fam'; fill('page', [gatePage()]); return; }
     if (!S) { fill('tabs', []); fill('page', [box('Our Nest', [el('p', '', problem || (online ? 'Loading...' : 'No connection. Trying again shortly.'))])]); return; }
     document.title = S.name || 'Our Nest';
     byId('tabs').className = KIDS ? 'kids' : '';
@@ -1766,7 +1796,7 @@ form { margin: 0; }
   byId('night').onclick = function () { touched(); night(); };
   document.addEventListener('click', touched, true);
   var wordTurn = Math.floor(new Date().getTime() / 2e4);
-  window.onresize = function () { if (S && !dirty) { draw(); } };
+  window.onresize = function () { if (S && !gate && !dirty) { draw(); } };
   setInterval(function () {
     var d = new Date(), c = byId('clock'), nw = byId('news');
     if (nw) { nw.textContent = newsNow(); }
@@ -1777,7 +1807,7 @@ form { margin: 0; }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
-  var BUILD = 'a6e21ead1222', latest = '';
+  var BUILD = '29787146a40b', latest = '';
   window.nestLatest = function (v) { latest = v; takeUpdate(); };
   function takeUpdate() {
     if (!latest || latest === BUILD || location.search.indexOf(latest) > 0 || dirty || queue.length || byId('pop').style.display === 'block') { return; }

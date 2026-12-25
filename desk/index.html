@@ -77,12 +77,24 @@ var CFG = { key: (/[#&]k=([0-9a-f]{64})/.exec(location.hash) || ['', ''])[1], ur
   function total(L) { return L.reduce(function (a, x) { return a + x.Amount; }, 0); }
   function id() { return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
   function same(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
+  /* A link alone opens nothing. Each device has a token of its own, approved once with a code from the email. */
+  var devTok = '';
+  function myDev() { if (!devTok) { try { devTok = localStorage.getItem('ph_dev_' + CFG.key.slice(0, 8)) || ''; } catch (e) { devTok = ''; } } return devTok; }
+  function keepDev(d) { devTok = d; try { localStorage.setItem('ph_dev_' + CFG.key.slice(0, 8), d); } catch (e) { say('Turn off Private Browsing, or this device will be asked again.'); } }
+  function whatDevice() { var u = navigator.userAgent; return (/iPad/.test(u) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android phone' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows computer' : 'Other device') + (navigator.standalone ? ', Home Screen icon' : ', browser'); }
+  function gatePage(g) {
+    var m = $('m'), c = box('', 'tel', '6-digit code'), bad = el('p', 'bad', g.why || ''), wait = false; S = null; m.textContent = ''; $('nav').textContent = ''; $('nav').style.display = 'none'; $('fab').hidden = true; c.setAttribute('inputmode', 'numeric'); c.setAttribute('autocomplete', 'one-time-code');
+    if (g.state === 'blocked') { m.appendChild(el('section', '', [el('h2', '', 'This device is blocked'), el('p', '', 'Too many wrong codes were typed here, and the owner has been told. The owner can remove this device from the list in the Google Sheet: Vaidya Desk > Devices that can open this.')])); return; }
+    function send1(more, words) { if (wait) { return; } wait = true; bad.textContent = words; ask('{}', function (r) { wait = false; r = JSON.parse(r); if (r.error === 'device') { if (r.dev) { keepDev(r.dev); } gatePage(r); if (r.sent) { say('A new code is on its way.'); } return; } if (r.error) { bad.textContent = 'Something went wrong. Please try again.'; return; } $('nav').style.display = ''; S = r.state; draw(); say('This device is approved.'); }, function () { wait = false; bad.textContent = 'No connection. Please try again.'; }, more); }
+    m.appendChild(el('section', '', [el('h2', '', 'This device is new here'), el('p', '', 'To keep this notebook private, each phone is approved once. A 6-digit code was sent to the owner by email.'), field('Code', c), bad, el('div', 'btns', [el('button', 'go', 'Open', function () { var v = c.value.replace(/\D/g, ''); if (v.length !== 6) { bad.textContent = 'The code has 6 numbers.'; return; } send1({ code: v }, 'Checking...'); }), el('button', '', 'Send a new code', function () { send1({ again: 1 }, 'Sending...'); })]), el('p', 'soft', 'On an iPhone, the Home Screen icon and Safari count as two devices. It is enough to approve the one you use.')]));
+  }
   /* The only place that talks to the data. An app, or another account, changes just this. */
-  function ask(q, ok, no) {
+  function ask(q, ok, no, more) {
     if (CFG.demo) { CFG.demo(q, ok); return; }
     var over = false, t = setTimeout(function () { end(no); }, 40000);
     function end(f, v) { if (!over) { over = true; clearTimeout(t); f(v); } }
-    fetch(CFG.url, { method: 'POST', body: JSON.stringify({ k: CFG.key, q: q }) }).then(function (r) { if (!r.ok) { throw 0; } return r.text(); }).then(function (x) { JSON.parse(x); end(ok, x); }).catch(function () { end(no); });
+    var b = { k: CFG.key, d: myDev(), q: q }; if (!b.d) { b.name = whatDevice(); } Object.assign(b, more || {});
+    fetch(CFG.url, { method: 'POST', body: JSON.stringify(b) }).then(function (r) { if (!r.ok) { throw 0; } return r.text(); }).then(function (x) { JSON.parse(x); end(ok, x); }).catch(function () { end(no); });
   }
   /* Voice: a microphone next to every box, in English or Malayalam. */
   var HEAR = window.SpeechRecognition || window.webkitSpeechRecognition, lang = 'en-IN', ear = null;
@@ -122,7 +134,7 @@ var CFG = { key: (/[#&]k=([0-9a-f]{64})/.exec(location.hash) || ['', ''])[1], ur
   function wa(label, from, to) { var a = el('a', 'wa', label), any = S.Sales.some(function (x) { return x.Date >= from && x.Date <= to; }); a.href = any ? 'https://wa.me/?text=' + encodeURIComponent(report(from, to)) : '#'; if (any) { a.target = '_blank'; a.rel = 'noopener'; } else { a.onclick = function (e) { e.preventDefault(); say('No sales to send yet.'); }; } return a; }
   function send(ops, done) {
     if (busy) { say('Still saving. One moment.'); return; } busy = true; if (ops.length) { say('Saving...'); }
-    ask(JSON.stringify({ ops: ops }), function (r) { busy = false; r = JSON.parse(r); if (r.error === 'server') { say('Not saved. Please try again.'); return; } if (r.error) { $('m').textContent = 'This link has been replaced. Ask for the new one.'; return; } S = r.state; if (r.why) { say(r.why); return; } if (done) { done(); } draw(); }, function () { busy = false; if (!S) { $('m').textContent = 'No connection. Check the internet and open this page again.'; } say(ops.length ? 'Not saved. Check the internet and try again.' : 'No connection.'); });
+    ask(JSON.stringify({ ops: ops }), function (r) { busy = false; r = JSON.parse(r); if (r.error === 'server') { say('Not saved. Please try again.'); return; } if (r.error === 'device') { if (r.dev) { keepDev(r.dev); } gatePage(r); return; } if (r.error) { $('m').textContent = 'This link has been replaced. Ask for the new one.'; return; } S = r.state; if (r.why) { say(r.why); return; } if (done) { done(); } draw(); }, function () { busy = false; if (!S) { $('m').textContent = 'No connection. Check the internet and open this page again.'; } say(ops.length ? 'Not saved. Check the internet and try again.' : 'No connection.'); });
   }
   function field(name, control) { return el('label', '', [name, control]); }
   function box(v, type, hint) { var i = el(type === 'area' ? 'textarea' : 'input'); if (type !== 'area') { i.type = type || 'text'; } if (type === 'number') { i.inputMode = 'decimal'; i.min = 0; i.step = 'any'; } i.value = v === undefined ? '' : v; if (hint) { i.placeholder = hint; } return i; }
@@ -229,7 +241,7 @@ var CFG = { key: (/[#&]k=([0-9a-f]{64})/.exec(location.hash) || ['', ''])[1], ur
     return el('div', '', [field('Medicine', a), el('div', 'rowx', [field('How many', q), field('Amount (AED)', m)]), field('Day', d), el('div', 'btns', [el('button', 'go', 'Save', function () { send([{ o: 'set', t: 'Sales', r: { ID: y.ID, Date: d.value, Time: y.Time, Medicine: a.value, Qty: Number(q.value), Amount: Number(m.value) } }], function () { sale = null; say('Saved.'); }); }), el('button', '', 'Close', function () { sale = null; draw(); }), del('Sales', y, 'Sale')])]);
   }
   function siri() {
-    var a = CFG.url + '?k=' + CFG.key + '&say=', i = box(a), d = el('details', '', [el('summary', '', 'Set up "Hey Siri"'), el('p', '', 'Then you can say "sold Triphala 30 dirhams", or ask "today" or "this week" for the total.')].concat(['1. Copy this private address. Do not share it.', '2. In the Shortcuts app, tap + and name it Vaidya Desk.', '3. Add Ask for Input. Question: What did you sell?', '4. Add URL Encode.', '5. Add Get Contents of URL. Paste the address, then put URL Encoded Text straight after it, with no space.', '6. Add Speak Text, then tap Done.'].map(function (x) { return el('p', '', x); }), [i, el('div', 'btns', el('button', '', 'Copy the address', function () { i.focus(); i.setSelectionRange(0, a.length); say(document.execCommand('copy') ? 'Copied.' : 'Hold the address and tap Copy.'); }))]));
+    var a = CFG.url + '?k=' + CFG.key + '&s=' + (S.siriKey || '') + '&say=', i = box(a), d = el('details', '', [el('summary', '', 'Set up "Hey Siri"'), el('p', '', 'Then you can say "sold Triphala 30 dirhams", or ask "today" or "this week" for the total.')].concat(['1. Copy this private address. Do not share it.', '2. In the Shortcuts app, tap + and name it Vaidya Desk.', '3. Add Ask for Input. Question: What did you sell?', '4. Add URL Encode.', '5. Add Get Contents of URL. Paste the address, then put URL Encoded Text straight after it, with no space.', '6. Add Speak Text, then tap Done.'].map(function (x) { return el('p', '', x); }), [i, el('div', 'btns', el('button', '', 'Copy the address', function () { i.focus(); i.setSelectionRange(0, a.length); say(document.execCommand('copy') ? 'Copied.' : 'Hold the address and tap Copy.'); }))]));
     i.readOnly = true; return el('section', '', d);
   }
 
