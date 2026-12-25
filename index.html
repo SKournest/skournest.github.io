@@ -158,6 +158,9 @@ form { margin: 0; }
 .p-night .head { background: #2b2266; background: -webkit-linear-gradient(left, #2b2266, #17123c); background: linear-gradient(to right, #2b2266, #17123c); color: #fff; }
 /* The picture at the top of Today */
 .head { min-height: 230px; } .t .head { min-height: 0; } .fam .head.deep { background: #1d1a55; color: #fff; } .fam .head.pond { background: #2c4a94; }
+.key { width: 30%; height: 54px; margin: 1%; padding: 0; font-size: 26px; font-weight: bold; border-radius: 12px; background: #fff0b8; color: #14304a; } .key.go { background: #1c74c9; color: #fff; } .kid0 .key { background: #47307f; color: #fbf4ff; } .kid0 .key.go { background: #ff4fc3; color: #21083d; }
+.typed { font-size: 34px; font-weight: bold; min-height: 48px; border-bottom: 3px dashed #a78be0; margin: 6px 0 10px; text-align: center; } .opt { display: block; width: 100%; text-align: left; margin: 8px 0; font-size: 20px; }
+.heard { margin-top: 10px; font-weight: bold; } .code { width: 100%; font-size: 14px; }
 /* Confetti */
 #party { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 45; overflow: hidden; pointer-events: none; }
 #party i { position: absolute; top: -30px; display: block; -webkit-animation: drop 3s linear both; animation: drop 3s linear both; }
@@ -550,6 +553,7 @@ form { margin: 0; }
     if (t.Days === 'School days') { return !dayOff(date); }
     if (t.Days === 'School nights') { return !dayOff(addDays(date, 1)); }
     if (t.Days === 'Holidays') { return dayOff(date); }
+    if (/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)( (Sun|Mon|Tue|Wed|Thu|Fri|Sat))*$/.test(t.Days)) { return t.Days.indexOf(dayName(date).substr(0, 3)) >= 0; }
     return (WHEN[t.Days] || WHEN['Every day']).indexOf(new Date(utc(date)).getUTCDay()) >= 0;
   }
   /* Tasks taken off the lists for the time being. The row stays in the sheet, so removing a name here brings the task back. */
@@ -812,6 +816,97 @@ form { margin: 0; }
       return el('button', x[0] === c ? 'go' : 'alt', x[1], function () { try { localStorage.setItem('nest_view', x[0]); } catch (e) { say('Could not save'); } go('Today'); });
     })));
   }
+  /* What did they say? Shopping: "add milk and eggs". Orders: "order two cakes for Asha on Saturday for 150 dirhams". Jobs: "remind me to call the bank". */
+  function understand(text, today) {
+    var DN = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], MN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+    function neat(s) { return s.replace(/\s+/g, ' ').replace(/^[\s,.;:!-]+|[\s,.;:!?-]+$/g, ''); }
+    function cap(s) { return s.charAt(0).toUpperCase() + s.substr(1); }
+    function later(n) { return new Date(Date.parse(today + 'T00:00:00Z') + 864e5 * n).toISOString().substr(0, 10); }
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    var t = neat(String(text || '').substr(0, 300)).replace(/[\u2018\u2019]/g, "'"), m, due = '', price = 0, who = '';
+    t = neat(t.replace(/^(hey |ok |okay )?(siri|nest|our nest)\b[ ,]*/i, '').replace(/^(please|can you|could you|kindly)\s+/i, '').replace(/\s+please$/i, ''));
+    if (!t) { return { kind: 'none' }; }
+    if ((m = /^(?:please )?(?:remind (?:me|us|him|her)(?: to)?|to ?do|add (?:a )?(?:job|reminder|to ?do)(?: to| for)?)[ :,]+(.+)$/i.exec(t))) { return { kind: 'job', what: cap(neat(m[1])) }; }
+    m = /^(?:(?:add|place|put|take|make|new|book|create|got|we got|i got|i have|there is)\s+)*(?:an?\s+|the\s+|one\s+)?(?:new\s+)?(?:(?:whisk\w*|whisper\w*)(?:\s+dreams?)?(?:\s+kitchen)?\s+)?(?:(?:cake|baking)\s+)?orders?\b[ :,]*(?:of\b|is\b)?\s*(.*)$/i.exec(t);
+    if (!m) { m = /^(?:whisk\w*)(?:\s+dreams?)?(?:\s+kitchen)?[ :,]+(.*)$/i.exec(t); }
+    if (m) {
+      var o = ' ' + m[1].replace(/,/g, ' , ') + ' ';
+      function cut(re) { var x = re.exec(o); if (x) { o = o.substr(0, x.index) + ' , ' + o.substr(x.index + x[0].length); } return x; }
+      m = cut(/\s(?:for |at |price (?:is |of )?|cost(?:s|ing)? )*(?:aed|dhs?|dirhams?)\s*(\d+(?:\.\d+)?)(?=\s)/i) || cut(/\s(?:for |at |price (?:is |of )?|cost(?:s|ing)? )*(\d+(?:\.\d+)?)\s*(?:aed|dhs?|dirhams?|derhams?|dirham)(?=\s)/i) || cut(/\sprice (?:is |of )?(\d+(?:\.\d+)?)(?=\s)/i);
+      if (m) { price = Number(m[1]); }
+      var ON = '\\s(?:(?:for|on|by|due|pick ?up|pickup|delivery|this|coming|the)\\s+)*';
+      if (cut(new RegExp(ON + 'day after tomorrow(?=\\s)', 'i'))) { due = later(2); }
+      else if (cut(new RegExp(ON + 'tomorrow(?=\\s)', 'i'))) { due = later(1); }
+      else if (cut(new RegExp(ON + '(?:today|tonight)(?=\\s)', 'i'))) { due = today; }
+      else {
+        var d = 0, mo = 0;
+        if ((m = cut(new RegExp(ON + '(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(' + MN.join('|') + ')(?=\\s)', 'i')))) { d = Number(m[1]); mo = MN.indexOf(m[2].toLowerCase()) + 1; }
+        else if ((m = cut(new RegExp(ON + '(' + MN.join('|') + ')\\s+(\\d{1,2})(?:st|nd|rd|th)?(?=\\s)', 'i')))) { d = Number(m[2]); mo = MN.indexOf(m[1].toLowerCase()) + 1; }
+        if (d && d <= 31) { due = today.substr(0, 4) + '-' + two(mo) + '-' + two(d); if (due < today) { due = (Number(today.substr(0, 4)) + 1) + due.substr(4); } if (isNaN(Date.parse(due + 'T00:00:00Z')) || new Date(Date.parse(due + 'T00:00:00Z')).toISOString().substr(0, 10) !== due) { due = ''; } }
+        m = cut(new RegExp(ON + '(next\\s+)?(' + DN.join('|') + ')(?=\\s)', 'i'));
+        if (m && !due) { due = later((DN.indexOf(m[2].toLowerCase()) - new Date(Date.parse(today + 'T00:00:00Z')).getUTCDay() + 7) % 7 || 7); }
+      }
+      o = o.replace(/\s+/g, ' ');
+      if ((m = /^ ?for ([^,]+?)(?: , | (?=(?:an?|one|two|three|four|five|six|ten|twelve|half|\d+)\s))(.+)$/i.exec(o))) { who = m[1]; o = m[2]; }
+      else if ((m = /^(.*)\sfor\s+([^,]+?)\s*(?:,.*)?$/i.exec(o)) && !/^(?:an?|the|\d|birthday|wedding|party|christmas|eid|diwali)\b/i.test(m[2]) && neat(m[1])) { who = m[2]; o = o.replace(new RegExp('\\sfor\\s+' + m[2].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[\\s,]|$)', 'i'), ' '); }
+      var what = neat(o.replace(/(\s*,\s*)+/g, ', ').replace(/(?:\s+(?:for|on|by|at))+\s*(?=,|$)/gi, ''));
+      if (!what) { return { kind: 'order?' }; }
+      /* "Order milk" is shopping. An order for the kitchen has a customer, a day, a price, or something baked. */
+      if (who || due || price || !/^order\b/i.test(t) || /cake|cookie|brownie|pastr|bak|dessert|muffin|macaron|tart|pie|donut|doughnut|sweet|chocolate|box/i.test(what)) { return { kind: 'order', what: cap(what), who: neat(who).split(' ').map(cap).join(' '), due: due || today, noDay: !due, price: price }; }
+    }
+    t = t.replace(/^(?:(?:add|buy|get|put|order|need|we need|i need|we want|we are out of|we're out of|out of|to buy|bring|pick up)\s+)+(?:to buy\s+)?/i, '');
+    t = t.replace(/\s+(?:to|on|in|into|onto)\s+(?:the |my |our )?(?:(?:shopping|grocery|groceries|buy|buying|to ?buy|to-buy|things to buy|our nest|nest)\s*)+(?:list)?$/i, '').replace(/\s+(?:to|on)\s+(?:the |my |our )?list$/i, '');
+    t = t.replace(/\b(mac|salt|fish|bread|peanut butter) and (cheese|pepper|chips|butter|jam|jelly)\b/gi, '$1 \u0001 $2');
+    var L = [], seen = {};
+    t.split(/\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*|\s+also\s+|\s+plus\s+/i).forEach(function (x) {
+      x = cap(neat(x.replace(/\u0001/g, 'and').replace(/^(?:some|the|a|an|also|and|buy|get|add)\s+/i, ''))).substr(0, 60);
+      if (x && !/^(add|buy|get|list)$/i.test(x) && !seen[x.toLowerCase()] && L.length < 12) { seen[x.toLowerCase()] = 1; L.push(x); }
+    });
+    return L.length ? { kind: 'buy', items: L } : { kind: 'none' };
+  }
+  /* Say it or type it: shopping, orders and jobs. Parents' phones only. */
+  var heard = null, HEAR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function put(t, row) { var op = { n: uid(), o: 'set', t: t, r: row }; queue.push(op); apply(op); }
+  function hear(text) {
+    var u = understand(text, now()), ids = [], msg = '', added = [], had = [];
+    if (u.kind === 'order' && S.Orders) {
+      ids = [['Orders', uid()]]; put('Orders', { ID: ids[0][1], Due: u.due, Customer: u.who, What: u.what, Price: u.price, Cost: 0, Got: 0, Status: 'Open' });
+      msg = 'Order added: ' + u.what + (u.who ? ' for ' + u.who : '') + ', ' + dayName(u.due) + ' ' + nice(u.due) + (u.price ? ', ' + money(u.price) : '') + '.' + (u.noDay ? ' I heard no day, so I put today.' : '') + (u.who ? '' : ' I heard no customer name.');
+    } else if (u.kind === 'job') {
+      ids = [['Todos', uid()]]; put('Todos', { ID: ids[0][1], Task: u.what, Who: 'Anyone', Done: '' }); msg = 'Job added: ' + u.what + '.';
+    } else if (u.kind === 'buy') {
+      u.items.forEach(function (v) {
+        var hit = S.Groceries.filter(function (x) { return x.Item.toLowerCase() === v.toLowerCase(); })[0], id;
+        if (hit && !hit.Bought) { had.push(v); } else if (hit) { put('Groceries', { ID: hit.ID, Bought: '' }); added.push(v); } else { id = uid(); ids.push(['Groceries', id]); put('Groceries', { ID: id, Item: v, Bought: '' }); added.push(v); }
+      });
+      msg = (added.length ? 'Added to shopping: ' + added.join(', ') + '. ' : '') + (had.length ? 'Already on the list: ' + had.join(', ') + '.' : '');
+    } else { msg = u.kind === 'order?' ? 'What is the order? Try: order two cakes for Asha on Saturday.' : 'I did not catch that. Try: milk and eggs.'; }
+    heard = { said: text, msg: msg, ids: ids }; store(); draw(); if (ids.length || added.length) { sync(); }
+  }
+  function sayBox() {
+    if (ROLE !== 'parent') { return null; }
+    var i = input('text', 'e.g. milk and eggs'), ear;
+    function mic() {
+      try {
+        ear = new HEAR(); ear.lang = 'en-IN'; ear.interimResults = false; ear.maxAlternatives = 1;
+        ear.onresult = function (e) { hear(e.results[0][0].transcript); };
+        ear.onerror = function () { say('Tap the box, then use the microphone on the keyboard'); };
+        ear.start(); say('Listening...');
+      } catch (e) { say('Tap the box, then use the microphone on the keyboard'); }
+    }
+    return box('Say it or type it', [form([el('div', 'line', [el('div', '', [i]), HEAR ? el('div', 'fit', [el('button', 'alt', 'Speak', mic)]) : null, el('div', 'fit', [goBtn('Add')])])], function () { if (trim(i.value)) { hear(trim(i.value)); } }),
+      heard ? el('div', 'heard', heard.msg) : null, heard && heard.ids.length ? el('button', 'alt', 'Undo', function () { heard.ids.forEach(function (x) { var op = { n: uid(), o: 'del', t: x[0], r: { ID: x[1] } }; queue.push(op); apply(op); }); heard = { msg: 'Removed.', ids: [] }; store(); draw(); sync(); }) : null,
+      el('p', 'soft', 'Shopping: "milk and eggs".' + (S.Orders ? ' Order: "order two cakes for Asha on Saturday".' : '') + ' Job: "remind me to call the bank".')]);
+  }
+  /* The address that a Siri shortcut opens. It carries this phone's own key, so it is shown only on a parent's phone. */
+  function siriBox() {
+    if (ROLE !== 'parent' || !S.siri || !CFG.key || !CFG.url) { return null; }
+    var i = input('text', ''), a = CFG.url + '?k=' + CFG.key + '&say='; i.value = a; i.readOnly = true; i.className = 'code';
+    return box('Hey Siri', [el('p', '', 'Say "Hey Siri, Our Nest" and tell it what to add. Set it up once on this phone:'), el('p', '', '1. Tap Copy below. This is your private address, so do not send it to anyone.'), el('p', '', '2. Open the Shortcuts app, tap +, and name the shortcut Our Nest.'), el('p', '', '3. Add the action Ask for Input. As the question, write: What shall I add?'), el('p', '', '4. Add the action URL Encode.'), el('p', '', '5. Add the action Get Contents of URL. Paste the address, then put URL Encoded Text straight after it, with no space.'), el('p', '', '6. Add the action Speak Text, then tap Done.'), i, el('button', 'go', 'Copy the address', function () {
+      function old() { try { i.focus(); i.setSelectionRange(0, a.length); say(document.execCommand('copy') ? 'Copied' : 'Hold the address and tap Copy'); } catch (e) { say('Hold the address and tap Copy'); } }
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(a).then(function () { say('Copied'); }, old); } else { old(); }
+    })]);
+  }
   function header() {
     var d = new Date(), w = S.weather, c = el('div', 'clock', d.getHours() + ':' + two(d.getMinutes())), t = newsNow(), nw = el('div', 'news', t); c.id = 'clock'; nw.id = 'news';
     if (!t) { nw.style.display = 'none'; }
@@ -849,7 +944,7 @@ form { margin: 0; }
       };
       var wide = window.innerWidth > window.innerHeight, at = wide ? LAND : PORT;
       if (!oneScreen()) {
-        return [header()].concat(['kid0', 'kid1', 'stars', 'menu', 'classes', 'coming', 'buy', 'word'].map(function (k) { return P[k]; }));
+        return [header(), sayBox()].concat(['kid0', 'kid1', 'stars', 'menu', 'classes', 'coming', 'buy', 'word'].map(function (k) { return P[k]; }));
       }
       var d = el('div', 'dash', [el('div', 't', [header()])].concat(Object.keys(at).map(function (k) { return P[k] ? place(el('div', 't', [P[k]]), at[k]) : null; })));
       place(d.firstChild, [0, 0, 100, wide ? 28 : 21]);
@@ -868,7 +963,7 @@ form { margin: 0; }
       }
       out.push(el('div', 'cols', S.kids.map(function (c) {
         return el('div', 'col', [el('div', 'box', [el('div', 'split', [el('span', 'r big star', stars(c)), el('h2', '', c)]), week(c)].concat(some(taskRows(c), 'No tasks today.')))]);
-      })));
+      })), learnReport());
       if (!can) { out.push(pinBox('Enter the PIN to give a shout-out, approve a reward, or change tasks and rewards.')); return out; }
       var who = pick(S.kids, 'Child'), what = input('text', 'Task'), pts = input('number', 'Stars', '2'), days = pick(Object.keys(WHEN), 'Days'), part = pick(['Morning', 'Daytime', 'Evening'], 'Part of the day');
       var rw = input('text', 'Reward'), cost = input('number', 'Stars needed', '50'), bw = pick(S.kids, 'Child'), bp = input('number', 'Stars', '5'), bt = input('text', 'What for?');
@@ -968,7 +1063,7 @@ form { margin: 0; }
         el('div', 'col', [box('Family to-do list', [addLine('Add a job', function (v) { set('Todos', { ID: uid(), Task: v, Who: who.value, Done: '' }); }), labelled('For', who)].concat(S.Todos.map(todoRow)))]),
         el('div', 'col', [box('Messages', [addLine('Write a message', function (v) { set('Notices', { ID: uid(), For: nf.value, Message: v }); }), labelled('For', nf)].concat(S.Notices.map(function (x) {
           return item(x.Message, 'For ' + x.For, '', xBtn('message', function () { del('Notices', x.ID); }));
-        }))), pictureBox()])]), GAS ? null : smartHome()];
+        }))), siriBox(), pictureBox()])]), GAS ? null : smartHome()];
     }
   };
   function todoRow(t) {
@@ -1084,16 +1179,19 @@ form { margin: 0; }
     ['Hindi', 'hi-IN', ["किताब|kitaab|book|मुझे किताब पढ़ना पसंद है।|Mujhe kitaab padhna pasand hai.|I like reading books.", "सूरज|sooraj|sun|सूरज पूरब से निकलता है।|Sooraj poorab se nikalta hai.|The sun rises in the east.", "दोस्त|dost|friend|मेरी दोस्त बहुत अच्छी है।|Meri dost bahut achchhi hai.|My friend is very nice.", "पानी|paani|water|रोज़ खूब पानी पियो।|Roz khoob paani piyo.|Drink plenty of water every day.", "फूल|phool|flower|बगीचे में लाल फूल हैं।|Bageeche mein laal phool hain.|There are red flowers in the garden.", "घर|ghar|home|हम शाम को घर आते हैं।|Hum shaam ko ghar aate hain.|We come home in the evening.", "चाँद|chaand|moon|रात में चाँद चमकता है।|Raat mein chaand chamakta hai.|The moon shines at night.", "खुश|khush|happy|आज मैं बहुत खुश हूँ।|Aaj main bahut khush hoon.|Today I am very happy.", "मछली|machhli|fish|मछली पानी में रहती है।|Machhli paani mein rehti hai.|A fish lives in water.", "परिवार|parivaar|family|मेरा परिवार साथ में खाना खाता है।|Mera parivaar saath mein khaana khaata hai.|My family eats together.", "बारिश|baarish|rain|बारिश में मोर नाचता है।|Baarish mein mor naachta hai.|The peacock dances in the rain.", "मेहनत|mehnat|hard work|मेहनत का फल मीठा होता है।|Mehnat ka phal meetha hota hai.|The fruit of hard work is sweet.", "रंग|rang|colour|मुझे नीला रंग पसंद है।|Mujhe neela rang pasand hai.|I like the colour blue.", "पेड़|ped|tree|पेड़ हमें छाया देते हैं।|Ped hamein chhaaya dete hain.|Trees give us shade.", "समय|samay|time|समय पर सोना अच्छी आदत है।|Samay par sona achchhi aadat hai.|Sleeping on time is a good habit.", "कहानी|kahaani|story|दादी हमें कहानी सुनाती हैं।|Daadi hamein kahaani sunaati hain.|Grandma tells us a story.", "धन्यवाद|dhanyavaad|thank you|मदद के लिए धन्यवाद।|Madad ke liye dhanyavaad.|Thank you for the help.", "तितली|titli|butterfly|तितली फूल पर बैठी है।|Titli phool par baithi hai.|The butterfly is sitting on the flower.", "सच|sach|truth|हमेशा सच बोलो।|Hamesha sach bolo.|Always speak the truth.", "स्कूल|skool|school|मैं स्कूल बस से जाती हूँ।|Main school bus se jaati hoon.|I go by school bus.", "सपना|sapna|dream|मैंने एक सुंदर सपना देखा।|Maine ek sundar sapna dekha.|I had a beautiful dream."]],
     ['Arabic', 'ar-SA', ["كِتاب|kitaab|book|هذا كِتابٌ جَميل.|Haadha kitaabun jameel.|This is a beautiful book.", "شَمس|shams|sun|الشَّمسُ مُشرِقة.|Ash-shamsu mushriqa.|The sun is shining.", "قَمَر|qamar|moon|القَمَرُ في السَّماء.|Al-qamaru fis-samaa.|The moon is in the sky.", "ماء|maa|water|أَشرَبُ الماء.|Ashrabu l-maa.|I drink water.", "بَيت|bayt|house|بَيتي كَبير.|Baytee kabeer.|My house is big.", "مَدرَسة|madrasa|school|أُحِبُّ مَدرَسَتي.|Uhibbu madrasatee.|I love my school.", "صَديقة|sadeeqa|friend|هي صَديقَتي.|Hiya sadeeqatee.|She is my friend.", "زَهرة|zahra|flower|الزَّهرةُ حَمراء.|Az-zahratu hamraa.|The flower is red.", "سَمَكة|samaka|fish|السَّمَكةُ في الماء.|As-samakatu fil-maa.|The fish is in the water.", "تُفّاحة|tuffaaha|apple|آكُلُ تُفّاحة.|Aakulu tuffaaha.|I eat an apple.", "أُمّي|ummee|my mother|أُحِبُّ أُمّي.|Uhibbu ummee.|I love my mother.", "أَبي|abee|my father|أَبي في البَيت.|Abee fil-bayt.|My father is at home.", "قَلَم|qalam|pen|أَكتُبُ بِالقَلَم.|Aktubu bil-qalam.|I write with the pen.", "سَيّارة|sayyaara|car|السَّيّارةُ سَريعة.|As-sayyaaratu saree'a.|The car is fast.", "بَحر|bahr|sea|البَحرُ أَزرَق.|Al-bahru azraq.|The sea is blue.", "شُكراً|shukran|thank you|شُكراً يا مُعَلِّمَتي.|Shukran yaa mu'allimatee.|Thank you, my teacher.", "صَباح|sabaah|morning|صَباحُ الخَير.|Sabaahu l-khayr.|Good morning.", "قِطّة|qitta|cat|القِطّةُ صَغيرة.|Al-qittatu sagheera.|The cat is small.", "شَجَرة|shajara|tree|الشَّجَرةُ طَويلة.|Ash-shajaratu taweela.|The tree is tall.", "خُبز|khubz|bread|الخُبزُ ساخِن.|Al-khubzu saakhin.|The bread is hot.", "سَعيدة|sa'eeda|happy|أَنا سَعيدة اليَوم.|Anaa sa'eeda al-yawm.|I am happy today."]]];
   var SPELL = [["necessary|something you must have", "beautiful|very lovely to look at", "library|a place full of books to borrow", "different|not the same", "separate|to keep apart", "believe|to think something is true", "favourite|the one you like best", "knowledge|what you know", "calendar|it shows the days and months", "neighbour|a person who lives next door", "island|land with water all around", "surprise|something you did not expect", "breathe|to take air in and out", "strange|odd or unusual", "excellent|very, very good", "dangerous|not safe", "mountain|very high land", "journey|a long trip", "science|you do experiments in this lesson", "temperature|how hot or cold it is", "delicious|tasting very good", "elephant|a big animal with a trunk", "adventure|an exciting trip", "important|it matters a lot", "umbrella|it keeps you dry in the rain"], ["because|it gives a reason", "friend|someone you like to play with", "school|where you go to learn", "people|more than one person", "animal|a cat or a lion is one", "orange|a fruit and a colour", "butterfly|an insect with pretty wings", "kitchen|the room where we cook", "yellow|the colour of the sun", "winter|the cool season", "garden|flowers grow here", "rabbit|it hops and has long ears", "window|you look outside through it", "flower|it smells nice and has petals", "please|a polite word", "morning|the start of the day", "sister|a girl in your family", "water|you drink it", "happy|full of joy", "pencil|you write with it", "dinner|the evening meal", "monkey|it climbs trees and likes bananas", "summer|the hot season", "teacher|the person who helps you learn", "birthday|the day you get older"]];
-  function dayWord(n) { var L = LANGS[n][2]; return L[gap('2026-01-01', now()) % L.length].split('|'); }
+  /* The two lists of each language: [grade 5, grade 2]. */
+  var BY_GRADE = [[LANGS[0][2], ["clever||quick to learn|The clever fox found a way out.||", "share||to give some to others|Share your sweets with your sister.||", "quiet||making no noise|Be quiet, the baby is sleeping.||", "kind||nice and helpful|A kind boy helped the old man.||", "tiny||very, very small|A tiny ant carried a crumb.||", "safe||not in danger|Hold my hand and stay safe.||", "proud||very pleased with what you did|I am proud of my drawing.||", "early||before the usual time|We wake up early for school.||", "careful||trying not to make a mistake|Be careful with the hot cup.||", "bright||full of light|The stars are bright tonight.||", "hungry||wanting to eat|The hungry puppy ate its food.||", "neat||clean and in order|Keep your desk neat.||", "promise||to say you will surely do it|I promise to tell the truth.||", "strong||having a lot of power|The strong man lifted the box.||", "climb||to go up|Monkeys climb trees fast.||", "empty||with nothing inside|The biscuit tin is empty.||", "gather||to bring together|We gather shells on the beach.||", "laugh||the sound you make when it is funny|The clown made us laugh.||", "polite||having good manners|A polite child says thank you.||", "season||a part of the year|Winter is my favourite season.||", "slippery||easy to slide on|The wet floor is slippery.||", "brave||not afraid|The brave girl tried again.||"]], [["साहस|saahas|courage|साहस से हर डर छोटा हो जाता है।|Saahas se har dar chhota ho jaata hai.|With courage every fear becomes small.", "पर्यावरण|paryaavaran|environment|हमें पर्यावरण को साफ़ रखना चाहिए।|Hamein paryaavaran ko saaf rakhna chaahiye.|We should keep the environment clean.", "सहायता|sahaayata|help|ज़रूरत पड़ने पर दूसरों की सहायता करो।|Zaroorat padne par doosron ki sahaayata karo.|Help others when they need it.", "यात्रा|yaatra|journey|हमारी यात्रा सुबह जल्दी शुरू हुई।|Hamaari yaatra subah jaldi shuru hui.|Our journey began early in the morning.", "त्योहार|tyohaar|festival|दीपावली रोशनी का त्योहार है।|Deepaavali roshni ka tyohaar hai.|Diwali is the festival of light.", "ईमानदार|eemaandaar|honest|ईमानदार व्यक्ति पर सब भरोसा करते हैं।|Eemaandaar vyakti par sab bharosa karte hain.|Everyone trusts an honest person.", "स्वतंत्रता|svatantrata|freedom|पक्षियों को भी स्वतंत्रता प्यारी है।|Pakshiyon ko bhi svatantrata pyaari hai.|Birds love freedom too.", "अनुशासन|anushaasan|discipline|अनुशासन से काम आसान हो जाता है।|Anushaasan se kaam aasaan ho jaata hai.|Discipline makes work easier.", "परिश्रम|parishram|effort|परिश्रम का फल मीठा होता है।|Parishram ka phal meetha hota hai.|The fruit of hard work is sweet.", "प्रकृति|prakriti|nature|प्रकृति हमें बहुत कुछ सिखाती है।|Prakriti hamein bahut kuchh sikhaati hai.|Nature teaches us many things.", "स्वास्थ्य|svaasthya|health|अच्छे स्वास्थ्य के लिए रोज़ व्यायाम करो।|Achchhe svaasthya ke liye roz vyaayaam karo.|Exercise daily for good health.", "विज्ञान|vigyaan|science|विज्ञान ने हमारा जीवन बदल दिया है।|Vigyaan ne hamaara jeevan badal diya hai.|Science has changed our lives.", "पुस्तकालय|pustakaalay|library|हम पुस्तकालय में शांति से पढ़ते हैं।|Hum pustakaalay mein shaanti se padhte hain.|We read quietly in the library.", "आविष्कार|aavishkaar|invention|पहिये का आविष्कार बहुत पुराना है।|Pahiye ka aavishkaar bahut puraana hai.|The invention of the wheel is very old.", "मित्रता|mitrata|friendship|सच्ची मित्रता अनमोल होती है।|Sachchi mitrata anmol hoti hai.|True friendship is priceless.", "संगीत|sangeet|music|मधुर संगीत मन को शांत करता है।|Madhur sangeet man ko shaant karta hai.|Sweet music calms the mind."], LANGS[1][2]], [["رِحلة|rihla|trip|ذَهَبنا في رِحلةٍ إلى الصَّحراء.|Dhahabnaa fee rihlatin ilas-sahraa.|We went on a trip to the desert.", "مَكتَبة|maktaba|library|أَقرَأُ القِصَصَ في المَكتَبة.|Aqra'ul-qisasa fil-maktaba.|I read stories in the library.", "عائِلة|'aa'ila|family|تَجتَمِعُ العائِلةُ في المَساء.|Tajtami'ul-'aa'ilatu fil-masaa.|The family gathers in the evening.", "رِياضة|riyaada|sport|أُمارِسُ الرِّياضةَ كُلَّ يَوم.|Umaarisur-riyaadata kulla yawm.|I do sport every day.", "مُعَلِّمة|mu'allima|teacher|تَشرَحُ المُعَلِّمةُ الدَّرس.|Tashrahul-mu'allimatud-dars.|The teacher explains the lesson.", "مَدينة|madeena|city|دُبَيُّ مَدينةٌ جَميلة.|Dubayyu madeenatun jameela.|Dubai is a beautiful city.", "حَديقة|hadeeqa|garden|نَلعَبُ في الحَديقة.|Nal'abu fil-hadeeqa.|We play in the garden.", "طَعام|ta'aam|food|أَغسِلُ يَدَيَّ قَبلَ الطَّعام.|Aghsilu yadayya qablat-ta'aam.|I wash my hands before food.", "واجِب|waajib|homework|أَكتُبُ واجِبي بَعدَ المَدرَسة.|Aktubu waajibee ba'dal-madrasa.|I write my homework after school.", "صَحراء|sahraa|desert|يَعيشُ الجَمَلُ في الصَّحراء.|Ya'eeshul-jamalu fis-sahraa.|The camel lives in the desert.", "طَقس|taqs|weather|الطَّقسُ بارِدٌ اليَوم.|At-taqsu baaridunil-yawm.|The weather is cold today.", "مُساعَدة|musaa'ada|help|أُحِبُّ مُساعَدةَ أُمّي.|Uhibbu musaa'adata ummee.|I love helping my mother.", "نَخلة|nakhla|palm tree|النَّخلةُ شَجَرةٌ طَويلة.|An-nakhlatu shajaratun taweela.|The palm is a tall tree.", "سوق|sooq|market|نَشتَري الخُضارَ مِنَ السّوق.|Nashtaril-khudaara minas-sooq.|We buy vegetables from the market."], LANGS[2][2]]], GRADE = ['Grade 5', 'Grade 2'];
+  function gradeOf(c) { return ((S.first || 0) + S.kids.indexOf(c)) % 2; }
+  function wordOn(n, g, day) { var L = BY_GRADE[n][g]; return L[gap('2026-01-01', day) % L.length].split('|'); }
+  function dayWord(n) { return wordOn(n, gradeOf(child), now()); }
   function speak(text, lang) {
     try { var u = new window.SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.8; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) { say('This device cannot read aloud'); }
   }
   function listen(text, lang) { return window.speechSynthesis ? el('button', 'alt', 'Listen', function () { speak(text, lang); }) : null; }
   /* The family screen shows the three languages in turn. */
   function wordTile() {
-    var n = Math.floor(new Date().getTime() / 2e4) % 3, w = dayWord(n), main;
-    if (n === 0 && S.word) { main = [el('div', 'soft', 'Word of the day'), el('div', 'w', S.word.Word), el('div', '', S.word.Meaning)]; }
-    else { main = [el('div', 'soft', LANGS[n][0] + ' word of the day'), el('div', 'w', w[0] + (w[1] ? '  (' + w[1] + ')' : '')), el('div', '', w[2]), n ? el('div', n === 2 ? 'rtl' : '', w[3]) : null]; }
+    var turn = Math.floor(new Date().getTime() / 2e4) % 6, n = turn % 3, k = turn > 2 ? 1 : 0, w = wordOn(n, k, now());
+    var main = [el('div', 'soft', (S.kids[k] ? S.kids[k] + "'s " : '') + LANGS[n][0] + ' word'), el('div', 'w', w[0] + (w[1] ? '  (' + w[1] + ')' : '')), el('div', '', w[2]), n ? el('div', n === 2 ? 'rtl' : '', w[3]) : null];
     return el('div', 'tile word', [el('div', '', main), S.thought ? el('div', 'th', [el('div', 'soft', 'Thought of the day'), el('div', '', S.thought)]) : null]);
   }
   function turnWord() {
@@ -1109,8 +1207,8 @@ form { margin: 0; }
     return a;
   }
   function newGame() {
-    var L = mix2(SPELL[((S.first || 0) + S.kids.indexOf(child)) % 2].slice()).slice(0, 5);
-    game = { list: L.map(function (x) { return x.split('|'); }), at: 0, right: 0, first: true, over: false }; newWord();
+    var L = mix2(SPELL[gradeOf(child)].slice()).slice(0, 5);
+    game = { list: L.map(function (x) { return x.split('|'); }), at: 0, right: 0, first: true, over: false, missed: [] }; newWord();
   }
   function mix2(a) { var i, j, t; for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function newWord() { game.tiles = mix(game.list[game.at][0]); game.put = []; game.first = true; }
@@ -1127,9 +1225,9 @@ form { margin: 0; }
           if (game.first) { game.right++; }
           say('Yes! ' + word); game.at++;
           if (game.at === game.list.length) {
-            game.over = true; var t = taskLike(/spell/i); if (t) { flip(t, null, now()); return; }
+            game.over = true; logLearn('Spelling', game.right, 5, game.missed); did('spell'); var t = taskLike(/spell/i); if (t) { flip(t, null, now()); return; }
           } else { newWord(); }
-        } else { game.first = false; game.put = []; say('Nearly! It starts with ' + word.charAt(0) + '. Try again.'); }
+        } else { if (game.first) { game.missed.push(word); } game.first = false; game.put = []; say('Nearly! It starts with ' + word.charAt(0) + '. Try again.'); }
       }
       draw();
     }
@@ -1138,13 +1236,133 @@ form { margin: 0; }
       el('div', '', game.tiles.map(function (x, i) { return el('button', 'let' + (game.put.indexOf(i) >= 0 ? ' gone' : ''), x, function () { if (game.put.indexOf(i) < 0) { tap(i); } }); })),
       el('p', ''), el('button', 'alt', 'Undo', function () { game.put.pop(); draw(); })]);
   }
+  /* Practice done today, on this device. Three different things finish the Learning time task. */
+  function doneList() { var x = null; try { x = JSON.parse(localStorage.getItem('nest_did')); } catch (e) { x = null; } return x && x.d === now() && x[child] ? x[child] : []; }
+  function did(what) {
+    var L = doneList(), x = null, t;
+    if (L.indexOf(what) < 0) {
+      L = L.concat([what]);
+      try { x = JSON.parse(localStorage.getItem('nest_did')); if (!x || x.d !== now()) { x = { d: now() }; } x[child] = L; localStorage.setItem('nest_did', JSON.stringify(x)); } catch (e) { x = null; }
+    }
+    t = L.length >= 3 ? taskLike(/^learning time/i) : null;
+    if (t) { flip(t, null, now()); }
+  }
+  /* Scores go to the parents' phones. Only the quiz earns stars, and only once a week. */
+  function logLearn(what, right, of, missed, day) {
+    if (!S.Learning) { return; }
+    change('set', 'Learning', { ID: (day || now()) + '~' + child + '~' + what, Date: day || now(), Child: child, What: what, Right: right, Of: of, Missed: missed.slice(0, 8).join(', ') });
+  }
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function one(L) { return L[rnd(0, L.length - 1)]; }
+  /* Sums follow the CBSE books: Joyful Mathematics (grade 2) and Maths Mela (grade 5). Each gives [question, answer]. */
+  var TABLES_OF = [[6, 7, 8, 9, 11, 12, 13, 14, 15], [2, 3, 4, 5, 10]];
+  function timesSum(t) { var b = rnd(2, 10); return [t + ' \u00d7 ' + b, t * b]; }
+  function mixSum(g) {
+    var a, b, c, k = rnd(0, g ? 5 : 8);
+    if (g) {
+      if (k === 0) { a = rnd(11, 60); b = rnd(5, 99 - a); return [a + ' + ' + b, a + b, 'adding']; }
+      if (k === 1) { a = rnd(30, 99); b = rnd(5, a - 5); return [a + ' \u2212 ' + b, a - b, 'taking away']; }
+      if (k === 2) { a = one([2, 3, 5, 10]); b = rnd(1, 5); return ['What comes next? ' + [a * b, a * (b + 1), a * (b + 2)].join(', ') + ', __', a * (b + 3), 'counting in steps']; }
+      if (k === 3) { a = rnd(2, 5); b = rnd(2, 6); return [a * b + ' sweets are shared by ' + a + ' children. How many does each get?', b, 'sharing']; }
+      if (k === 4) { a = rnd(2, 9) * 5; return ['You have AED 50 and spend AED ' + a + '. How much is left?', 50 - a, 'money']; }
+      return timesSum(one([2, 3, 4, 5]));
+    }
+    if (k === 0) { a = rnd(12, 98); b = rnd(3, 9); return [a + ' \u00d7 ' + b, a * b, 'big multiplying']; }
+    if (k === 1) { a = rnd(4, 12); b = rnd(5, 15); return [a * b + ' \u00f7 ' + a, b, 'division']; }
+    if (k === 2) { a = rnd(3, 9); b = rnd(4, 12); c = rnd(1, a - 1); return ['What is the remainder? ' + (a * b + c) + ' \u00f7 ' + a, c, 'remainders']; }
+    if (k === 3) { b = one([3, 4, 5, 8]); a = rnd(1, b - 1); c = rnd(2, 9); return [a + '/' + b + ' of ' + b * c, a * c, 'fractions']; }
+    if (k === 4) { a = rnd(3, 15); b = rnd(2, 12); return ['A rectangle is ' + a + ' cm long and ' + b + ' cm wide. What is its area in square cm?', a * b, 'area']; }
+    if (k === 5) { a = rnd(3, 20); b = rnd(2, 15); return ['A rectangle is ' + a + ' cm long and ' + b + ' cm wide. What is its perimeter in cm?', 2 * (a + b), 'perimeter']; }
+    if (k === 6) { a = rnd(1, 4); b = one([5, 10, 15, 20, 25, 40, 45]); return ['How many minutes are in ' + a + (a === 1 ? ' hour ' : ' hours ') + b + ' minutes?', a * 60 + b, 'hours and minutes']; }
+    if (k === 7) { a = rnd(2, 9); b = one([50, 125, 250, 400, 500, 750]); return ['How many grams are in ' + a + ' kg ' + b + ' g?', a * 1000 + b, 'kilograms and grams']; }
+    a = rnd(2, 9); b = a + rnd(1, 4); for (c = b; c % a || c % b; c++) { } return ['What is the smallest number in both the ' + a + ' and the ' + b + ' times tables?', c, 'common multiples'];
+  }
+  var sums = null;
+  function newSums(t) {
+    var L = [], q, seen = {}, g = gradeOf(child), n = 0;
+    while (L.length < 10) { q = t === 'mix' ? mixSum(g) : timesSum(t === 'all' ? one(TABLES_OF[g]) : t); if (!seen[q[0]] || n > 60) { seen[q[0]] = 1; L.push(q); } n++; }
+    sums = { kid: child, kind: t, list: L, at: 0, right: 0, typed: '', missed: [], topics: [], tell: '', over: false };
+  }
+  function pad(show, enter) {
+    return el('div', '', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '\u2190', '0', 'OK'].map(function (x) {
+      return el('button', 'key' + (x === 'OK' ? ' go' : ''), x, function () {
+        if (x === 'OK') { if (show.typed !== '') { enter(); } } else if (x === '\u2190') { show.typed = show.typed.slice(0, -1); } else if (show.typed.length < 5) { show.typed += x; }
+        draw();
+      });
+    }));
+  }
+  function mathsBox() {
+    var g = gradeOf(child);
+    if (sums && sums.kid !== child) { sums = null; }
+    if (!sums || sums.over) {
+      return box('Maths', [sums ? el('div', 'say', sums.right + ' of 10 right ' + STAR) : null, sums && sums.missed.length ? el('p', '', 'Learn these: ' + sums.missed.join(',  ')) : null,
+        el('p', '', 'Ten questions. Pick a times table, or a mix.')].concat(TABLES_OF[g].map(function (t) { return el('button', 'alt', '\u00d7 ' + t, function () { newSums(t); draw(); }); }))
+        .concat([el('button', 'alt', 'All tables', function () { newSums('all'); draw(); }), el('button', 'go', 'Maths mix', function () { newSums('mix'); draw(); })]));
+    }
+    var q = sums.list[sums.at];
+    return box('Maths: ' + (sums.at + 1) + ' of 10', [sums.tell ? el('p', 'soft', sums.tell) : null, el('div', q[0].length > 14 ? 'say2' : 'say', q[0] + (/[?_]/.test(q[0]) ? '' : ' = ?')), el('div', 'typed', sums.typed || '\u00a0'), pad(sums, function () {
+      if (Number(sums.typed) === q[1]) { sums.right++; sums.tell = 'Yes! ' + (q[0].length > 14 ? 'It is ' + q[1] : q[0] + ' = ' + q[1]); } else { sums.tell = 'Not yet. ' + (q[0].length > 14 ? 'The answer was ' + q[1] : q[0] + ' = ' + q[1]); sums.missed.push(q[0].length > 14 ? q[0] + ' ' + q[1] : q[0] + ' = ' + q[1]); if (sums.topics.indexOf(q[2] || q[0]) < 0) { sums.topics.push(q[2] || q[0]); } }
+      sums.typed = ''; sums.at++;
+      if (sums.at === sums.list.length) { sums.over = true; logLearn('Maths', sums.right, 10, sums.topics); did('maths'); var t = taskLike(/maths|times table/i); if (t) { flip(t, null, now()); } }
+    })]);
+  }
+  /* Friday quiz: five questions from this week's words and sums. Saturday and Sunday are for catching up. */
+  var quiz = null;
+  function quizDay() { var d = new Date(utc(now())).getUTCDay(), back = d === 5 ? 0 : d === 6 ? 1 : d === 0 ? 2 : -1; return back < 0 ? '' : addDays(now(), -back); }
+  function newQuiz(day) {
+    var g = gradeOf(child), L = [], n, s1, c, days = [0, 1, 2, 3, 4], i;
+    function meaning(n, d) {
+      var w = wordOn(n, g, addDays(day, -d)), others = mix2(BY_GRADE[n][g].map(function (x) { return x.split('|')[2]; }).filter(function (m) { return m !== w[2]; })).slice(0, 2);
+      return { q: 'What does this mean? ' + w[0], opts: mix2([w[2]].concat(others)), a: w[2], miss: w[0] };
+    }
+    days = mix2(days); L.push(meaning(0, days[0]), meaning(1, days[1]), meaning(2, days[2]));
+    for (n = 0; n < 2; n++) {
+      s1 = n ? mixSum(g) : timesSum(one(TABLES_OF[g])); c = [s1[1]];
+      while (c.length < 3) { i = s1[1] + one([-10, -3, -2, -1, 1, 2, 3, 10]); if (i >= 0 && c.indexOf(i) < 0) { c.push(i); } }
+      L.push({ q: s1[0], opts: mix2(c).map(String), a: String(s1[1]), miss: s1[2] || s1[0] });
+    }
+    quiz = { kid: child, day: day, list: L, at: 0, right: 0, missed: [], tell: '', over: false };
+  }
+  function quizBox() {
+    var day = quizDay(), was;
+    if (!day || !S.Learning) { return null; }
+    if (quiz && quiz.kid !== child) { quiz = null; }
+    was = S.Learning.filter(function (x) { return x.ID === day + '~' + child + '~Quiz'; })[0];
+    if (was) { quiz = null; return box('Friday quiz', [el('div', 'say', was.Right + ' of 5 right: +' + was.Right + ' ' + STAR), el('p', '', was.Right === 5 ? 'All five. Amazing!' : 'Well tried! The next quiz is on Friday.'), was.Missed ? el('p', 'soft', 'Look at these again: ' + was.Missed) : null]); }
+    if (!quiz) { return box('Friday quiz', [el('p', '', 'Five questions from this week. One star for each right answer. You can do it once, so take your time.'), el('button', 'go', 'Start the quiz', function () { newQuiz(day); draw(); })]); }
+    var q = quiz.list[quiz.at];
+    return box('Friday quiz: ' + (quiz.at + 1) + ' of 5', [quiz.tell ? el('p', 'soft', quiz.tell) : null, el('div', 'say2', q.q)].concat(q.opts.map(function (o) {
+      return el('button', 'alt opt', o, function () {
+        if (o === q.a) { quiz.right++; quiz.tell = 'Yes!'; } else { quiz.missed.push(q.miss); quiz.tell = 'It was: ' + q.a; }
+        quiz.at++;
+        if (quiz.at === 5) { var z = quiz; if (z.right === 5) { party(); } logLearn('Quiz', z.right, 5, z.missed, z.day); return; }
+        draw();
+      });
+    })));
+  }
+  var TWIST = ['She sells seashells by the seashore.', 'Red lorry, yellow lorry, red lorry, yellow lorry.', 'Fresh fried fish, fish fresh fried.', 'Three free throws, three free throws.', 'Six sticky sticks stuck in the sand.', 'A big black bug bit a big black bear.', 'Four furious friends fought for the phone.', 'Good blood, bad blood, good blood, bad blood.', 'Toy boat, toy boat, toy boat.', 'Clean clams crammed in clean cans.'];
+  function twistBox() {
+    var L = doneList(), t = TWIST[(gap('2026-01-01', now()) + gradeOf(child) * 5) % TWIST.length];
+    return box('Speak loud and clear', [el('div', 'say2', t), el('p', 'soft', 'Say it slowly three times, then faster. Open your mouth wide and speak to the far wall.'), listen(t, 'en-GB'),
+      L.indexOf('twist') >= 0 ? el('span', 'soft', ' Done today \u2713') : el('button', 'go', 'I said it!', function () { did('twist'); say('Well done!'); draw(); })]);
+  }
   function learnPage() {
-    return [el('div', 'cols', [el('div', 'col', [spellBox(), readBox(0)]), el('div', 'col', [readBox(1), readBox(2)])])];
+    var n = Math.min(3, doneList().length), t = tasksFor(child).filter(function (x) { return /^learning time/i.test(x.Task); })[0];
+    return [t ? el('div', 'note', starOf(t, now()) ? 'Learning time is done today ' + STAR : 'Learning time: ' + n + ' of 3 done. Pick any three things below.') : null, quizBox(),
+      el('div', 'cols', [el('div', 'col', [mathsBox(), spellBox(), twistBox()]), el('div', 'col', [readBox(0), readBox(1), readBox(2)])])];
   }
   function readBox(n) {
-    var L = LANGS[n], w = dayWord(n), rtl = n === 2 ? ' rtl' : '', t = taskLike([/english/i, /hindi/i, /arabic/i][n]);
+    var L = LANGS[n], w = dayWord(n), rtl = n === 2 ? ' rtl' : '', t = taskLike([/english/i, /hindi/i, /arabic/i][n]), id = 'read' + n;
     return box(L[0] + ': read it out loud', [el('div', 'say' + rtl, w[0]), el('div', 'soft', (w[1] ? w[1] + ' = ' : '') + w[2]), el('div', 'say2' + rtl, w[3]), w[4] ? el('div', 'soft', w[4]) : null, w[5] ? el('div', 'soft', w[5]) : null,
-      listen(w[0] + '. ' + w[3], L[1]), t ? el('button', 'go', 'I read it! +' + t.Points + ' ' + STAR, function () { flip(t, null, now()); }) : null]);
+      listen(w[0] + '. ' + w[3], L[1]), doneList().indexOf(id) >= 0 ? el('span', 'soft', ' Read today \u2713') : el('button', 'go', 'I read it!' + (t ? ' +' + t.Points + ' ' + STAR : ''), function () { did(id); if (t) { flip(t, null, now()); } else { draw(); } })]);
+  }
+  /* For the parents: how each girl did, and what to help with. */
+  function learnReport() {
+    if (!S.Learning || ROLE !== 'parent') { return null; }
+    return box('How learning is going', S.kids.map(function (c) {
+      var L = S.Learning.filter(function (x) { return x.Child === c; }).sort(by('Date')).reverse().slice(0, 6);
+      return el('div', '', [el('h3', '', c + ', ' + GRADE[gradeOf(c)].toLowerCase())].concat(L.length ? L.map(function (x) { return item(x.What === 'Quiz' ? 'Friday quiz' : x.What, nice(x.Date) + (x.Missed ? '. Help with: ' + x.Missed : ''), x.Right + ' of ' + x.Of); }) : [el('p', 'soft', 'No practice yet.')]));
+    }));
   }
   /* The kids' iPad: tasks, stars and rewards, and nothing else. */
   var kidView = 'Today', goals = saved.goals || {};
@@ -1250,17 +1468,25 @@ form { margin: 0; }
   /* The short, plain task list. n: number of the older task it replaces, so today's ticks are kept. */
   var SIMPLE = [
     ['up', 'Wake up at 5:30', 2, 'School days', 'Morning', '\u23f0'], [0, 'Wake up by 7:00', 2, 'Holidays', 'Morning', '\u23f0'],
-    [1, 'Make my bed', 1, 'Every day', 'Morning', '\ud83c\udfe0'], [3, 'Brush my teeth and have a bath', 2, 'Every day', 'Morning', '\ud83d\udec0'],
+    [1, 'Make my bed', 1, 'Every day', 'Morning', '\ud83c\udfe0'], [2, 'Brush my teeth', 1, 'Every day', 'Morning', '\ud83d\ude01'],
+    [3, 'Bath, get dressed and comb my hair', 3, 'Every day', 'Morning', '\ud83d\udec0'],
     [7, 'Water the plants', 1, 'Every day', 'Morning', '\ud83c\udf31', 0], [6, 'Feed the fish', 1, 'Every day', 'Morning', '\ud83d\udc1f', 1],
     ['tiffin', 'Put my water bottle and tiffin box in the kitchen', 2, 'School days', 'Daytime', '\ud83c\udf71'],
     ['dress', 'Put my school dress near the washing machine', 2, 'School days', 'Daytime', '\ud83d\udc57'],
     ['bag', 'Keep my school bag in its place', 2, 'School days', 'Daytime', '\ud83c\udf92'],
     [8, 'Finish my homework', 3, 'Every day', 'Daytime', '\ud83d\udcda'], ['tuition', 'Finish my tuition work', 2, 'School days', 'Daytime', '\ud83d\udcdd'],
-    [9, 'Read a book', 2, 'Holidays', 'Daytime', '\ud83d\udcd6'], [10, 'Read Hindi aloud', 2, 'Holidays', 'Daytime', '\ud83d\udcd9'],
-    ['arabic', 'Read Arabic aloud', 2, 'Holidays', 'Daytime', '\ud83d\udcd7'], ['spell', 'Play the spelling game', 1, 'Holidays', 'Daytime', '\u270f'],
-    [11, 'Play or exercise', 2, 'Holidays', 'Daytime', '\ud83c\udfc3'], [22, 'Help clear the table', 1, 'Holidays', 'Evening', '\ud83c\udf74', 0], [21, 'Help set the table', 1, 'Holidays', 'Evening', '\ud83c\udf74', 1],
-    [19, 'Put my things and toys back', 1, 'Holidays', 'Evening', '\ud83d\udce6'],
-    ['pray', 'Light the lamp with a grown-up and pray', 2, 'Every day', 'Evening', '\ud83d\ude4f'], [26, 'Go to bed at 7:30, sleep by 8:00', 3, 'School nights', 'Evening', '\ud83d\ude34']];
+    ['learn', 'Learning time: 3 things on my Learn page', 3, 'Every day', 'Daytime', '\ud83e\udde0'],
+    ['yoga', 'Yoga', 2, 'Mon Fri', 'Daytime', '\ud83d\ude46', 0], ['yoga', 'Yoga', 2, 'Wed Sun', 'Daytime', '\ud83d\ude46', 1],
+    ['twist', 'Tongue twisters, loud and clear', 2, 'Tue Sat', 'Daytime', '\ud83d\udc45', 0], ['twist', 'Tongue twisters, loud and clear', 2, 'Mon Thu', 'Daytime', '\ud83d\udc45', 1],
+    ['pen', 'Read aloud with the pen, loud and clear', 2, 'Thu Sun', 'Daytime', '\ud83d\udd8a', 0], ['pen', 'Read aloud with the pen, loud and clear', 2, 'Tue Sat', 'Daytime', '\ud83d\udd8a', 1],
+    ['move', 'Exercise or play outside', 2, 'Wed', 'Daytime', '\ud83c\udfc3', 0], ['move', 'Exercise or play outside', 2, 'Fri', 'Daytime', '\ud83c\udfc3', 1],
+    ['teach', 'Teach my sister one new thing', 1, 'Every day', 'Daytime', '\ud83d\udc69\u200d\ud83c\udfeb', 0], ['teach', 'Learn one new thing from my sister', 1, 'Every day', 'Daytime', '\ud83d\udc6d', 1],
+    [15, 'Read a story, then tell it', 4, 'Weekend', 'Daytime', '\ud83d\udcac'], [16, 'Design and make a dress', 4, 'Weekend', 'Daytime', '\u2702'],
+    [17, 'Paint something fun', 2, 'Weekend', 'Daytime', '\ud83c\udfa8', 1], [18, 'Help cook', 3, 'Weekend', 'Daytime', '\ud83c\udf73', 0],
+    [22, 'Clear the table', 1, 'Every day', 'Evening', '\ud83c\udf74', 0], [21, 'Set the table', 1, 'Every day', 'Evening', '\ud83c\udf74', 1],
+    [19, 'Put my things and toys back', 2, 'Every day', 'Evening', '\ud83d\udce6'],
+    ['pray', 'Light the lamp with a grown-up and pray', 2, 'Every day', 'Evening', '\ud83d\ude4f'],
+    [25, 'Brush my teeth before bed', 1, 'Every day', 'Evening', '\ud83c\udf19'], [26, 'Go to bed at 7:30, sleep by 8:00', 3, 'School nights', 'Evening', '\ud83d\ude34']];
   function simpleList() {
     var out = [];
     S.kids.slice(0, 2).forEach(function (c, k) {
@@ -1276,13 +1502,13 @@ form { margin: 0; }
     L.forEach(function (t) { keep[t.ID] = 1; ops.push(['set', t]); });
     /* Tasks that a parent added stay. Only the first long list goes. */
     S.Tasks.forEach(function (t) {
-      if (!keep[t.ID] && (new RegExp('^k' + t.Child.substr(-3) + '\\d+$').test(t.ID) || /^(Light the lamp with a grown-up|My prayer time|Say my little prayer)$/.test(t.Task))) { ops.push(['del', { ID: t.ID }]); }
+      if (!keep[t.ID] && (/^plain/.test(t.ID) || new RegExp('^k' + t.Child.substr(-3) + '\\d+$').test(t.ID) || /^(Light the lamp with a grown-up|My prayer time|Say my little prayer)$/.test(t.Task))) { ops.push(['del', { ID: t.ID }]); }
     });
     ops.forEach(function (o) { var op = { n: uid(), o: o[0], t: 'Tasks', r: o[1] }; queue.push(op); apply(op); });
     store(); draw(); sync(); say('New task list is being saved. Keep this page open for a minute.');
   }
   function simpleBox() {
-    if (S.Tasks.some(function (t) { return t.ID === 'plain0bag'; })) { return null; }
+    if (S.Tasks.some(function (t) { return t.ID === 'plain0learn'; })) { return null; }
     function list(name, days) {
       return el('p', '', [el('b', '', name + ': '), document.createTextNode(SIMPLE.filter(function (x) { return days.indexOf(x[3]) >= 0; }).map(function (x) { return x[1]; }).join('; ') + '.')]);
     }
@@ -1290,7 +1516,7 @@ form { margin: 0; }
       if (b.firstChild.nodeValue === 'Use this list') { b.firstChild.nodeValue = 'Sure? Tap again'; } else { useSimple(); }
     });
     return box('New short task list', [el('p', 'soft', 'Shorter, in plain words, and it follows the school calendar. It replaces the first long list. Stars already earned stay.'),
-      list('School days', ['School days', 'Every day', 'School nights']), list('Weekends and holidays', ['Holidays', 'Every day']), b]);
+      list('School days', ['School days', 'Every day', 'School nights']), list('Weekends and holidays', ['Holidays', 'Every day', 'Weekend']), el('p', '', 'Changes by day: yoga, tongue twisters, reading aloud with the pen, and exercise.'), b]);
   }
 
   /* ---------- Drawing ---------- */
@@ -1360,7 +1586,7 @@ form { margin: 0; }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
-  var BUILD = '6a74b977de52', latest = '';
+  var BUILD = 'b012e657d8ed', latest = '';
   window.nestLatest = function (v) { latest = v; takeUpdate(); };
   function takeUpdate() {
     if (!latest || latest === BUILD || location.search.indexOf(latest) > 0 || dirty || queue.length || byId('pop').style.display === 'block') { return; }
