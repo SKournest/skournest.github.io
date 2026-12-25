@@ -1,5 +1,21 @@
 /* What was sold? "Sold Ashwagandha 45 dirhams", "2 Triphala 60 yesterday", or a whole page of notes, one sale on each line.
    Gives {date, day (true if a date was said), list:[{med, qty, amount}], unsure:[text without an amount]}. */
+function digits(s) {
+  var W = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+  return s.split('\n').map(function (line) {
+    var out = [], n = 0, sum = 0, on = false;
+    function end(tail) { if (on) { out.push(String(sum + n) + (tail || '')); } n = 0; sum = 0; on = false; }
+    line.replace(/([a-z]ty)-(?=[a-z])/gi, '$1 ').split(' ').forEach(function (w, i, L) {
+      var k = w.toLowerCase().replace(/[.,]$/, ''), tail = /[.,]$/.test(w) ? w.slice(-1) : '', nx = (L[i + 1] || '').toLowerCase().replace(/[.,]$/, '');
+      if (W.hasOwnProperty(k)) { if (on && n % 100 && !(n % 10 === 0 && n % 100 >= 20 && W[k] < 10)) { end(); } n += W[k]; on = true; }
+      else if (on && k === 'hundred') { n = (n || 1) * 100; } else if (on && k === 'thousand') { sum += (n || 1) * 1000; n = 0; }
+      else if (on && k === 'and' && n % 100 === 0 && (n || sum) && W.hasOwnProperty(nx)) { return; }
+      else { end(); out.push(w); return; }
+      if (tail) { end(tail); }
+    });
+    end(); return out.join(' ');
+  }).join('\n');
+}
 function sales(text, today) {
   var DN = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], MN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   var NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }, UNIT = '(?:mg|mcg|gms?|grams?|g|kg|ml|l|litres?|tabs?|tablets?|caps?|capsules?|nos?|pcs|%)';
@@ -14,6 +30,7 @@ function sales(text, today) {
     ['ഞായറാഴ്ച', 'sunday'], ['തിങ്കളാഴ്ച', 'monday'], ['ചൊവ്വാഴ്ച', 'tuesday'], ['ബുധനാഴ്ച', 'wednesday'], ['വ്യാഴാഴ്ച', 'thursday'], ['വെള്ളിയാഴ്ച', 'friday'], ['ശനിയാഴ്ച', 'saturday']];
   text = String(text || '').slice(0, 6000);
   if (/[\u0D00-\u0D7F]/.test(text)) { MAL.forEach(function (w) { text = text.replace(new RegExp('(^|[\\s,.;\\d])' + w[0] + '(?=$|[\\s,.;])', 'g'), '$1 ' + w[1] + ' '); }); }
+  text = digits(text).replace(/\b(?:dirty|thirsty)(?=\s+d[a-z]{0,2}r+h?[ae]m+s?\b)/gi, '30').replace(/\bd[a-z]{0,2}r+h?[ae]m+s?\b/gi, 'dirhams').replace(/(?:\u20b9|\$|\brs\.?)\s*(?=\d)/gi, 'aed ').replace(/(\d)\s*(?:rupees?|rs)\b/gi, '$1 dirhams');
   var t = ' ' + text.replace(/[\u2018\u2019]/g, "'").replace(/(\d),(?=\d{3}\b)/g, '$1') + ' ', date = '', m;
   function cut(re, f) { if (date) { return; } var x = re.exec(t); if (x) { var d = f(x); if (d) { date = d; t = t.slice(0, x.index) + ' ' + t.slice(x.index + x[0].length); } } }
   var mons = MN.join('|') + '|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec';

@@ -43,14 +43,14 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--teak2);border-top:3p
 /* The private key stays only in the link (and the Home Screen icon). It is never stored in the browser, so no other page, Our Nest included, can read it. */
 var CFG = { key: (/[#&]k=([0-9a-f]{64})/.exec(location.hash) || ['', ''])[1], url: window.DESK_URL || '' };
 </script>
-<script src="sales.js"></script>
+<script src="sales.js?v=2"></script>
 <script>
 (function () {
   var S = null, tab = 'Home', busy = false, draft = null, week = '', day = '', open = '', form = null, find = '', alt = '', sale = null, msgT;
   var DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function $(i) { return document.getElementById(i); }
   function el(t, c, kids, click) { var e = document.createElement(t); if (c) { e.className = c; } [].concat(kids === undefined ? [] : kids).forEach(function (k) { if (k || k === 0) { e.appendChild(k.nodeType ? k : document.createTextNode(k)); } }); if (click) { e.onclick = click; } if (t === 'button') { e.type = 'button'; } return e; }
-  function say(t) { var m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(msgT); msgT = setTimeout(function () { m.style.display = 'none'; }, 4000); }
+  function say(t, ms) { var m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(msgT); msgT = setTimeout(function () { m.style.display = 'none'; }, ms || 4000); }
   function add(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + 864e5 * n).toISOString().slice(0, 10); }
   function wd(d) { return new Date(d + 'T00:00:00Z').getUTCDay(); }
   function monday(d) { return add(d, -((wd(d) + 6) % 7)); }
@@ -74,7 +74,15 @@ var CFG = { key: (/[#&]k=([0-9a-f]{64})/.exec(location.hash) || ['', ''])[1], ur
   function hear(button, got) {
     function help() { say(CFG.demo ? 'The microphone works in the real app, not in this sample. Please type here.' : 'Tap the box and use the microphone on the keyboard.'); }
     if (ear) { ear.stop(); return; } if (!HEAR || CFG.demo) { help(); return; }
-    try { ear = new HEAR(); ear.lang = lang; ear.interimResults = false; ear.onresult = function (e) { got(e.results[0][0].transcript); }; ear.onerror = function (e) { if (e.error !== 'aborted' && e.error !== 'no-speech') { help(); } }; ear.onend = function () { ear = null; button.classList.remove('on'); }; button.classList.add('on'); ear.start(); say(lang === 'ml-IN' ? 'Listening in Malayalam...' : 'Listening...'); } catch (e) { ear = null; button.classList.remove('on'); help(); }
+    var text = '', quiet;
+    function wait(ms) { clearTimeout(quiet); quiet = setTimeout(function () { if (ear) { ear.stop(); } }, ms); }
+    try {
+      ear = new HEAR(); ear.lang = lang; ear.interimResults = true; ear.continuous = true;
+      ear.onresult = function (e) { var a = [], k; for (k = 0; k < e.results.length; k++) { a.push(e.results[k][0].transcript.trim()); } text = a.filter(function (x, n) { return x && !(a[n + 1] && a[n + 1].toLowerCase().indexOf(x.toLowerCase()) === 0); }).join(' '); say('I hear: ' + text, 9000); wait(2600); };
+      ear.onerror = function (e) { if (e.error !== 'aborted' && e.error !== 'no-speech') { text = ''; help(); } };
+      ear.onend = function () { clearTimeout(quiet); ear = null; button.classList.remove('on'); if (text) { $('msg').style.display = 'none'; got(text); } };
+      button.classList.add('on'); ear.start(); say(lang === 'ml-IN' ? 'Listening in Malayalam... Stop talking when you are done.' : 'Listening... Say the name and the price.', 9000); wait(9000);
+    } catch (e) { ear = null; button.classList.remove('on'); help(); }
   }
   function voiced(i) {
     var b = el('button', 'mic', icon(), function (e) { e.preventDefault(); hear(b, function (t) { i.value = i.tagName === 'TEXTAREA' && i.value.trim() ? i.value.trim() + '\n' + t : t; if (i.oninput) { i.oninput(); } if (i.onheard) { i.onheard(); } }); });
@@ -103,7 +111,16 @@ var CFG = { key: (/[#&]k=([0-9a-f]{64})/.exec(location.hash) || ['', ''])[1], ur
   function box(v, type, hint) { var i = el(type === 'area' ? 'textarea' : 'input'); if (type !== 'area') { i.type = type || 'text'; } if (type === 'number') { i.inputMode = 'decimal'; i.min = 0; i.step = 'any'; } i.value = v === undefined ? '' : v; if (hint) { i.placeholder = hint; } return i; }
   function del(t, row, what) { var b = el('button', 'link', 'Delete', function () { if (b.textContent === 'Delete') { b.textContent = 'Tap again to delete'; setTimeout(function () { b.textContent = 'Delete'; }, 4000); } else { send([{ o: 'del', t: t, r: { ID: row.ID } }], function () { form = null; open = ''; sale = null; say(what + ' deleted.'); }); } }); return b; }
   /* Use the spelling she already has for a medicine. */
-  function known(n) { var ml = S.Medicines.filter(function (m) { return m.Malayalam && same(m.Malayalam, n); })[0]; if (ml) { return ml.Name; } var hit = S.Medicines.map(function (m) { return m.Name; }).concat(S.Sales.map(function (s) { return s.Medicine; })).filter(function (x) { return same(x, n); })[0]; return hit || n; }
+  function known(n) { var ml = S.Medicines.filter(function (m) { return m.Malayalam && same(m.Malayalam, n); })[0]; if (ml) { return ml.Name; } var hit = S.Medicines.map(function (m) { return m.Name; }).concat(S.Sales.map(function (s) { return s.Medicine; })).filter(function (x) { return same(x, n); })[0]; return hit || closest(n); }
+  /* "Trufula" is Triphala: compare how the words sound. Her own names first, then the classical ones. */
+  function sound(w) { return w.toLowerCase().replace(/ph/g, 'f').replace(/[^a-z]/g, '').replace(/[ckq]h?/g, 'k').replace(/w/g, 'v').replace(/z/g, 's').replace(/[aeiouyh]/g, '').replace(/(.)\1+/g, '$1'); }
+  function closest(n) {
+    var mine = S.Medicines.map(function (m) { return m.Name; }).concat(S.Sales.map(function (s) { return s.Medicine; })), all = {}, whole;
+    if (!/^[\x00-\x7f]+$/.test(n)) { return n; }
+    whole = mine.filter(function (x) { return sound(x).length > 2 && sound(x) === sound(n); })[0]; if (whole) { return whole; }
+    mine.concat(COMMON).join(' ').split(/\s+/).forEach(function (w) { var k = sound(w); if (k.length > 2 && w.length > 4 && !all[k]) { all[k] = w; } });
+    return n.split(' ').map(function (w, i) { var k = sound(w), h = w.length > 4 && all[k]; return h ? (i ? h : h.charAt(0).toUpperCase() + h.slice(1)) : w; }).join(' ');
+  }
   function now() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 
   /* Names to fill in: hers first, most sold on top, then common classical names. */
@@ -158,7 +175,7 @@ var CFG = { key: (/[#&]k=([0-9a-f]{64})/.exec(location.hash) || ['', ''])[1], ur
   function salesTab() {
     var t = S.today, w = week || monday(t), W = S.Sales.filter(function (x) { return x.Date >= w && x.Date <= add(w, 6); }), T = S.Sales.filter(function (x) { return x.Date === t; }), M = S.Sales.filter(function (x) { return x.Date.slice(0, 7) === t.slice(0, 7); }), out = [];
     var i = box(draft ? draft.text : '', 'area', 'Sold Triphala 30 dirhams'), d = box(draft ? draft.date : t, 'date'); d.max = t;
-    function look() { var u = sales(i.value, d.value || t); if (!u.day) { u.date = d.value || t; } draft = { text: i.value, date: u.date, list: u.list.map(function (x) { return { med: known(x.med), qty: x.qty, amount: x.amount }; }), unsure: u.unsure }; if (!u.list.length && !u.unsure.length) { say('Write a medicine and an amount.'); draft = null; return; } draw(); }
+    function look() { var u = sales(i.value, d.value || t); if (!u.day) { u.date = d.value || t; } draft = { text: i.value, date: u.date, list: rowsOf(u), unsure: [] }; if (!draft.list.length) { say('Write a medicine and an amount.'); draft = null; return; } draw(); }
     var on = sub.Sales; if (draft && draft.list) { on = sub.Sales = 'Sell'; }
     if (on === 'Shop') { return CFG.url ? [shopBox(t), siri()] : [shopBox(t)]; } if (on === 'Month') { return [monthBox()]; }
     if (on === 'Sell') { if (draft && draft.list) { return [checkBox()]; }
@@ -179,14 +196,16 @@ var CFG = { key: (/[#&]k=([0-9a-f]{64})/.exec(location.hash) || ['', ''])[1], ur
     });
     return out;
   }
+  function rowsOf(u) { return u.list.map(function (x) { return { med: known(x.med), was: x.med, qty: x.qty, amount: x.amount }; }).concat(u.unsure.map(function (x) { var n = x.replace(/^(?:(?:i|we|just|sold|sale|sell|of|add|gave|dirhams?)\s+)+/i, '').replace(/\s+(?:that\s+)?(?:dirhams?|aed|for|sold)\s*$/i, ''); n = n.charAt(0).toUpperCase() + n.slice(1); return { med: known(n), was: n, qty: 1, amount: '' }; })); }
+  function micFor(i, put) { var b = el('button', 'mic', icon(), function (e) { e.preventDefault(); hear(b, put); }); b.setAttribute('aria-label', 'Speak'); return el('div', 'with', [i, b]); }
   function checkBox() {
     var d = box(draft.date, 'date'), rows = draft.list; d.max = S.today; d.onchange = function () { draft.date = d.value; };
     return el('section', '', [el('h2', '', 'Is this right?'), field('Day', d)].concat(rows.map(function (x, n) {
       var a = box(x.med), q = box(x.qty, 'number'), m = box(x.amount, 'number'); a.oninput = function () { x.med = a.value; }; q.oninput = function () { x.qty = q.value; }; m.oninput = function () { x.amount = m.value; };
-      return el('div', '', [field('Medicine', a), filled(a, true), el('div', 'rowx', [field('How many', q), field('Amount, total (AED)', m), el('div', 'fit', el('button', 'link', 'Remove', function () { rows.splice(n, 1); if (!rows.length && !draft.unsure.length) { draft = null; } draw(); }))])]);
+      return el('div', '', [field('Medicine', micFor(a, function (t) { x.med = known(t); x.was = t; draw(); })), filled(a, true), x.was && !same(x.was, x.med) ? el('p', 'soft', 'I heard "' + x.was + '".') : null, x.amount === '' ? el('p', 'bad', 'I did not hear the price. Say it or type it.') : null, el('div', 'rowx', [field('How many', q), field('Amount, total (AED)', micFor(m, function (t) { var v = /\d+(?:\.\d+)?/.exec(digits(t).replace(/,/g, '')); if (v) { x.amount = v[0]; draw(); } else { say('I heard: ' + t + '. Please type the price.'); } })), el('div', 'fit', el('button', 'link', 'Remove', function () { rows.splice(n, 1); if (!rows.length && !draft.unsure.length) { draft = null; } draw(); }))])]);
     }), draft.unsure.length ? [el('div', 'note', [el('b', '', 'No amount found for: '), draft.unsure.join('; '), '. Go back to add it, or it will be left out.'])] : [], [
       rows.length ? el('p', '', ['Total: ', el('b', '', money(rows.reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0)))]) : null,
-      el('div', 'btns', [rows.length ? el('button', 'go', 'Save ' + rows.length + (rows.length === 1 ? ' sale' : ' sales'), function () { var dt = draft.date, k = rows.length; send(rows.map(function (x) { return { o: 'set', t: 'Sales', r: { ID: x.id = x.id || id(), Date: dt, Time: dt === S.today ? now() : '', Medicine: x.med, Qty: Number(x.qty), Amount: Number(x.amount) } }; }), function () { draft = null; week = monday(dt); say(k + (k === 1 ? ' sale saved.' : ' sales saved.')); }); }) : null, el('button', '', 'Back', function () { delete draft.list; draw(); }), el('button', 'link', 'Cancel', function () { draft = null; draw(); })])]));
+      el('div', 'btns', [rows.length ? el('button', 'go', 'Save ' + rows.length + (rows.length === 1 ? ' sale' : ' sales'), function () { var dt = draft.date, k = rows.length, bad = rows.filter(function (x) { return !(Number(x.amount) > 0) || !x.med.trim(); })[0]; if (bad) { say(bad.med.trim() ? 'Add the price for ' + bad.med + '.' : 'Add the medicine name.'); return; } send(rows.map(function (x) { return { o: 'set', t: 'Sales', r: { ID: x.id = x.id || id(), Date: dt, Time: dt === S.today ? now() : '', Medicine: x.med, Qty: Number(x.qty), Amount: Number(x.amount) } }; }), function () { draft = null; week = monday(dt); say(k + (k === 1 ? ' sale saved.' : ' sales saved.')); }); }) : null, el('button', '', 'Back', function () { delete draft.list; draw(); }), el('button', 'link', 'Cancel', function () { draft = null; draw(); })])]));
   }
   function saleForm(y) {
     var a = box(y.Medicine), q = box(y.Qty, 'number'), m = box(y.Amount, 'number'), d = box(y.Date, 'date'); d.max = S.today;
@@ -261,7 +280,7 @@ var CFG = { key: (/[#&]k=([0-9a-f]{64})/.exec(location.hash) || ['', ''])[1], ur
   var SUBS = { Sales: ['Sell', 'Week', 'Month', 'Shop'], Medicines: ['By company', 'A to Z'], Cases: ['All cases', 'Follow-up'], Alternatives: ['Find', 'Asked for'] }, sub = { Sales: 'Sell', Medicines: 'By company', Cases: 'All cases', Alternatives: 'Find' };
   function homeTab() {
     var t = S.today, T = S.Sales.filter(function (x) { return x.Date === t; }), w = monday(t), W = S.Sales.filter(function (x) { return x.Date >= w; }), h = new Date().getHours(), b, due = S.Cases.filter(function (x) { return !x.Outcome && add(x.Date, 7) <= S.today; }).slice(0, 5);
-    b = el('button', 'speak', [icon(), 'Say a sale'], function () { hear(b, function (x) { var u = sales(x, t); draft = { text: x, date: u.date }; if (u.list.length) { draft.list = u.list.map(function (y) { return { med: known(y.med), qty: y.qty, amount: y.amount }; }); draft.unsure = u.unsure; } sub.Sales = 'Sell'; go('Sales'); if (!u.list.length) { say('No amount heard. Please add it.'); } }); });
+    b = el('button', 'speak', [icon(), 'Say a sale'], function () { hear(b, function (x) { var u = sales(x, t); draft = { text: x, date: u.date }; var L = rowsOf(u); if (L.length) { draft.list = L; draft.unsure = []; } sub.Sales = 'Sell'; go('Sales'); if (!u.list.length) { say('I did not hear the price. Say it or type it.'); } }); });
     return [el('section', '', [el('h2', '', h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'), el('p', 'soft', nice(t)), el('div', 'big', money(total(T))), el('p', 'soft', (T.length ? T.length + (T.length === 1 ? ' sale today' : ' sales today') : 'No sales yet today') + '. This week: ' + money(total(W))), b])].concat(BOOK.slice(1).map(function (c) {
       return el('section', 'toc', [pic(DRAW[c]), el('div', '', [el('button', 'name', NAME[c], function () { go(c); }), el('div', 'soft', c === 'Cases' && due.length ? due.length + (due.length === 1 ? ' case needs' : ' cases need') + ' a follow-up' : ABOUT[c]), el('div', 'btns', SUBS[c].map(function (x) { return el('button', '', x, function () { sub[c] = x; go(c); }); }))])]);
     }), [el('section', '', [el('h2', '', 'Send a report on WhatsApp'), el('div', 'btns', [wa('Today', t, t), wa('This week', w, add(w, 6)), wa('This month', t.slice(0, 8) + '01', t)])])]);
