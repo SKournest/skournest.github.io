@@ -1133,21 +1133,21 @@ form { margin: 0; }
       var y = +month.substr(0, 4), m = +month.substr(5, 2) - 1, total = 0, cats = {};
       var L = S.Expenses.filter(function (e) { return e.Date.substr(0, 7) === month; }).sort(by('Date')).reverse();
       L.forEach(function (e) { total += e.Amount; cats[e.Category] = (cats[e.Category] || 0) + e.Amount; });
-      var a = input('number', 'Amount'), c = pick(CATS, 'Category'), d = input('date', 'Date', now()), n = input('text', 'Note (optional)'), w = pick(S.parents, 'Paid by'), bud = input('number', 'Monthly budget', S.budget || '');
+      var a = input('number', 'Amount'), c = pick(CATS, 'Category'), d = input('date', 'Date', now()), n = input('text', 'Note (optional)'), w = pick(S.parents, 'Paid by'), bud = input('number', 'Monthly budget', S.budget || ''), pw = payPick();
       function move(k) { var x = new Date(y, m + k, 1); month = x.getFullYear() + '-' + two(x.getMonth() + 1); draw(); }
       var left = S.budget ? el('p', '', total > S.budget ? money(total - S.budget) + ' over budget' : money(S.budget - total) + ' left of ' + money(S.budget)) : null;
       return [el('div', 'cols', [
-        el('div', 'col', [box('Add an expense', [form([labelled('Amount (' + S.cur + ')', a), labelled('Category', c), labelled('Date', d), labelled('Note', n), ROLE === 'family' ? labelled('Paid by', w) : null, goBtn('Add expense')], function () {
+        el('div', 'col', [box('Add an expense', [form([labelled('Amount (' + S.cur + ')', a), labelled('Category', c), labelled('Date', d), labelled('Note', n), ROLE === 'family' ? labelled('Paid by', w) : null, pw ? labelled('Paid with', pw) : null, goBtn('Add expense')], function () {
           var v = Math.round(parseFloat(String(a.value).replace(',', '.')) * 100) / 100, r;
           if (!(v > 0)) { say('Enter an amount first'); return; }
           r = { ID: uid(), Date: goodDate(d.value) ? d.value : now(), Amount: v, Category: c.value, Note: trim(n.value), By: ROLE === 'family' ? w.value : 'Me' };
-          month = r.Date.substr(0, 7); set('Expenses', r); say(money(v) + ' added');
+          month = r.Date.substr(0, 7); set('Expenses', paidWith(r, pw)); say(money(v) + ' added');
         })]), box('Budget', [form([labelled('Monthly budget (' + S.cur + ')', bud), goBtn('Save budget')], function () { set('Settings', { ID: 'Monthly budget', Value: String(+bud.value || 0) }); })]), lockBtn()]),
         el('div', 'col', [box(MONTHS[m] + ' ' + y, [el('button', 'alt', 'Previous', function () { move(-1); }), el('button', 'alt', 'Next', function () { move(1); }),
           el('div', 'big', money(total)), S.budget ? bar(total, S.budget) : null, left].concat(Object.keys(cats).sort(function (p, q) { return cats[q] - cats[p]; }).map(function (k) {
           return el('div', '', [el('div', 'split', [el('span', 'r', money(cats[k])), el('span', '', k)]), bar(cats[k], total)]);
-        }))), box('Last 6 months', [monthChart(month)]), box('Expenses', some(L.map(function (e) {
-          return item(e.Note || e.Category, nice(e.Date) + (e.Note ? ', ' + e.Category : '') + (e.By ? ', ' + e.By : ''), money(e.Amount), xBtn(e.Note || e.Category, function () { del('Expenses', e.ID); }));
+        }))), S.v >= 3 && L.length ? box('Paid with', payRows(L, 'Amount')) : null, box('Last 6 months', [monthChart(month)]), box('Expenses', some(L.map(function (e) {
+          return item(e.Note || e.Category, nice(e.Date) + (e.Note ? ', ' + e.Category : '') + (e.Method ? ', ' + e.Method : e.By ? ', ' + e.By : ''), money(e.Amount), xBtn(e.Note || e.Category, function () { del('Expenses', e.ID); }));
         }), 'Nothing recorded this month.'))])])];
     },
 
@@ -1169,21 +1169,38 @@ form { margin: 0; }
   var UNITS = ['g', 'kg', 'ml', 'litre', 'pieces', 'packs', 'bottles', 'spoons'];
   var BAKE = [['Plain flour', 'g'], ['Sugar', 'g'], ['Icing sugar', 'g'], ['Butter', 'g'], ['Eggs', 'pieces'], ['Milk', 'ml'], ['Baking powder', 'g'], ['Baking soda', 'g'], ['Cocoa powder', 'g'], ['Vanilla', 'ml'], ['Whipping cream', 'ml'], ['Cake boxes', 'pieces']];
   function tidy(n) { return Math.round(n * 100) / 100; }
+  /* How it was paid. The last choice on this device comes up first. */
+  function payPick() {
+    if (!(S.v >= 3)) { return null; }
+    var L = S.parents.map(function (p) { return p + "'s credit card"; }).concat(['Cash', 'Not sure']), last = '';
+    try { last = localStorage.getItem('nest_pay') || ''; } catch (e) { last = ''; }
+    return pick(L, 'Paid with', L.indexOf(last) >= 0 ? last : 'Not sure');
+  }
+  function paidWith(r, w) {
+    if (w) { r.Method = w.value === 'Not sure' ? '' : w.value; try { localStorage.setItem('nest_pay', w.value); } catch (e) { r = r; } }
+    return r;
+  }
+  /* Totals for each way of paying. */
+  function payRows(L, k) {
+    if (!(S.v >= 3)) { return []; }
+    var t = {}; L.forEach(function (x) { var m = x.Method || 'Not noted'; t[m] = (t[m] || 0) + x[k]; });
+    return Object.keys(t).filter(function (m) { return t[m]; }).sort(function (a, b) { return t[b] - t[a]; }).map(function (m) { return item(m, '', money(t[m])); });
+  }
   function amount(i) { var v = parseFloat(String(i.value).replace(',', '.')); return v >= 0 && v <= 1e6 ? tidy(v) : -1; }
   function isLow(b) { return b.Stock <= b.Low; }
   function ends(b) { return b.Stock && goodDate(b.Expiry || '') ? gap(now(), b.Expiry) : 9999; }
   function useBy(b) { var n = ends(b); return n === 9999 ? '' : n < 0 ? ', EXPIRED ' + nice(b.Expiry) : ', use by ' + nice(b.Expiry); }
   function bakeRow(b) {
     function start(way) { return function () { bakeDo = bakeDo && bakeDo.id === b.ID && bakeDo.way === way ? null : { id: b.ID, way: way }; draw(); }; }
-    var on = bakeDo && bakeDo.id === b.ID ? bakeDo.way : '', f = null, i, paid, exp;
+    var on = bakeDo && bakeDo.id === b.ID ? bakeDo.way : '', f = null, i, paid, exp, pw;
     var row = item(b.Item, (b.Stock ? tidy(b.Stock) + ' ' + b.Unit + ' left' : 'None left') + ', buy at ' + tidy(b.Low) + ' ' + b.Unit + useBy(b), '', el('div', 'two', [
       el('button', on === 'Used' ? 'go' : 'alt', 'Used', start('Used')), el('button', on === 'Bought' ? 'go' : 'alt', 'Bought', start('Bought'))]));
     if (on) {
-      i = input('number', 'How much, in ' + b.Unit); exp = on === 'Bought' && S.v ? input('date', 'Expiry date') : null; paid = on === 'Bought' && S.Purchases ? input('number', 'Price paid (' + S.cur + '), or add it later') : null;
-      f = form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn(on === 'Used' ? 'Take off' : 'Add')]), el('div', 'fit', [xBtn(b.Item, function () { bakeDo = null; del('Baking', b.ID); })])]), paid, exp ? labelled('Expiry date, if any', exp) : null], function () {
+      i = input('number', 'How much, in ' + b.Unit); exp = on === 'Bought' && S.v ? input('date', 'Expiry date') : null; paid = on === 'Bought' && S.Purchases ? input('number', 'Price paid (' + S.cur + '), or add it later') : null; pw = paid ? payPick() : null;
+      f = form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn(on === 'Used' ? 'Take off' : 'Add')]), el('div', 'fit', [xBtn(b.Item, function () { bakeDo = null; del('Baking', b.ID); })])]), paid, pw ? labelled('Paid with', pw) : null, exp ? labelled('Expiry date, if any', exp) : null], function () {
         var v = amount(i), left, p = paid && paid.value ? amount(paid) : 0;
         if (v <= 0 || p < 0) { say('Enter how much'); return; }
-        if (paid) { set('Purchases', { ID: uid(), Date: now(), Item: b.Item, Qty: v, Unit: b.Unit, Paid: p }); }
+        if (paid) { set('Purchases', paidWith({ ID: uid(), Date: now(), Item: b.Item, Qty: v, Unit: b.Unit, Paid: p }, pw)); }
         left = on === 'Used' ? Math.max(0, tidy(b.Stock - v)) : tidy(b.Stock + v);
         bakeDo = null; var r = { ID: b.ID, Stock: left }; if (exp && goodDate(exp.value)) { r.Expiry = b.Stock && goodDate(b.Expiry || '') && b.Expiry < exp.value ? b.Expiry : exp.value; } set('Baking', r); say(b.Item + ': ' + left + ' ' + b.Unit + ' left');
       });
@@ -1250,7 +1267,7 @@ form { margin: 0; }
     var O = S.Orders.filter(function (o) { return o.Status === 'Delivered' && o.Due.substr(0, 7) === bakeMonth; }), P = S.Purchases.filter(function (p) { return p.Date.substr(0, 7) === bakeMonth; }).sort(by('Date')).reverse();
     sales = sum(O, 'Price'); spent = sum(P, 'Paid');
     O.forEach(function (o) { due += Math.max(0, o.Price - o.Got); if (!o.Price) { noPrice++; } if (o.Price && o.Cost) { kinds[o.What] = kinds[o.What] || [0, 0]; kinds[o.What][0] += o.Price; kinds[o.What][1] += o.Cost; } });
-    var left = tidy(sales - spent), missing = P.filter(function (p) { return !p.Paid; }), item1 = input('text', 'e.g. Cake boxes'), paid = input('number', '0');
+    var left = tidy(sales - spent), missing = P.filter(function (p) { return !p.Paid; }), item1 = input('text', 'e.g. Cake boxes'), paid = input('number', '0'), pw = payPick();
     var notes1 = [noPrice ? noPrice + (noPrice === 1 ? ' order has' : ' orders have') + ' no price' : '', missing.length ? missing.length + (missing.length === 1 ? ' purchase has' : ' purchases have') + ' no price' : ''].filter(function (x) { return x; });
     return [el('div', 'cols', [el('div', 'col', [box(MONTHS[m] + ' ' + y, [el('button', 'alt', 'Previous', function () { move(-1); }), el('button', 'alt', 'Next', function () { move(1); }),
       item('Sales (delivered orders)', '', money(sales)), item('Spent on ingredients and boxes', '', money(spent)),
@@ -1258,13 +1275,13 @@ form { margin: 0; }
       notes1.length ? el('p', 'note', notes1.join(' and ') + ', so this is not the full picture yet.') : null,
       el('p', 'soft', 'Stock bought this month may be used next month. Time and electricity are not counted.')]),
       box('Which cakes earn', some(Object.keys(kinds).sort(function (a, b) { return kinds[b][0] - kinds[b][1] - kinds[a][0] + kinds[a][1]; }).map(function (k) { var v = kinds[k], g = tidy(v[0] - v[1]); return item(k, 'Charged ' + money(v[0]) + ', cost ' + money(v[1]), (g < 0 ? '-' : '+') + money(Math.abs(g))); }), 'Open a delivered order and fill in what it cost to make.'))]),
-    el('div', 'col', [box('Bought this month', P.map(function (p) {
-      var i = input('number', 'Price paid');
-      return el('div', '', [item(p.Item, nice(p.Date) + (p.Qty ? ', ' + tidy(p.Qty) + ' ' + p.Unit : ''), p.Paid ? money(p.Paid) : 'No price', xBtn(p.Item, function () { del('Purchases', p.ID); })),
-        p.Paid ? null : form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn('Add')])])], function () { var v = amount(i); if (v > 0) { set('Purchases', { ID: p.ID, Paid: v }); } })]);
-    }).concat([el('h3', '', 'Add another cost'), form([labelled('What', item1), labelled('Price paid (' + S.cur + ')', paid), goBtn('Add cost')], function () {
+    el('div', 'col', [S.v >= 3 && spent ? box('Paid with', payRows(P, 'Paid')) : null, box('Bought this month', P.map(function (p) {
+      var i = input('number', 'Price paid'), w1 = p.Paid ? null : payPick(); if (w1 && p.Method) { w1.value = p.Method; }
+      return el('div', '', [item(p.Item, nice(p.Date) + (p.Qty ? ', ' + tidy(p.Qty) + ' ' + p.Unit : '') + (p.Method ? ', ' + p.Method : ''), p.Paid ? money(p.Paid) : 'No price', xBtn(p.Item, function () { del('Purchases', p.ID); })),
+        p.Paid ? null : form([el('div', 'line', [el('div', '', [i]), el('div', 'fit', [goBtn('Add')])]), w1 ? labelled('Paid with', w1) : null], function () { var v = amount(i); if (v > 0) { set('Purchases', paidWith({ ID: p.ID, Paid: v }, w1)); } })]);
+    }).concat([el('h3', '', 'Add another cost'), form([labelled('What', item1), labelled('Price paid (' + S.cur + ')', paid), pw ? labelled('Paid with', pw) : null, goBtn('Add cost')], function () {
       var v = num(paid); if (!trim(item1.value) || v < 0) { say('Enter what and how much'); return; }
-      set('Purchases', { ID: uid(), Date: now(), Item: trim(item1.value), Qty: 0, Unit: '', Paid: v });
+      set('Purchases', paidWith({ ID: uid(), Date: now(), Item: trim(item1.value), Qty: 0, Unit: '', Paid: v }, pw));
     })]))])])];
   }
   /* A word and a sentence to read aloud each day: word | how to say it | meaning | sentence | how to say it | meaning. */
@@ -1760,7 +1777,7 @@ form { margin: 0; }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
-  var BUILD = 'f6a589a4a4ff', latest = '';
+  var BUILD = 'a6e21ead1222', latest = '';
   window.nestLatest = function (v) { latest = v; takeUpdate(); };
   function takeUpdate() {
     if (!latest || latest === BUILD || location.search.indexOf(latest) > 0 || dirty || queue.length || byId('pop').style.display === 'block') { return; }
