@@ -1,2 +1,1 @@
-/* The address of the Google script that keeps the data. The only line to change if it moves. */
-var DESK_URL = '';
+var DESK_URL = 'https://script.google.com/macros/s/AKfycbwZq7OLNYI-FDyyXORPePmA-I10sl1gNKYSO0248GFC2rUzwkkbdl9lBv7AeCRCGq-E/exec';
