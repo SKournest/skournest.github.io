@@ -161,6 +161,7 @@ form { margin: 0; }
 .key { width: 30%; height: 54px; margin: 1%; padding: 0; font-size: 26px; font-weight: bold; border-radius: 12px; background: #fff0b8; color: #14304a; } .key.go { background: #1c74c9; color: #fff; } .kid0 .key { background: #47307f; color: #fbf4ff; } .kid0 .key.go { background: #ff4fc3; color: #21083d; }
 .typed { font-size: 34px; font-weight: bold; min-height: 48px; border-bottom: 3px dashed #a78be0; margin: 6px 0 10px; text-align: center; } .opt { display: block; width: 100%; text-align: left; margin: 8px 0; font-size: 20px; }
 .heard { margin-top: 10px; font-weight: bold; } .code { width: 100%; font-size: 14px; }
+.air { width: 60px; height: 60px; margin: 22px auto; border-radius: 60px; background: #7cc4ff; -webkit-transition: -webkit-transform 4s ease-in-out; transition: transform 4s ease-in-out; } .air.big { -webkit-transform: scale(1.7); transform: scale(1.7); }
 /* Confetti */
 #party { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 45; overflow: hidden; pointer-events: none; }
 #party i { position: absolute; top: -30px; display: block; -webkit-animation: drop 3s linear both; animation: drop 3s linear both; }
@@ -547,9 +548,20 @@ form { margin: 0; }
   function classes(c, day) {
     return S.Timetable.filter(function (x) { return x.Day === day && (!c || x.Child === c); }).sort(by('Start'));
   }
-  var WHEN = { 'Every day': [0, 1, 2, 3, 4, 5, 6], 'School days': [1, 2, 3, 4, 5], 'School nights': [0, 1, 2, 3, 4], 'Weekend': [0, 6], 'Holidays': [0, 6], 'Mon Wed Fri': [1, 3, 5], 'Tue Thu': [2, 4] };
+  var WHEN = { 'Every day': [0, 1, 2, 3, 4, 5, 6], 'School days': [1, 2, 3, 4, 5], 'School nights': [0, 1, 2, 3, 4], 'Weekend': [0, 6], 'Holidays': [0, 6], 'Mon Wed Fri': [1, 3, 5], 'Tue Thu': [2, 4], 'Shuffle': [0, 1, 2, 3, 4, 5, 6] };
   /* School tasks follow the real school calendar, so they rest at weekends, in school breaks and on public holidays. */
+  /* Shuffle: one of these each day, in a mixed order, and never the same one for both girls. */
+  function shuffled(t, date) {
+    var L = S.Tasks.filter(function (x) { return x.Child === t.Child && x.Days === 'Shuffle'; }).sort(by('Task')), n = L.length, day = gap('2026-01-01', date), a = [], i, j, x, seed;
+    var ticked = L.filter(function (x) { return starOf(x, date); });
+    if (ticked.length) { return !!starOf(t, date); }
+    for (i = 0; i < n; i++) { a.push(i); }
+    seed = Math.floor(day / n) * 7919 + 17;
+    for (i = n - 1; i > 0; i--) { seed = (seed * 1103 + 12345) % 1000003; j = seed % (i + 1); x = a[i]; a[i] = a[j]; a[j] = x; }
+    return L[a[(day % n + 2 * gradeOf(t.Child)) % n]] === t;
+  }
   function isDue(t, date) {
+    if (t.Days === 'Shuffle') { return shuffled(t, date); }
     if (t.Days === 'School days') { return !dayOff(date); }
     if (t.Days === 'School nights') { return !dayOff(addDays(date, 1)); }
     if (t.Days === 'Holidays') { return dayOff(date); }
@@ -600,11 +612,13 @@ form { margin: 0; }
     if (pops.length) { nextPop(); }
   }
   function flip(t, done, date) {
+    var runBefore = streak(t.Child);
     var d = new Date(), id = date + '~' + t.ID;
     if (done) { del('Stars', id); return; }
     var before = S.balance[t.Child] || 0;
     set('Stars', { ID: id, Date: date, Child: t.Child, Task: t.Task, Points: t.Points, Time: two(d.getHours()) + ':' + two(d.getMinutes()) });
     say('Well done, ' + t.Child + '! ' + t.Points + ' ' + STAR);
+    if (ROLE !== 'parent' && runBefore < 7 && streak(t.Child) >= 7) { pops.push(['\ud83d\udc51', 'Star of the week!', t.Child + ', 7 days in a row', '']); }
     if (ROLE !== 'parent') { cheer(t.Child, before); }
   }
   function taskRow(t) {
@@ -715,11 +729,18 @@ form { margin: 0; }
     });
     return svg('svg', { viewBox: '0 0 ' + W + ' 174', width: '100%', height: '174', role: 'img', 'aria-label': 'Spending in the last six months' }, parts);
   }
+  /* Days in a row with 10 stars or more. Seven days in a row wins the crown. A day that is not finished yet breaks nothing. */
+  var GOOD = 10;
+  function earnedToday(c) { return S.Stars.reduce(function (a, x) { return a + (x.Child === c && x.Date === now() && !/^bonus/.test(x.ID) ? x.Points : 0); }, 0); }
+  function goodToday(c) { return earnedToday(c) >= GOOD; }
+  function streak(c) { return ((S.streak || {})[c] || 0) + (goodToday(c) ? 1 : 0); }
+  function crown(c) { return streak(c) >= 7 ? ' \ud83d\udc51' : ''; }
+  function rowText(n) { return n === 1 ? '1 day' : n + ' days'; }
   function kidTile(n) {
     var c = S.kids[n]; if (!c) { return null; }
     var L = tasksFor(c), left = L.filter(function (t) { return !starOf(t, now()); });
     var head = el('button', 'khead', [el('span', 'more', ''), ring(L.length - left.length, L.length, COLORS[n]),
-      el('span', 'who', [el('b', '', c), el('span', 'star', stars(c)), el('span', 'soft', left.length ? 'Next tasks' : 'All done today!')])], function () { go('Kids'); });
+      el('span', 'who', [el('b', '', c + crown(c)), el('span', 'star', stars(c)), el('span', 'soft', !left.length ? 'All done today!' : streak(c) > 1 ? '\ud83d\udd25 ' + rowText(streak(c)) + ' in a row' : 'Next tasks')])], function () { go('Kids'); });
     return el('div', 'tile k' + n, [head].concat((oneScreen() ? left : left.slice(0, 5)).map(taskRow)));
   }
   /* Messages, reward requests and jobs take turns in the header. */
@@ -1344,12 +1365,42 @@ form { margin: 0; }
   function twistBox() {
     var L = doneList(), t = TWIST[(gap('2026-01-01', now()) + gradeOf(child) * 5) % TWIST.length];
     return box('Speak loud and clear', [el('div', 'say2', t), el('p', 'soft', 'Say it slowly three times, then faster. Open your mouth wide and speak to the far wall.'), listen(t, 'en-GB'),
-      L.indexOf('twist') >= 0 ? el('span', 'soft', ' Done today \u2713') : el('button', 'go', 'I said it!', function () { did('twist'); say('Well done!'); draw(); })]);
+      L.indexOf('twist') >= 0 ? el('span', 'soft', ' Done today \u2713') : el('button', 'go', 'I said it!', function () { did('twist'); tick(/^tongue twisters/i); say('Well done!'); draw(); })]);
+  }
+  /* Slow breathing: five rounds, four seconds in and four seconds out. */
+  var airTimer = null;
+  function breathBox() {
+    var ball = el('div', 'air', '\u00a0'), word = el('div', 'say2', 'Sit up straight. Breathe in through your nose and out through your mouth.'), b, n = 0;
+    function step() {
+      if (!word.parentNode || !document.body.contains(word)) { clearInterval(airTimer); return; }
+      if (n === 10) { clearInterval(airTimer); did('breathe'); tick(/^breathing/i); say('Lovely and calm. Well done!'); draw(); return; }
+      word.textContent = (n % 2 ? 'Breathe out slowly...' : 'Breathe in...') + '  ' + (Math.floor(n / 2) + 1) + ' of 5'; ball.className = 'air' + (n % 2 ? '' : ' big'); n++;
+    }
+    b = el('button', 'go', 'Start', function () { clearInterval(airTimer); n = 0; b.style.display = 'none'; step(); airTimer = setInterval(step, 4000); });
+    return box('Breathing', [ball, word, el('p', 'soft', 'Breathe gently. If you feel dizzy, stop and breathe normally.'), doneList().indexOf('breathe') >= 0 ? el('span', 'soft', 'Done today \u2713 ') : null, b]);
+  }
+  function tick(re) { var t = taskLike(re); if (t) { flip(t, null, now()); } }
+  /* Storytelling: the sister who listens gives the stars and says what she liked. */
+  var STORY = [['Tue', 'Sat'], ['Thu', 'Sun']], LIKED = ['The funny parts', 'The voices', 'The ending', 'It was exciting', 'I could hear every word'], rate = { n: 0, why: '' };
+  function storyBox() {
+    if (!S.streak) { return null; }
+    var g = gradeOf(child), day = dayName(now()).substr(0, 3), got = (S.Learning || []).filter(function (x) { return x.What === 'Story' && x.Child === child; }).sort(by('Date')).pop(), out = [];
+    function shine(n) { return new Array(n + 1).join(STAR); }
+    if (got && gap(got.Date, now()) < 7) { out.push(el('p', '', 'My sister gave my story ' + shine(got.Right) + (got.Missed ? '. She liked: ' + got.Missed.toLowerCase() : ''))); }
+    if (STORY[g].indexOf(day) >= 0) { out.push(el('p', '', 'Today it is my turn to tell a story. Then my sister rates it on her page.')); }
+    if (STORY[1 - g].indexOf(day) >= 0) {
+      if (doneList().indexOf('rated') >= 0) { out.push(el('p', '', 'I rated my sister\'s story today \u2713')); } else {
+        out = out.concat([el('p', '', 'Listen to my sister\'s story. How was it?')], [3, 4, 5].map(function (n) { return el('button', rate.n === n ? 'go' : 'alt', shine(n) + ' ' + ['Nice', 'Great', 'Loved it'][n - 3], function () { rate.n = n; draw(); }); }), [el('p', '', 'What did I like?')],
+          LIKED.map(function (w) { return el('button', rate.why === w ? 'go' : 'alt', w, function () { rate.why = w; draw(); }); }),
+          rate.n && rate.why ? [el('p', ''), el('button', 'go', 'Send to my sister', function () { var x = rate; rate = { n: 0, why: '' }; queue.push({ n: uid(), o: 'set', t: 'Learning', r: { ID: now() + '~sister~Story', Date: now(), Child: 'sister', What: 'Story', Right: x.n, Of: 5, Missed: x.why } }); did('rated'); store(); draw(); sync(); say('Sent!'); })] : []);
+      }
+    }
+    return out.length ? box('Story time', out) : null;
   }
   function learnPage() {
     var n = Math.min(3, doneList().length), t = tasksFor(child).filter(function (x) { return /^learning time/i.test(x.Task); })[0];
-    return [t ? el('div', 'note', starOf(t, now()) ? 'Learning time is done today ' + STAR : 'Learning time: ' + n + ' of 3 done. Pick any three things below.') : null, quizBox(),
-      el('div', 'cols', [el('div', 'col', [mathsBox(), spellBox(), twistBox()]), el('div', 'col', [readBox(0), readBox(1), readBox(2)])])];
+    return [t ? el('div', 'note', starOf(t, now()) ? 'Learning time is done today ' + STAR : 'Learning time: ' + n + ' of 3 done. Pick any three things below.') : null, quizBox(), storyBox(),
+      el('div', 'cols', [el('div', 'col', [mathsBox(), spellBox(), twistBox(), breathBox()]), el('div', 'col', [readBox(0), readBox(1), readBox(2)])])];
   }
   function readBox(n) {
     var L = LANGS[n], w = dayWord(n), rtl = n === 2 ? ' rtl' : '', t = taskLike([/english/i, /hindi/i, /arabic/i][n]), id = 'read' + n;
@@ -1361,7 +1412,7 @@ form { margin: 0; }
     if (!S.Learning || ROLE !== 'parent') { return null; }
     return box('How learning is going', S.kids.map(function (c) {
       var L = S.Learning.filter(function (x) { return x.Child === c; }).sort(by('Date')).reverse().slice(0, 6);
-      return el('div', '', [el('h3', '', c + ', ' + GRADE[gradeOf(c)].toLowerCase())].concat(L.length ? L.map(function (x) { return item(x.What === 'Quiz' ? 'Friday quiz' : x.What, nice(x.Date) + (x.Missed ? '. Help with: ' + x.Missed : ''), x.Right + ' of ' + x.Of); }) : [el('p', 'soft', 'No practice yet.')]));
+      return el('div', '', [el('h3', '', c + ', ' + GRADE[gradeOf(c)].toLowerCase())].concat(L.length ? L.map(function (x) { return item(x.What === 'Quiz' ? 'Friday quiz' : x.What === 'Story' ? 'Story, rated by her sister' : x.What, nice(x.Date) + (x.Missed ? (x.What === 'Story' ? '. She liked: ' : '. Help with: ') + x.Missed : ''), x.Right + ' of ' + x.Of); }) : [el('p', 'soft', 'No practice yet.')]));
     }));
   }
   /* The kids' iPad: tasks, stars and rewards, and nothing else. */
@@ -1420,9 +1471,13 @@ form { margin: 0; }
     var left = goal ? goal.Cost - spare : 0;
     document.body.className = 'kid kid' + (n % 2);
     function part(p) { return today.filter(function (t) { return (t.When || 'Daytime') === p; }); }
-    var out = [el('div', 'stage', [scene(n % 2), el('div', 'hero', [el('div', 'face', n % 2 ? '\ud83c\udf88' : '\ud83c\udfa4'), el('div', 'count', [el('div', 'num', spare + ' ' + STAR), el('div', '', 'stars to spend')]),
+    var out = [el('div', 'stage', [scene(n % 2), el('div', 'hero', [el('div', 'face', crown(child) ? '\ud83d\udc51' : n % 2 ? '\ud83c\udf88' : '\ud83c\udfa4'), el('div', 'count', [el('div', 'num', spare + ' ' + STAR), el('div', '', 'stars to spend')]),
       el('div', 'goal', !goal ? [] : [el('div', '', 'My goal: ' + goal.Reward), bar(Math.max(0, Math.min(spare, goal.Cost)), goal.Cost), el('div', '', left > 0 ? left + ' more ' + STAR + ' to go' : 'You did it! Ask for it in Rewards.')])])]),
       el('div', 'views', ['Today', 'Learn', 'My week', 'Rewards'].map(function (v) { return el('button', v === kidView ? 'on' : '', v, function () { kidView = v; draw(); }); }))];
+    if (kidView === 'Today' && S.streak) {
+      var run = streak(child), more = GOOD - earnedToday(child);
+      out.push(el('div', 'note', (crown(child) ? '\ud83d\udc51 Star of the week! ' : '') + (run ? '\ud83d\udd25 ' + rowText(run) + ' in a row. ' : '') + (goodToday(child) ? (run < 7 ? (7 - run === 1 ? '1 more day' : 7 - run + ' more days') + ' to win the crown \ud83d\udc51' : 'Keep it going!') : 'Get ' + more + ' more ' + STAR + ' today to ' + (run ? 'keep it going' : 'start a new run') + '.')));
+    }
     if (kidView === 'Learn') { return out.concat(learnPage()); }
     if (kidView === 'My week') { return out.concat([box('Stars this week', [week(child)]), kidWeek()]); }
     if (kidView === 'Today') {
@@ -1476,12 +1531,12 @@ form { margin: 0; }
     ['bag', 'Keep my school bag in its place', 2, 'School days', 'Daytime', '\ud83c\udf92'],
     [8, 'Finish my homework', 3, 'Every day', 'Daytime', '\ud83d\udcda'], ['tuition', 'Finish my tuition work', 2, 'School days', 'Daytime', '\ud83d\udcdd'],
     ['learn', 'Learning time: 3 things on my Learn page', 3, 'Every day', 'Daytime', '\ud83e\udde0'],
-    ['yoga', 'Yoga', 2, 'Mon Fri', 'Daytime', '\ud83d\ude46', 0], ['yoga', 'Yoga', 2, 'Wed Sun', 'Daytime', '\ud83d\ude46', 1],
-    ['twist', 'Tongue twisters, loud and clear', 2, 'Tue Sat', 'Daytime', '\ud83d\udc45', 0], ['twist', 'Tongue twisters, loud and clear', 2, 'Mon Thu', 'Daytime', '\ud83d\udc45', 1],
-    ['pen', 'Read aloud with the pen, loud and clear', 2, 'Thu Sun', 'Daytime', '\ud83d\udd8a', 0], ['pen', 'Read aloud with the pen, loud and clear', 2, 'Tue Sat', 'Daytime', '\ud83d\udd8a', 1],
-    ['move', 'Exercise or play outside', 2, 'Wed', 'Daytime', '\ud83c\udfc3', 0], ['move', 'Exercise or play outside', 2, 'Fri', 'Daytime', '\ud83c\udfc3', 1],
+    ['yoga', 'Yoga', 2, 'Shuffle', 'Daytime', '\ud83d\ude46'], ['twist', 'Tongue twisters, loud and clear', 2, 'Shuffle', 'Daytime', '\ud83d\udc45'],
+    ['pen', 'Read aloud with the pen, loud and clear', 2, 'Shuffle', 'Daytime', '\ud83d\udd8a'], ['move', 'Exercise or play outside', 2, 'Shuffle', 'Daytime', '\ud83c\udfc3'],
+    ['breathe', 'Breathing exercise', 2, 'Shuffle', 'Daytime', '\ud83c\udf2c'],
     ['teach', 'Teach my sister one new thing', 1, 'Every day', 'Daytime', '\ud83d\udc69\u200d\ud83c\udfeb', 0], ['teach', 'Learn one new thing from my sister', 1, 'Every day', 'Daytime', '\ud83d\udc6d', 1],
-    [15, 'Read a story, then tell it', 4, 'Weekend', 'Daytime', '\ud83d\udcac'], [16, 'Design and make a dress', 4, 'Weekend', 'Daytime', '\u2702'],
+    [15, 'Read a story and tell it to my sister', 4, 'Tue Sat', 'Daytime', '\ud83d\udcac', 0], [15, 'Read a story and tell it to my sister', 4, 'Thu Sun', 'Daytime', '\ud83d\udcac', 1],
+    [16, 'Design and make a dress', 4, 'Weekend', 'Daytime', '\u2702'],
     [17, 'Paint something fun', 2, 'Weekend', 'Daytime', '\ud83c\udfa8', 1], [18, 'Help cook', 3, 'Weekend', 'Daytime', '\ud83c\udf73', 0],
     [22, 'Clear the table', 1, 'Every day', 'Evening', '\ud83c\udf74', 0], [21, 'Set the table', 1, 'Every day', 'Evening', '\ud83c\udf74', 1],
     [19, 'Put my things and toys back', 2, 'Every day', 'Evening', '\ud83d\udce6'],
@@ -1508,7 +1563,7 @@ form { margin: 0; }
     store(); draw(); sync(); say('New task list is being saved. Keep this page open for a minute.');
   }
   function simpleBox() {
-    if (S.Tasks.some(function (t) { return t.ID === 'plain0learn'; })) { return null; }
+    if (S.Tasks.some(function (t) { return t.ID === 'plain0breathe'; })) { return null; }
     function list(name, days) {
       return el('p', '', [el('b', '', name + ': '), document.createTextNode(SIMPLE.filter(function (x) { return days.indexOf(x[3]) >= 0; }).map(function (x) { return x[1]; }).join('; ') + '.')]);
     }
@@ -1516,7 +1571,7 @@ form { margin: 0; }
       if (b.firstChild.nodeValue === 'Use this list') { b.firstChild.nodeValue = 'Sure? Tap again'; } else { useSimple(); }
     });
     return box('New short task list', [el('p', 'soft', 'Shorter, in plain words, and it follows the school calendar. It replaces the first long list. Stars already earned stay.'),
-      list('School days', ['School days', 'Every day', 'School nights']), list('Weekends and holidays', ['Holidays', 'Every day', 'Weekend']), el('p', '', 'Changes by day: yoga, tongue twisters, reading aloud with the pen, and exercise.'), b]);
+      list('School days', ['School days', 'Every day', 'School nights']), list('Weekends and holidays', ['Holidays', 'Every day', 'Weekend']), el('p', '', 'One of these each day, shuffled: yoga, tongue twisters, reading aloud with the pen, exercise, breathing.'), b]);
   }
 
   /* ---------- Drawing ---------- */
@@ -1586,7 +1641,7 @@ form { margin: 0; }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
-  var BUILD = 'b012e657d8ed', latest = '';
+  var BUILD = '31a2a6d7ce5f', latest = '';
   window.nestLatest = function (v) { latest = v; takeUpdate(); };
   function takeUpdate() {
     if (!latest || latest === BUILD || location.search.indexOf(latest) > 0 || dirty || queue.length || byId('pop').style.display === 'block') { return; }
