@@ -552,9 +552,11 @@ form { margin: 0; }
     if (t.Days === 'Holidays') { return dayOff(date); }
     return (WHEN[t.Days] || WHEN['Every day']).indexOf(new Date(utc(date)).getUTCDay()) >= 0;
   }
+  /* Tasks taken off the lists for the time being. The row stays in the sheet, so removing a name here brings the task back. */
+  function resting(t) { return /^(Write about my day|My day in my journal)$/.test(t.Task); }
   function tasksFor(c) {
     var plan = {}; SIMPLE.forEach(function (x, i) { plan[x[1]] = i; });
-    return S.Tasks.map(function (t, i) { return { t: t, at: plan[t.Task] === undefined ? 100 + i : plan[t.Task] }; }).filter(function (x) { return x.t.Child === c && isDue(x.t, now()); }).sort(by('at')).map(function (x) { return x.t; });
+    return S.Tasks.map(function (t, i) { return { t: t, at: plan[t.Task] === undefined ? 100 + i : plan[t.Task] }; }).filter(function (x) { return x.t.Child === c && !resting(x.t) && isDue(x.t, now()); }).sort(by('at')).map(function (x) { return x.t; });
   }
   function starOf(t, date) { var id = date + '~' + t.ID; return S.Stars.filter(function (s) { return s.ID === id; })[0]; }
   /* Tick or untick a task. The time of the tap is saved with it. */
@@ -1181,7 +1183,7 @@ form { margin: 0; }
   function kidWeek() {
     var t0 = now(), mon = addDays(t0, -((new Date(utc(t0)).getUTCDay() + 6) % 7)), days = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return addDays(mon, n); });
     var rows = [el('tr', '', [el('th', '', '')].concat(days.map(function (d) { return el('th', d === t0 ? 'now' : '', dayName(d).substr(0, 3)); })))];
-    S.Tasks.filter(function (t) { return t.Child === child; }).forEach(function (t) {
+    S.Tasks.filter(function (t) { return t.Child === child && !resting(t); }).forEach(function (t) {
       rows.push(el('tr', '', [el('td', 'job', [sticker(t.Icon), el('span', '', t.Task)])].concat(days.map(function (d) {
         var s = starOf(t, d), due = isDue(t, d), c = el('td', '', [s ? el('div', 'cell won', [el('b', '', STAR), el('small', '', clock12(s.Time).replace(/ .*/, ''))])
           : d === t0 && due ? el('button', 'cell tap', '\u00a0', function () { flip(t, null, d); }) : el('div', 'cell' + (due ? '' : ' off'), '\u00a0')]);
@@ -1358,7 +1360,7 @@ form { margin: 0; }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
-  var BUILD = '371128b900ee', latest = '';
+  var BUILD = '6a74b977de52', latest = '';
   window.nestLatest = function (v) { latest = v; takeUpdate(); };
   function takeUpdate() {
     if (!latest || latest === BUILD || location.search.indexOf(latest) > 0 || dirty || queue.length || byId('pop').style.display === 'block') { return; }
