@@ -184,7 +184,7 @@ form { margin: 0; }
 .kids2 { padding: 8px 4px; } .kc { float: left; width: 50%; padding: 2px 4px; text-align: center; } .kc svg { display: block; margin: 0 auto 4px; } .kc b { display: block; font-size: 18px; line-height: 1.2; } .kc .star { font-size: 16px; }
 .word .w { font-size: 24px; font-weight: bold; color: #3b2a7a; line-height: 1.2; } .thought .th { font-style: italic; }
 .news.below { position: static; margin: 0 0 14px; } .dubai .main > div { font-weight: bold; } .fam .dubai .main .soft { font-weight: normal; font-size: 14px; } .fam .line .alt { margin: 0; }
-.meal { width: 86px; min-width: 86px; } .short .chip { margin-top: 3px; } .short .t .news { top: 72px; height: 25px; line-height: 25px; }
+.meal { width: 86px; min-width: 86px; } .short .chip { margin-top: 3px; } .short .t .news { top: 82px; height: 24px; line-height: 24px; }
 .peek { float: right; background: #ebe6f8; border-radius: 14px; padding: 2px 14px !important; color: #5b3cc4; font-weight: bold; padding: 2px 0; min-height: 30px; font-size: 15px; }
 .head { position: relative; overflow: hidden; border-radius: 18px; color: #17324a; margin: 0 0 14px; } .head.deep { color: #fff; }
 .art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
@@ -1760,7 +1760,7 @@ form { margin: 0; }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
-  var BUILD = 'd376839eff1a', latest = '';
+  var BUILD = 'f6a589a4a4ff', latest = '';
   window.nestLatest = function (v) { latest = v; takeUpdate(); };
   function takeUpdate() {
     if (!latest || latest === BUILD || location.search.indexOf(latest) > 0 || dirty || queue.length || byId('pop').style.display === 'block') { return; }
