@@ -216,6 +216,7 @@ form { margin: 0; }
 .ph #msg { bottom: 78px; bottom: calc(70px + env(safe-area-inset-bottom)); left: 14px; right: 14px; border-radius: 14px; z-index: 21; }
 .link { display: block; width: 100%; text-align: left; font-size: 18px; } .link .ic { margin-right: 10px; } .link b { vertical-align: middle; }
 @media (prefers-reduced-motion: reduce) { .fam * { transition: none !important; } }
+.heardbox .split { margin-top: 10px; } .heardbox { overflow: hidden; }
 </style>
 </head>
 <body onclick="">
@@ -976,8 +977,157 @@ form { margin: 0; }
   }
   /* Say it or type it: shopping, orders and jobs. Parents' phones only. */
   var heard = null, HEAR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  /* More things to say. Expenses: "coffee three dirhams". Plan: "dentist on 5 January", "dinner tomorrow is dosa". Classes, messages, baking stock and shout-outs too.
+     c: { where: page, kids, parents, stock: baking items }. Returns null when it is something else (shopping, orders, jobs). */
+  function understandMore(text, today, c) {
+    var DN = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], MN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+    var ONES = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+    var CUR = '(?:aed|dhs?|d\\.?h\\.?s?|dirhams?|dirams?|derhams?|dhirams?|dhirhams?|durhams?)', t, o, m;
+    function neat(s) { return s.replace(/\s+/g, ' ').replace(/^[\s,.;:!-]+|[\s,.;:!?-]+$/g, ''); }
+    function cap(s) { return s.charAt(0).toUpperCase() + s.substr(1); }
+    function later(n) { return new Date(Date.parse(today + 'T00:00:00Z') + 864e5 * n).toISOString().substr(0, 10); }
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    /* "two hundred and fifty" becomes 250. */
+    function digits(s) {
+      var out = [], n = 0, sum = 0, on = false;
+      function end() { if (on) { out.push(String(sum + n)); } n = 0; sum = 0; on = false; }
+      s.replace(/([a-z])-(?=[a-z])/gi, '$1 ').split(' ').forEach(function (w, i, L) {
+        var k = w.toLowerCase().replace(/[.,]$/, ''), tail = /[.,]$/.test(w) ? w.slice(-1) : '', nx = (L[i + 1] || '').toLowerCase().replace(/[.,]$/, '');
+        if (ONES.hasOwnProperty(k)) { if (on && n % 100 && !(n % 10 === 0 && ONES[k] < 10)) { end(); } n += ONES[k]; on = true; }
+        else if (on && k === 'hundred') { n = (n || 1) * 100; }
+        else if (on && k === 'thousand') { sum += (n || 1) * 1000; n = 0; }
+        else if (on && k === 'and' && (n >= 100 || sum) && n % 100 === 0 && ONES.hasOwnProperty(nx)) { return; }
+        else { end(); out.push(w); return; }
+        if (tail) { end(); out[out.length - 1] += tail; }
+      });
+      end(); return out.join(' ');
+    }
+    function cut(re) { var x = re.exec(o); if (x) { o = o.substr(0, x.index) + ' , ' + o.substr(x.index + x[0].length); } return x; }
+    /* Speech often spells a name another way, so compare only the consonants. */
+    function bones(s) { return s.toLowerCase().replace(/[^a-z]/g, '').replace(/[aeiouyh]/g, '').replace(/v|w/g, 'v').replace(/(.)\1+/g, '$1'); }
+    function whoIs(words, names) {
+      var w = neat(words).toLowerCase().replace(/'s\b|s'(?=\s|$)/g, '').split(' '), i, k, L = names || [];
+      for (i = 0; i < L.length; i++) { for (k = 1; k <= 3; k++) { if (w.slice(-k).join('') === L[i].toLowerCase()) { return L[i]; } } }
+      for (i = 0; i < L.length; i++) { for (k = 1; k <= 2; k++) { if (bones(L[i]) && bones(w.slice(-k).join('')) === bones(L[i])) { return L[i]; } } }
+      return '';
+    }
+    /* Finds a day and takes it out of the sentence. past: the day just gone, not the one to come. */
+    function day(past) {
+      var ON = '\\s(?:(?:for|on|by|this|last|coming|next|the)\\s+)*', d = 0, mo = 0, y = Number(today.substr(0, 4)), r, x;
+      if (cut(new RegExp(ON + 'day before yesterday(?=\\s)', 'i'))) { return later(-2); }
+      if (cut(new RegExp(ON + 'yesterday(?=\\s)', 'i'))) { return later(-1); }
+      if (cut(new RegExp(ON + 'day after tomorrow(?=\\s)', 'i'))) { return later(2); }
+      if (cut(new RegExp(ON + 'tomorrow(?:\'s)?(?=\\s)', 'i'))) { return later(1); }
+      if (cut(new RegExp(ON + '(?:today|tonight)(?:\'s)?(?=\\s)', 'i'))) { return today; }
+      if ((x = cut(new RegExp(ON + '(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(' + MN.join('|') + ')(?:\\s+(20\\d\\d))?(?=\\s)', 'i')))) { d = Number(x[1]); mo = MN.indexOf(x[2].toLowerCase()) + 1; y = Number(x[3] || y); }
+      else if ((x = cut(new RegExp(ON + '(' + MN.join('|') + ')\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+(20\\d\\d))?(?=\\s)', 'i')))) { d = Number(x[2]); mo = MN.indexOf(x[1].toLowerCase()) + 1; y = Number(x[3] || y); }
+      if (d) {
+        r = y + '-' + two(mo) + '-' + two(d);
+        if (!x[3] && !past && r < today) { r = (y + 1) + r.substr(4); }
+        if (!x[3] && past && r > today) { r = (y - 1) + r.substr(4); }
+        d = Date.parse(r + 'T00:00:00Z'); return isNaN(d) || new Date(d).toISOString().substr(0, 10) !== r ? '' : r;
+      }
+      if ((x = cut(new RegExp('\\s(?:(?:for|on|by|this|last|coming|next|the|every|each)\\s+)*(' + DN.join('|') + ')(?:s|\'s)?(?=\\s)', 'i')))) {
+        d = (DN.indexOf(x[1].toLowerCase()) - new Date(Date.parse(today + 'T00:00:00Z')).getUTCDay() + 7) % 7; return later(past ? (d ? d - 7 : 0) : d || 7);
+      }
+      return '';
+    }
+    function clean() { return neat(o.replace(/(\s*,\s*)+/g, ', ').replace(/(?:\s+(?:for|on|by|at|with|in|to|is|from|and|of))+\s*(?=,|$)/gi, '').replace(/,\s*/g, ' ').replace(/\s+/g, ' ')); }
+    function clock(x) { var h = Number(x[1]), a = (x[3] || '').toLowerCase(); if (/^p/.test(a) && h < 12) { h += 12; } else if (/^a/.test(a) && h === 12) { h = 0; } else if (!a && h < 8) { h += 12; } return h > 23 ? '' : two(h) + ':' + (x[2] || '00'); }
+    var KINDS = [['Tuition', /tuition|tutor|class fee/], ['Kids and school', /school|uniform|stationer|toys?\b|book|bus fee|crayon|pencil/], ['Rent', /\brent\b/], ['Bills', /dewa|etisalat|\bdu\b|\bbills?\b|internet|wi-?fi|recharge|electric|phone|mobile/], ['Car and fuel', /petrol|fuel|diesel|salik|parking|taxi|cab\b|metro|nol\b|careem|uber|car\b|enoc|adnoc|emarat|tyre|garage/],
+      ['Health', /medicine|pharmac|doctor|clinic|hospital|dentist|tablet|syrup|vitamin/], ['Fun', /movie|cinema|film|game|ticket|arcade|park\b|trip|outing/], ['Eating out', /coffee|\btea\b|karak|chai|lunch|dinner|breakfast|restaurant|cafe|shawarma|pizza|burger|snack|ice cream|juice|cafeteria|biryani|food|eat|kfc|mcdonald|starbucks|donut/], ['Groceries', /grocer|supermarket|lulu|carrefour|nesto|milk|bread|egg|veg|fruit|fish|chicken|meat|rice|onion|tomato|water|yogurt|butter|flour|sugar|oil/]];
+    function spent(s) {
+      var amount, w = '', when, what, low, K, m;
+      o = ' ' + s.replace(/(\d),(\d{3})/g, '$1$2').replace(/,/g, ' , ') + ' ';
+      when = day(true);
+      m = cut(new RegExp('\\s(?:(?:for|at|of|is|was|cost|costs|costing|paid|spent)\\s+)*(\\d+(?:\\.\\d+)?)\\s*' + CUR + '(?=\\s|\\.)', 'i')) || cut(new RegExp('\\s(?:(?:for|at|of|is|was|cost|costs|costing|paid|spent)\\s+)*' + CUR + '\\s*(\\d+(?:\\.\\d+)?)(?=\\s)', 'i')) || cut(/\s(?:(?:for|at|of|is|was|cost|costs|costing|paid|spent)\s+)*(\d+(?:\.\d+)?)(?=\s)/i);
+      if (!m) { return null; }
+      amount = Math.round(Number(m[1]) * 100) / 100;
+      if ((m = cut(/\s(?:and\s+)?(\d{1,2})\s*fils(?=\s)/i))) { amount = Math.round(amount * 100 + Number(m[1])) / 100; }
+      if (cut(/\s(?:(?:paid|with|by|in|using)\s+)*(?:the\s+)?cash(?=\s)/i)) { w = 'cash'; }
+      else if ((m = cut(/\s(?:(?:paid|with|by|on|using|from|through)\s+)+((?:\S+\s+){0,2}?)(?:(?:credit|debit|bank)\s+)?card(?=\s)/i) || cut(/\s((?:\S+'s?|my)\s+)(?:(?:credit|debit|bank)\s+)?card(?=\s)/i))) { w = whoIs(m[1], c.parents) || 'card'; }
+      what = clean().replace(/^(?:(?:add|put|new|today|i|we|an?|the|my|expenses?|expense of|spent|spend|paid|pay|bought|buy|got|had|for|on|to|in)\s+)+/i, '').replace(/^(?:expenses?|spent|paid|bought|add|for|on)$/i, '').replace(/\s+(?:in|to|into)\s+(?:the |my |our )?expenses?(?: list)?$/i, '');
+      low = what.toLowerCase(); K = KINDS.filter(function (k) { return k[1].test(low); })[0];
+      return amount > 0 && amount <= 1e6 ? { what: cap(what).substr(0, 80), amount: amount, category: K ? K[0] : 'Other', date: when || today, pay: w } : null;
+    }
+    t = neat(String(text || '').substr(0, 300)).replace(/[\u2018\u2019]/g, "'");
+    t = neat(t.replace(/^(hey |ok |okay )?(siri|nest|our nest)\b[ ,]*/i, '').replace(/^(please|can you|could you|kindly)\s+/i, '').replace(/\s+please$/i, ''));
+    if (!t || /^(?:remind |to ?do\b|add (?:a )?(?:job|reminder|to ?do)\b)/i.test(t)) { return null; }
+    t = digits(t.replace(/(\d),(?=\d{3}\b)/g, '$1'));
+    var hasMoney = new RegExp('(?:^|\\s)(?:' + CUR + '\\s*\\d|\\d+(?:\\.\\d+)?\\s*' + CUR + '(?:\\s|[.,]|$))', 'i').test(t), hasNumber = /(?:^|\s)\d+(?:\.\d+)?(?=\s|[.,]|$)/.test(t), isOrder = /\borders?\b/i.test(t) || /^whisk/i.test(t), kid = '', x, r, n;
+    /* Messages */
+    if ((m = /^(?:(?:send|write|add|leave)\s+)?(?:an?\s+)?(?:message|notice|note)\b[ :,]*(?:to|for)?\s*(.*)$/i.exec(t)) || (m = /^(tell\s+.+)$/i.exec(t))) {
+      x = neat(m[1]).replace(/^tell\s+/i, ''); r = 'Everyone';
+      if ((n = /^(everyone|everybody|all|the (?:kids|girls)|(?:the )?family)\b[ ,:]*(.*)$/i.exec(x))) { x = n[2]; }
+      else if (/^\S+\s+\S/.test(x)) { n = /^(\S+)\s+(.*)$/.exec(x); kid = whoIs(n[1].replace(/[:,]$/, ''), c.kids); if (kid) { r = kid; x = n[2]; } else if (/^tell/i.test(t)) { return null; } }
+      x = neat(x.replace(/^(?:that|to)\s+/i, '')); if (x) { return { kind: 'message', who: r, what: cap(x) }; }
+    }
+    /* Shout-outs: "give Asha 5 stars for helping" */
+    if ((m = /^(?:(?:give|add|send)\s+)?(?:(\d+)\s+(?:extra\s+|bonus\s+)?stars?\s+(?:to|for)\s+(\S+)|(\S+)\s+(?:gets?\s+)?(\d+)\s+(?:extra\s+|bonus\s+)?stars?)\b\s*(?:for|because)?\s*(.*)$/i.exec(t))) {
+      kid = whoIs(m[2] || m[3], c.kids); n = Number(m[1] || m[4]); if (kid && n > 0 && n <= 100) { return { kind: 'stars', who: kid, stars: n, what: cap(neat(m[5].replace(/^for\s+/i, ''))) || 'Bonus' }; }
+    }
+    /* Baking stock: "used 200 g butter", "bought 1 kg butter for 20 dirhams" */
+    if (c.stock && (m = /^(?:i |we )?(used|use|bought|buy|got|add)\s+(.*)$/i.exec(t)) && (c.where === 'Baking' || /^use/i.test(m[1]))) {
+      x = m[2]; n = /(\d+(?:\.\d+)?)\s*(kgs?|kilos?|kilograms?|g|gms?|grams?|ml|millilitres?|milliliters?|l|litres?|liters?|pieces?|pcs|packs?|packets?)?\b/i.exec(x);
+      r = c.stock.filter(function (b) { return (' ' + x.toLowerCase() + ' ').indexOf(' ' + b.Item.toLowerCase()) >= 0; }).sort(function (a, b) { return b.Item.length - a.Item.length; })[0];
+      if (n && r) {
+        var u = (n[2] || r.Unit).toLowerCase(), f = 1, small = /^(?:g|gm|gms|gram|grams|ml|milli.*)$/.test(u), big = /^(?:k|kilo|l$|lit)/.test(u);
+        if (big && /^(?:g|ml)$/i.test(r.Unit)) { f = 1000; } else if (small && /^(?:kg|l|litres?)$/i.test(r.Unit)) { f = 0.001; }
+        m = { kind: 'stock', way: /^use/i.test(m[1]) ? 'used' : 'bought', id: r.ID, item: r.Item, unit: r.Unit, qty: Math.round(Number(n[1]) * f * 100) / 100, paid: 0, pay: '' };
+        if (hasMoney && m.way === 'bought') { r = spent(x.replace(n[0], ' ')); if (r) { m.paid = r.amount; m.pay = r.pay; } }
+        return m;
+      }
+    }
+    /* Expenses */
+    if (!isOrder && (hasMoney || (hasNumber && (c.where === 'Money' || /^(?:i |we )?(?:spent|paid)\b|\bexpenses?\b/i.test(t)))) && !/^(?:buy|need|we need|i need|to buy)\b/i.test(t)) {
+      x = t.split(/\s*,\s*(?:and\s+)?|\s+and\s+(?!\d+ fils)|\s+then\s+|\.\s+/i).filter(function (p) { return neat(p); });
+      n = x.length > 1 && x.every(function (p) { return new RegExp(hasMoney ? '\\d\\s*' + CUR + '|' + CUR + '\\s*\\d' : '\\d', 'i').test(p); }) ? x : [t];
+      r = n.map(spent).filter(function (p) { return p; });
+      /* One "by cash" or "yesterday" at the end counts for all of them. */
+      if (r.length > 1) { r.forEach(function (p) { p.pay = p.pay || r[r.length - 1].pay; if (p.date === today) { p.date = r[r.length - 1].date; } }); }
+      if (r.length) { return { kind: 'expense', items: r }; }
+    }
+    if (c.where === 'Money') { return { kind: 'expense?' }; }
+    if (isOrder) { return null; }
+    /* Classes: "Asha has dance class on Monday from 5 pm to 6 pm" */
+    if (/\b(?:class|classes|tuition|lesson|practice|coaching)\b/i.test(t) && new RegExp('\\b(?:' + DN.join('|') + ')s?\\b', 'i').test(t)) {
+      o = ' ' + t.replace(/^(?:add|new|put)\s+(?:a\s+)?/i, '').replace(/,/g, ' , ') + ' '; x = t.split(' '); kid = '';
+      x.forEach(function (w) { kid = kid || whoIs(w.replace(/[,.:]$/, ''), c.kids); });
+      if (kid) {
+        n = x.filter(function (w) { return whoIs(w.replace(/[,.:]$/, ''), [kid]); })[0]; o = o.replace(' ' + n + ' ', ' , ');
+        var D = day(false), T1 = cut(/\s(?:(?:at|from)\s+)?(\d{1,2})(?:[:.](\d\d))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:to|till|until|-)\s*(\d{1,2})(?:[:.](\d\d))?\s*(a\.?m\.?|p\.?m\.?)?(?=\s)/i), st = '', en = '';
+        if (T1) { en = clock([0, T1[4], T1[5], T1[6]]); st = clock([0, T1[1], T1[2], T1[3] || T1[6]]); } else if ((T1 = cut(/\s(?:(?:at|from)\s+)(\d{1,2})(?:[:.](\d\d))?\s*(a\.?m\.?|p\.?m\.?)?(?=\s)/i) || cut(/\s(\d{1,2})(?:[:.](\d\d))?\s*(a\.?m\.?|p\.?m\.?)(?=\s)/i))) { st = clock(T1); }
+        x = clean().replace(/^(?:has|have|is|goes to|for|a|an|the|every)\s+/i, '').replace(/^(?:a|an|the)\s+/i, '').replace(/\s+every$/i, '');
+        return st ? { kind: 'class', who: kid, what: cap(x), day: cap(DN[new Date(Date.parse(D + 'T00:00:00Z')).getUTCDay()]), start: st, end: en } : { kind: 'class?' };
+      }
+    }
+    /* Menu: "dinner tomorrow is dosa" */
+    o = ' ' + t.replace(/^(?:(?:add|put|make|set)\s+)?(?:(?:the|our)\s+)?(?:menu\s+)?/i, '').replace(/,/g, ' , ') + ' ';
+    if ((m = /^\s(?:(?:on|for|today|tomorrow|tonight|sunday|monday|tuesday|wednesday|thursday|friday|saturday)(?:'s|s)?\s+){0,2}(breakfast|lunch|snacks?|dinner)\s/i.exec(o))) {
+      n = /\s(?:is|will be)\s|:/.test(o); r = o; x = day(false);
+      if (n || x || c.where === 'Plan') {
+        o = o.replace(new RegExp('\\s' + m[1] + '(?=\\s|:)', 'i'), ' ').replace(/:/g, ' ').replace(/^[\s,]*(?:is|will be|for|on)\s/i, ' ').replace(/^[\s,]*(?:is|will be)\s/i, ' ');
+        n = neat(o.replace(/(\s*,\s*)+/g, ', ').replace(/^\s*,/, '').replace(/^\s*(?:is|will be)\s/i, ''));
+        if (n) { return { kind: 'menu', meal: cap(m[1].toLowerCase().replace(/s$/, '')), date: x || today, what: cap(n) }; }
+      }
+      o = r;
+    }
+    /* Events: "dentist on 5 January", "birthday of Asha on 3 March" */
+    n = !/^(?:buy|need|we need|i need|to buy|get|remind)\b/i.test(t) && (new RegExp('\\bon\\s+(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:' + MN.join('|') + ')|(?:' + MN.join('|') + ')\\s+\\d{1,2})', 'i').test(t) ||
+      /\b(?:dentist|doctor|meeting|party|exam|picnic|trip|flight|concert|wedding|function|vaccination|haircut)\b/i.test(t) && new RegExp('\\b(?:tomorrow|' + DN.join('|') + ')\\b', 'i').test(t));
+    if (c.where === 'Plan' || n || /\b(?:event|birthday|anniversary|appointment)\b/i.test(t)) {
+      o = ' ' + t.replace(/^(?:add|put|new|create)\s+/i, '').replace(/^(?:an?\s+)?(?:new\s+)?event\b[ :,]*/i, '').replace(/,/g, ' , ') + ' '; r = day(false); x = clean();
+      if (r && x) { return { kind: 'event', what: cap(x).substr(0, 80), date: r, repeats: /birthday|anniversary/i.test(x) ? 'Yearly' : 'Once' }; }
+      if (x) { return { kind: 'event?' }; }
+    }
+    if (c.where === 'More' && !/^(?:buy|add|get|need)\b/i.test(t)) { return { kind: 'job', what: cap(t) }; }
+    return null;
+  }
   function put(t, row) { var op = { n: uid(), o: 'set', t: t, r: row }; queue.push(op); apply(op); }
   function hear(text) {
+    var where = tab === 'Shopping' && shopView === 'Baking' ? 'Baking' : tab === 'Today' ? 'Home' : tab;
+    var x1 = understandMore(text, now(), { where: where, kids: S.kids, parents: S.parents, stock: S.Baking || [] });
+    if (x1) { hearMore(x1, text); return; }
     var u = understand(text, now()), ids = [], msg = '', added = [], had = [];
     if (u.kind === 'order' && S.Orders) {
       ids = [['Orders', uid()]]; put('Orders', { ID: ids[0][1], Due: u.due, Customer: u.who, What: u.what, Price: u.price, Cost: 0, Got: 0, Status: 'Open' });
@@ -993,20 +1143,76 @@ form { margin: 0; }
     } else { msg = u.kind === 'order?' ? 'What is the order? Try: order two cakes for Asha on Saturday.' : 'I did not catch that. Try: milk and eggs.'; }
     heard = { said: text, msg: msg, ids: ids }; store(); draw(); if (ids.length || added.length) { sync(); }
   }
+  /* Everything else she or he can say. Money always waits for a Save, because speech can mishear a number. */
+  function payName(p) { return !p ? '' : p === 'cash' ? 'Cash' : p === 'card' ? (/card/.test(lastPay()) ? lastPay() : '') : p + "'s credit card"; }
+  function lastPay() { try { return localStorage.getItem('nest_pay') || ''; } catch (e) { return ''; } }
+  function hearMore(x, text) {
+    var ids = [], back = [], msg = '', id = uid(), old, r;
+    function add(t, row) { row.ID = row.ID || id; put(t, row); ids.push([t, row.ID]); }
+    if (x.kind === 'expense') { heard = { wait: 'expense', said: text, ids: [], items: x.items.map(function (i) { return { what: i.what, amount: i.amount, category: i.category, date: i.date, pay: payName(i.pay) || (i.pay ? '' : lastPay()) }; }) }; draw(); return; }
+    if (x.kind === 'stars') { heard = { wait: 'stars', said: text, ids: [], x: x }; draw(); return; }
+    if (x.kind === 'stock' && x.paid) { x.pay = payName(x.pay) || lastPay(); heard = { wait: 'stock', said: text, ids: [], x: x }; draw(); return; }
+    if (x.kind === 'stock') {
+      old = S.Baking.filter(function (b) { return b.ID === x.id; })[0]; r = x.way === 'used' ? Math.max(0, tidy(old.Stock - x.qty)) : tidy(old.Stock + x.qty);
+      back.push(['Baking', { ID: x.id, Stock: old.Stock }]); put('Baking', { ID: x.id, Stock: r }); msg = x.item + ': ' + r + ' ' + x.unit + ' left.';
+      if (x.way !== 'used' && S.Purchases) { add('Purchases', { Date: now(), Item: x.item, Qty: x.qty, Unit: x.unit, Paid: 0 }); msg += ' No price yet. Add it under Money.'; }
+    } else if (x.kind === 'event') { add('Events', { Title: x.what, Date: x.date, Repeats: x.repeats }); msg = 'Added to the calendar: ' + x.what + ', ' + dayName(x.date) + ' ' + nice(x.date) + (x.repeats === 'Yearly' ? ', every year.' : '.');
+    } else if (x.kind === 'class') { add('Timetable', { Child: x.who, What: x.what, Day: x.day, Start: x.start, End: x.end, Place: '' }); msg = 'Class added: ' + x.who + ', ' + x.what + ', ' + x.day + ' at ' + clock12(x.start) + '.';
+    } else if (x.kind === 'message') { add('Notices', { For: x.who, Message: x.what }); msg = 'Message for ' + (x.who === 'Everyone' ? 'everyone' : x.who) + ': ' + x.what + '.';
+    } else if (x.kind === 'job') { add('Todos', { Task: x.what, Who: 'Anyone', Done: '' }); msg = 'Job added: ' + x.what + '.';
+    } else if (x.kind === 'menu') {
+      r = dayName(x.date); old = S.Menu.filter(function (m) { return m.ID === r; })[0] || {}; var a = { ID: r }, b = { ID: r }; a[x.meal] = x.what; b[x.meal] = old[x.meal] || ''; back.push(['Menu', b]); put('Menu', a); msg = x.meal + ' on ' + r + ': ' + x.what + '.';
+    } else { msg = x.kind === 'expense?' ? 'How much was it? Try: coffee 3 dirhams.' : x.kind === 'event?' ? 'Which day? Try: dentist on 5 January.' : 'What time? Try: dance class on Monday at 5 PM.'; }
+    heard = { said: text, msg: msg, ids: ids, back: back }; store(); draw(); if (ids.length || back.length) { sync(); }
+  }
+  function waitBox() {
+    var h = heard, out = [el('div', 'soft', 'I heard: "' + h.said + '"')], pin = open() || h.wait === 'stock' ? null : input('password', 'Parent PIN'), bad = el('p', 'soft', '');
+    if (pin) { pin.setAttribute('inputmode', 'numeric'); pin.setAttribute('autocomplete', 'off'); }
+    function payFor(o, key) { var w = payPick(); if (!w) { return null; } w.value = o[key] || 'Not sure'; w.onchange = function () { o[key] = w.value; dirty = true; }; return labelled('Paid with', w, 1); }
+    function done() {
+      var ids = [], n = 0, x = h.x, old, r;
+      if (h.wait === 'expense') { h.items.forEach(function (i) { var id = uid(); ids.push(['Expenses', id]); n += i.amount; r = { ID: id, Date: i.date, Amount: i.amount, Category: i.category, Note: i.what, By: 'Me' }; if (S.v >= 3) { r.Method = i.pay === 'Not sure' ? '' : i.pay; } put('Expenses', r); if (i.pay) { try { localStorage.setItem('nest_pay', i.pay); } catch (e) { n = n; } } }); month = h.items[0].date.substr(0, 7); heard = { msg: 'Saved to expenses: ' + money(tidy(n)) + '.', ids: ids }; }
+      else if (h.wait === 'stars') { r = 'bonus' + uid(); put('Stars', { ID: r, Date: now(), Child: x.who, Task: x.what, Points: x.stars }); heard = { msg: 'Shout-out sent to ' + x.who + ': +' + x.stars + ' ' + STAR, ids: [['Stars', r]] }; }
+      else { old = S.Baking.filter(function (b) { return b.ID === x.id; })[0]; r = uid(); put('Baking', { ID: x.id, Stock: tidy(old.Stock + x.qty) }); old = { ID: x.id, Stock: tidy(old.Stock) }; put('Purchases', { ID: r, Date: now(), Item: x.item, Qty: x.qty, Unit: x.unit, Paid: x.paid, Method: x.pay === 'Not sure' ? '' : x.pay }); heard = { msg: 'Saved: ' + x.item + ', ' + money(x.paid) + '.', ids: [['Purchases', r]], back: [['Baking', { ID: x.id, Stock: tidy(old.Stock - x.qty) }]] }; }
+      dirty = false; store(); draw(); sync();
+    }
+    if (h.wait === 'expense') {
+      h.items.forEach(function (i) {
+        var w = input('text', 'What for?', i.what), a = input('number', 'Amount', i.amount), c = pick(CATS, 'Category', i.category), d = input('date', 'Date', i.date);
+        w.oninput = function () { i.what = trim(w.value); dirty = true; }; a.oninput = function () { i.amount = amount(a); dirty = true; }; c.onchange = function () { i.category = c.value; dirty = true; }; d.onchange = function () { if (goodDate(d.value)) { i.date = d.value; } dirty = true; };
+        out.push(el('div', 'split', [labelled('What for?', w, 1), labelled('Amount (' + S.cur + ')', a, 1), labelled('Category', c, 1), labelled('Date', d, 1), payFor(i, 'pay')]));
+      });
+    } else if (h.wait === 'stars') { out.push(el('p', 'big', '+' + h.x.stars + ' ' + STAR + ' for ' + h.x.who), el('p', '', h.x.what)); }
+    else { var p1 = input('number', 'Price', h.x.paid); p1.oninput = function () { h.x.paid = amount(p1); dirty = true; }; out.push(el('p', '', 'Bought ' + h.x.qty + ' ' + h.x.unit + ' ' + h.x.item), el('div', 'split', [labelled('Price paid (' + S.cur + ')', p1, 1), payFor(h.x, 'pay')])); }
+    if (pin) { out.push(labelled('Your PIN, once on this phone', pin)); }
+    out.push(bad, el('button', 'go', 'Save', function () {
+      if (h.wait === 'expense' && h.items.some(function (i) { return !(i.amount > 0); }) || h.wait === 'stock' && !(h.x.paid > 0)) { bad.textContent = 'Check the amount.'; return; }
+      if (!pin) { done(); return; } if (!pin.value) { bad.textContent = 'Type your PIN first.'; return; }
+      var v = pin.value; pin.value = ''; bad.textContent = 'Checking...'; sync(v, function (e) { if (e || !open()) { bad.textContent = e || 'That did not work. Try again.'; } else { done(); } });
+    }), document.createTextNode(' '), el('button', 'alt', 'Cancel', function () { heard = null; dirty = false; draw(); }));
+    return el('div', 'heardbox', out);
+  }
+  var TRY = { Today: ['Say anything', 'coffee 3 dirhams cash', 'Try: "milk and eggs", "coffee 3 dirhams cash", "dinner tomorrow is dosa", "dentist on 5 January".'], Kids: ['Say it', 'give a girl 5 stars for helping', 'Try: "give ... 5 stars for helping" or "tell ... to pack her bag".'], Shopping: ['Say it', 'milk and eggs', 'Try: "milk, eggs and 2 kg rice".'], Baking: ['Say it', 'used 200 g butter', 'Try: "used 200 g butter", "bought 1 kg flour 12 dirhams cash", "order two cakes for Asha on Saturday".'], Plan: ['Say it', 'dentist on 5 January', 'Try: "dentist on 5 January", "dinner tomorrow is dosa", or "... dance class on Monday at 5 PM".'], Money: ['Say an expense', 'coffee 3 dirhams cash', 'Try: "coffee 3 dirhams", or "petrol 120 dirhams yesterday with my card".'], More: ['Say it', 'call the bank', 'A job: "call the bank". A message: "tell everyone dinner is at 7".'] };
+  function noMic() { try { return localStorage.getItem('nest_nomic') === '1'; } catch (e) { return false; } }
   function sayBox() {
     if (ROLE !== 'parent') { return null; }
-    var i = input('text', 'e.g. milk and eggs'), ear;
+    var T = TRY[tab === 'Shopping' && shopView === 'Baking' ? 'Baking' : tab], i = input('text', T[1]), ear, text = '', quiet, b;
+    function useKeys() { try { localStorage.setItem('nest_nomic', '1'); } catch (e) { text = ''; } if (b && b.parentNode) { b.parentNode.style.display = 'none'; } i.focus(); say('Use the microphone on the keyboard, then tap Add'); }
+    function wait(ms) { clearTimeout(quiet); quiet = setTimeout(function () { if (ear) { ear.stop(); } }, ms); }
     function mic() {
+      if (ear) { ear.stop(); return; }
       try {
-        ear = new HEAR(); ear.lang = 'en-IN'; ear.interimResults = false; ear.maxAlternatives = 1;
-        ear.onresult = function (e) { hear(e.results[0][0].transcript); };
-        ear.onerror = function () { say('Tap the box, then use the microphone on the keyboard'); };
-        ear.start(); say('Listening...');
-      } catch (e) { say('Tap the box, then use the microphone on the keyboard'); }
+        ear = new HEAR(); ear.lang = 'en-IN'; ear.interimResults = true; ear.continuous = true; text = '';
+        ear.onresult = function (e) { var a = [], k; for (k = 0; k < e.results.length; k++) { a.push(trim(e.results[k][0].transcript)); } text = a.filter(function (x, n) { return x && !(a[n + 1] && a[n + 1].toLowerCase().indexOf(x.toLowerCase()) === 0); }).join(' '); i.value = text; wait(2400); };
+        ear.onerror = function (e) { if (e.error === 'no-speech' || e.error === 'aborted') { return; } text = ''; if (e.error === 'network') { say('No connection for the microphone. Type it instead'); } else { useKeys(); } };
+        ear.onend = function () { clearTimeout(quiet); ear = null; b.className = 'alt'; b.firstChild.nodeValue = 'Speak'; if (text) { hear(text); } };
+        ear.start(); b.className = 'go'; b.firstChild.nodeValue = 'Listening'; wait(8000);
+      } catch (e) { ear = null; useKeys(); }
     }
-    return box('Say it or type it', [form([el('div', 'line', [el('div', '', [i]), HEAR ? el('div', 'fit', [el('button', 'alt', 'Speak', mic)]) : null, el('div', 'fit', [goBtn('Add')])])], function () { if (trim(i.value)) { hear(trim(i.value)); } }),
-      heard ? el('div', 'heard', heard.msg) : null, heard && heard.ids.length ? el('button', 'alt', 'Undo', function () { heard.ids.forEach(function (x) { var op = { n: uid(), o: 'del', t: x[0], r: { ID: x[1] } }; queue.push(op); apply(op); }); heard = { msg: 'Removed.', ids: [] }; store(); draw(); sync(); }) : null,
-      el('p', 'soft', 'Shopping: "milk and eggs".' + (S.Orders ? ' Order: "order two cakes for Asha on Saturday".' : '') + ' Job: "remind me to call the bank".')]);
+    b = HEAR && !noMic() ? el('button', 'alt', 'Speak', mic) : null;
+    return box(T[0], heard && heard.wait ? [waitBox()] : [form([el('div', 'line', [el('div', '', [i]), b ? el('div', 'fit', [b]) : null, el('div', 'fit', [goBtn('Add')])])], function () { if (trim(i.value)) { hear(trim(i.value)); } }),
+      heard ? el('div', 'heard', heard.msg) : null, heard && (heard.ids.length || heard.back && heard.back.length) ? el('button', 'alt', 'Undo', function () { heard.ids.forEach(function (x) { var op = { n: uid(), o: 'del', t: x[0], r: { ID: x[1] } }; queue.push(op); apply(op); }); (heard.back || []).forEach(function (x) { put(x[0], x[1]); }); heard = { msg: 'Removed.', ids: [] }; store(); draw(); sync(); }) : null,
+      el('p', 'soft', T[2] + (b ? '' : ' Tap the box and use the microphone on the keyboard.'))]);
   }
   /* The address that a Siri shortcut opens. It carries this phone's own key, so it is shown only on a parent's phone. */
   function siriBox() {
@@ -1726,7 +1932,7 @@ form { margin: 0; }
 
   /* ---------- Drawing ---------- */
   var shownPhase = '';
-  function go(t) { tab = t; draw(); window.scrollTo(0, 0); }
+  function go(t) { heard = null; tab = t; draw(); window.scrollTo(0, 0); }
   function fill(id, nodes) {
     var h = byId(id); while (h.firstChild) { h.removeChild(h.firstChild); }
     nodes.forEach(function (n) { if (n) { h.appendChild(n); } });
@@ -1756,7 +1962,7 @@ form { margin: 0; }
         var on = t === tab || (PHONE() && t === 'More' && tab === 'Money');
         return el('button', on ? 'on' : '', [icon(t, 'currentColor', 25), el('span', '', t === 'Today' ? 'Home' : t)], function () { go(t); });
       }));
-      fill('page', views[tab]());
+      fill('page', (ROLE === 'parent' && tab !== 'Today' ? [sayBox()] : []).concat(views[tab]()));
     }
     document.body.className = KIDS ? document.body.className : 'fam tab' + tab + (tab === 'Today' && oneScreen() ? ' one' + (window.innerHeight < (window.innerWidth > window.innerHeight ? 700 : 940) ? ' short' : '') : '');
     if (!KIDS && ROLE === 'family' && tab === 'Today' && oneScreen()) { document.body.className += ' wall'; }
@@ -1807,7 +2013,7 @@ form { margin: 0; }
   }, 5000);
   setInterval(function () { if (!document.hidden) { sync(); } }, 45000);
   /* A wall iPad is never closed, so look for a new version every half hour and load it by itself. */
-  var BUILD = '29787146a40b', latest = '';
+  var BUILD = 'aa14b6e0154e', latest = '';
   window.nestLatest = function (v) { latest = v; takeUpdate(); };
   function takeUpdate() {
     if (!latest || latest === BUILD || location.search.indexOf(latest) > 0 || dirty || queue.length || byId('pop').style.display === 'block') { return; }
